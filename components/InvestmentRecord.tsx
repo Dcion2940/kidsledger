@@ -58,6 +58,7 @@ interface LotState {
   tradeCurrency: SupportedCurrency;
   fxRateToTwd: number;
   buyDate: string;
+  buyPriceTrade: number;
   remainingQuantity: number;
   remainingCostTrade: number;
   remainingCostTwd: number;
@@ -370,6 +371,7 @@ const InvestmentRecord: React.FC<Props> = ({
           tradeCurrency: currency,
           fxRateToTwd: Number(inv.fxRateToTwd || (market === 'US' ? 0 : 1)),
           buyDate: inv.date,
+          buyPriceTrade: Number(inv.price || 0),
           remainingQuantity: inv.quantity,
           remainingCostTrade: inv.totalAmount,
           remainingCostTwd: Number(inv.netAmountTwd || 0),
@@ -609,7 +611,7 @@ const InvestmentRecord: React.FC<Props> = ({
           totalAmount,
           fxRateToTwd: market === 'US' ? fxRateToTwd : 1
         }),
-        sellStrategy: formData.action === 'SELL' ? 'LOWEST_COST' : undefined
+        sellStrategy: formData.action === 'SELL' ? 'FIFO' : undefined
       });
       setFormError(null);
       setFormFeeManuallyEdited(false);
@@ -708,7 +710,7 @@ const InvestmentRecord: React.FC<Props> = ({
           totalAmount,
           fxRateToTwd: sellingHolding.market === 'US' ? fxRateToTwd : 1
         }),
-        sellStrategy: selectedSellLot ? 'SPECIFIC' : 'LOWEST_COST',
+        sellStrategy: selectedSellLot ? 'SPECIFIC' : 'FIFO',
         sellAllocations: selectedSellLot ? JSON.stringify([{ lotId: selectedSellLot.lotId, quantity }]) : undefined
       });
       closeSellModal();
@@ -1204,7 +1206,7 @@ const InvestmentRecord: React.FC<Props> = ({
                             </td>
                             <td className="px-6 py-5 text-right font-black text-slate-700">{lot.remainingQuantity.toLocaleString()} 股</td>
                             <td className="px-6 py-5 text-right font-mono font-black text-slate-700">
-                              {formatCurrency(lot.unitCostTrade, lot.tradeCurrency, getTradePriceDigits(lot.tradeCurrency))}
+                              {formatCurrency(lot.buyPriceTrade, lot.tradeCurrency, getTradePriceDigits(lot.tradeCurrency))}
                             </td>
                             <td className="px-6 py-5 text-right font-mono font-black text-slate-700">{formatCurrency(lot.remainingCostTwd, 'TWD')}</td>
                             <td className="px-6 py-5 text-right font-mono font-black text-slate-700">
