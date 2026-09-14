@@ -5692,9 +5692,16 @@ const App: React.FC = () => {
       )}
 
       {editingInvestment && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
-          <form onSubmit={handleUpdateInvestment} className="bg-white rounded-[3rem] shadow-2xl p-10 max-w-2xl w-full space-y-6">
-            <h2 className="text-2xl font-black text-slate-800 flex items-center gap-3"><Pencil className="text-orange-600" /> 編輯成交紀錄</h2>
+        <div className="fixed inset-0 z-[60] overflow-y-auto bg-slate-900/60 p-3 backdrop-blur-sm sm:p-4">
+          <form
+            onSubmit={handleUpdateInvestment}
+            className="mx-auto flex min-h-full w-full max-w-2xl items-start justify-center py-3 sm:items-center sm:py-4"
+          >
+            <div className="flex w-full max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[2.5rem] bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-[3rem] [overscroll-behavior:contain]">
+            <div className="px-6 pb-4 pt-6 sm:px-10 sm:pb-5 sm:pt-8">
+              <h2 className="flex items-center gap-3 text-2xl font-black text-slate-800"><Pencil className="text-orange-600" /> 編輯成交紀錄</h2>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 sm:px-10 sm:pb-8">
             <div className="grid grid-cols-2 gap-6">
               <div>
                 <label className="text-xs font-black text-slate-400 uppercase mb-2 block">市場</label>
@@ -5878,9 +5885,13 @@ const App: React.FC = () => {
                 <input type="date" value={editingInvestment.date} onChange={e => setEditingInvestment({...editingInvestment, date: e.target.value})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-900 focus:outline-none" />
               </div>
             </div>
+            </div>
+            <div className="border-t border-slate-100 bg-white px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-10 sm:pb-6">
             <div className="flex gap-4">
               <button type="button" onClick={() => setEditingInvestment(null)} className="flex-1 py-5 font-black text-slate-400">取消</button>
               <button type="submit" className="flex-1 bg-gray-900 text-white py-5 rounded-2xl font-black">儲存修改</button>
+            </div>
+            </div>
             </div>
           </form>
         </div>
