@@ -4,7 +4,7 @@ aliases:
   - KidsLedger Home
 type: guide
 date: 2026-05-12
-updated: 2026-12-07
+updated: 2026-12-08
 tags: [kidsledger, project, index]
 status: active
 ---
@@ -21,7 +21,7 @@ KidsLedger is a shared family website built with React, Vite, Cloudflare Pages F
 
 Secondbrain keeps one project cockpit, a feature map, and focused notes for features under active development. Engineering specifications stay in this repository. Adding a family feature does not require a new project by default.
 
-The household ledger is planned, not implemented. The documents above distinguish existing code from the target module structure.
+The household ledger has an [interactive prototype](docs/prototypes/household-ledger.html) and a [recording review](docs/features/household-ledger-reference-review.md). It is not integrated into the app or connected to a database. The documents above distinguish existing code from the target module structure.
 
 ## Project Baseline
 

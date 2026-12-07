@@ -2,7 +2,7 @@
 title: KidsLedger 家庭網站功能地圖
 type: engineering-reference
 date: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-08
 tags: [kidsledger, architecture, modules]
 status: active
 ---
@@ -21,7 +21,7 @@ KidsLedger 是一個家庭共用網站專案，可持續加入家庭工具。新
 | 股票投資 | `App.tsx` 的 `INVESTMENTS`、`components/InvestmentRecord.tsx`、`utils/investments.ts` | `/api/investments`、`/api/prices`、`/api/fx/usd-twd`；`investments`、`prices`、匯率設定 | 使用既有人物；價格同步 Worker；帳務總覽會讀投資結果 |
 | 家庭現金 | `App.tsx` 的 `FAMILY_CASH` | `/api/family-cash-records`；`family_cash_records` | 存入／取出、操作人紀錄；不是生活開支帳本 |
 | 家庭行事曆 | `App.tsx` 的 `CALENDAR` | `/api/calendar/*`、`/api/telegram/process-due`；`calendar_*`、`shortcut_ai_drafts` | Google Calendar、Telegram、AI、捷徑、午夜順延 Worker |
-| 家庭共同記帳 | **規劃中，尚無畫面或程式** | 預定 `/api/household-ledger/*`、獨立資料表 | 獨立於上述四個模組；詳見[規格](features/household-ledger.md) |
+| 家庭共同記帳 | [獨立互動原型](prototypes/household-ledger.html)，尚未接入 App | 預定 `/api/household-ledger/*`、獨立資料表；尚未建立 | 獨立於上述四個模組；詳見[規格](features/household-ledger.md) |
 | 共用網站基礎 | `App.tsx`、`components/AppLockOverlay.tsx`、`utils/storage.ts` | 登入、app-lock、settings、verify-hidden-key 等既有入口 | 導覽、登入、鎖定、裝置偏好與人物管理；不是獨立記帳帳本 |
 
 注意：既有收支與投資本來就有計算關聯，不能因新模組獨立而假設舊模組互不相干。新記帳不加入這組關聯。
