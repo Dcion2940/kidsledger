@@ -58,6 +58,11 @@
   #household-ledger-preview .hl-ring-wrap { width:100%; max-width:240px; margin:17px auto; position:relative; }
   #household-ledger-preview .hl-ring-center { position:absolute; width:48%; height:48%; top:26%; left:26%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; font-size:14px; border-radius:50%; background:var(--hl-panel); }
   #household-ledger-preview .hl-ring-center span { font-size:10px; color:var(--hl-secondary); }
+  #household-ledger-preview .hl-area-wrap { position:relative; aspect-ratio:16/9; margin:20px 0; }
+  #household-ledger-preview .hl-area-cell { position:absolute; display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-start; text-align:left; padding:0; min-width:0; min-height:0; border-radius:5px; background:var(--hl-mint); color:var(--hl-text); overflow:hidden; }
+  #household-ledger-preview .hl-area-copy { display:block; width:100%; padding:6px; }
+  #household-ledger-preview .hl-area-label, #household-ledger-preview .hl-area-percent { display:block; width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:12px; }
+  #household-ledger-preview .hl-area-percent { margin-top:3px; font-variant-numeric:tabular-nums; }
   #household-ledger-preview .hl-rank-bar { height:5px; width:100%; margin-top:9px; border-radius:5px; background:var(--hl-subtle); overflow:hidden; }
   #household-ledger-preview .hl-rank-fill { height:100%; background:var(--hl-mint); border-radius:5px; }
   #household-ledger-preview .hl-form-head { display:flex; align-items:center; gap:12px; padding:18px 16px; background:var(--hl-mint); }
@@ -227,23 +232,46 @@
     list.filter(r=>r.type===state.reportType).forEach(r=>{const key=state.level==='major'?r.category:r.category+'|'+(r.subcategory||'未分小類'); if(!result.has(key)) result.set(key,{key,category:r.category,label:cat(r.category).name+(state.level==='minor'?' · '+(r.subcategory||'未分小類'):''),cents:0,count:0}); const g=result.get(key); g.cents+=r.cents;g.count++;});
     return [...result.values()].sort((a,b)=>b.cents-a.cents);
   }
-  function point(cx,cy,r,a) { return [cx+r*Math.cos(a),cy+r*Math.sin(a)]; }
-  function ringMarkup(data) {
+  function treemapLayout(data) {
+    const cells=[];
+    function partition(items,x,y,width,height) {
+      if(!items.length)return;
+      if(items.length===1){cells.push({...items[0],x,y,width,height});return;}
+      const total=items.reduce((s,g)=>s+g.cents,0);
+      let prefix=0,split=1,best=Infinity;
+      for(let i=1;i<items.length;i++){prefix+=items[i-1].cents;const error=Math.abs(total/2-prefix);if(error<best){best=error;split=i;}}
+      const first=items.slice(0,split),second=items.slice(split);
+      const fraction=first.reduce((s,g)=>s+g.cents,0)/total;
+      if(width>=height){const firstWidth=width*fraction;partition(first,x,y,firstWidth,height);partition(second,x+firstWidth,y,width-firstWidth,height);}
+      else{const firstHeight=height*fraction;partition(first,x,y,width,firstHeight);partition(second,x,y+firstHeight,width,height-firstHeight);}
+    }
+    partition(data.filter(g=>g.cents>0),0,0,320,180);
+    return cells;
+  }
+  function reportChartMarkup(data) {
     const total=data.reduce((s,g)=>s+g.cents,0),circumference=2*Math.PI*82;
+    if(state.chart==='area') {
+      const cells=treemapLayout(data).map(g=>{
+        const share=g.cents/total,percent=(share*100).toFixed(1)+'%';
+        const text=escape(g.label+' '+amount(g.cents)+' · '+percent);
+        const label=g.width>=60&&g.height>=32?'<span class="hl-area-label">'+escape(g.label)+'</span>':'';
+        const detail=g.width>=78&&g.height>=70?'<span class="hl-area-percent">'+percent+'</span>':'';
+        return '<button type="button" class="hl-area-cell" data-report-group="'+escape(g.key)+'" data-share="'+share+'" data-x="'+g.x+'" data-y="'+g.y+'" data-width="'+g.width+'" data-height="'+g.height+'" aria-label="'+text+'" data-tooltip="'+text+'" style="left:calc('+(g.x/320*100)+'% + 2px);top:calc('+(g.y/180*100)+'% + 2px);width:max(0px,calc('+(g.width/320*100)+'% - 4px));height:max(0px,calc('+(g.height/180*100)+'% - 4px))">'+(label?'<span class="hl-area-copy">'+label+detail+'</span>':'')+'</button>';
+      }).join('');
+      return '<div class="hl-area-wrap" role="group" aria-label="'+escape((state.reportType==='EXPENSE'?'支出':'收入')+(state.level==='major'?'大類':'小類')+'面積圖，各矩形面積代表金額占比')+'">'+cells+'</div>';
+    }
     let offset=0;
     const shades=['var(--hl-mint)','color-mix(in srgb,var(--hl-mint) 72%,var(--hl-panel))','color-mix(in srgb,var(--hl-mint) 48%,var(--hl-panel))','var(--hl-mint-ink)'];
     const marks=data.map((g,index)=>{
       const share=g.cents/total, color=shades[index%shades.length],tip=escape(g.label+' '+amount(g.cents)+' · '+(share*100).toFixed(1)+'%');
-      if(state.chart==='ring') { const start=offset;offset+=share*circumference;return '<circle cx="120" cy="120" r="82" fill="none" stroke="'+color+'" stroke-width="36" stroke-dasharray="'+Math.max(0,share*circumference-2)+' '+circumference+'" stroke-dashoffset="'+(-start)+'" transform="rotate(-90 120 120)" data-tooltip="'+tip+'"></circle>'; }
-      const a=-Math.PI/2+index*2*Math.PI/data.length+.015,b=-Math.PI/2+(index+1)*2*Math.PI/data.length-.015,radius=100*Math.sqrt(g.cents/Math.max(...data.map(d=>d.cents))),p1=point(120,120,radius,a),p2=point(120,120,radius,b);
-      return '<path d="M 120 120 L '+p1.join(' ')+' A '+radius+' '+radius+' 0 '+(b-a>Math.PI?1:0)+' 1 '+p2.join(' ')+' Z" fill="'+color+'" data-tooltip="'+tip+'"></path>';
+      const start=offset;offset+=share*circumference;return '<circle cx="120" cy="120" r="82" fill="none" stroke="'+color+'" stroke-width="36" stroke-dasharray="'+Math.max(0,share*circumference-2)+' '+circumference+'" stroke-dashoffset="'+(-start)+'" transform="rotate(-90 120 120)" data-tooltip="'+tip+'"></circle>';
     }).join('');
     return '<div class="hl-ring-wrap"><svg class="hl-chart" viewBox="0 0 240 240" role="img" aria-label="'+escape((state.reportType==='EXPENSE'?'支出':'收入')+(state.level==='major'?'大類':'小類')+'占比，總額'+amount(total))+'">'+marks+'</svg><button type="button" class="hl-ring-center" data-action="grouping">'+(state.reportType==='EXPENSE'?'支出':'收入')+(state.level==='major'?'大類':'小類')+'<span>點此切換分類層級</span></button></div>';
   }
   function reports() {
     const list=filtered(),data=groups(list),total=data.reduce((s,g)=>s+g.cents,0);
     if(state.reportSelection) { const selected=data.find(g=>g.key===state.reportSelection);const entries=list.filter(r=>state.level==='major'?r.category===state.reportSelection:r.category+'|'+(r.subcategory||'未分小類')===state.reportSelection).filter(r=>r.type===state.reportType);return pageHead('報表')+'<div class="hl-content"><button class="hl-text-button" type="button" data-action="report-back">‹ 返回分類報表</button><h3 class="hl-section-title">'+escape(selected?selected.label:'分類明細')+'</h3><p class="hl-stat">'+amount(sum(entries))+'</p>'+listMarkup(entries)+'</div>'; }
-    return pageHead('報表')+'<div class="hl-content"><section class="hl-panel"><div class="hl-three"><div><p class="hl-label">支出</p><p class="hl-stat hl-expense">'+money(sum(list,'EXPENSE'))+'</p></div><div><p class="hl-label">收入</p><p class="hl-stat hl-income">'+money(sum(list,'INCOME'))+'</p></div><div><p class="hl-label">結餘</p><p class="hl-stat">'+money(sum(list,'INCOME')-sum(list,'EXPENSE'))+'</p></div></div><div class="hl-chip-row" style="margin-top:15px"><button type="button" class="hl-chip" data-report-type="EXPENSE" aria-pressed="'+(state.reportType==='EXPENSE')+'">支出</button><button type="button" class="hl-chip" data-report-type="INCOME" aria-pressed="'+(state.reportType==='INCOME')+'">收入</button></div>'+(data.length?ringMarkup(data):'<p class="hl-empty">這個範圍沒有可統計的帳目</p>')+'<div class="hl-between"><button type="button" class="hl-text-button" data-action="grouping">切換'+(state.level==='major'?'小類':'大類')+'</button><div class="hl-chip-row"><button type="button" class="hl-chip" data-chart="ring" aria-pressed="'+(state.chart==='ring')+'">環形</button><button type="button" class="hl-chip" data-chart="area" aria-pressed="'+(state.chart==='area')+'">面積</button></div></div></section><h3 class="hl-section-title">分類排名</h3>'+data.map(g=>'<button type="button" class="hl-row" data-report-group="'+escape(g.key)+'"><span class="hl-icon">'+icon(cat(g.category).icon)+'</span><span class="hl-row-main"><span class="hl-row-name">'+escape(g.label)+'</span><span class="hl-row-note"> '+(g.cents/total*100).toFixed(1)+'%</span><span class="hl-rank-bar" style="display:block"><span class="hl-rank-fill" style="display:block;width:'+(g.cents/total*100)+'%"></span></span></span><span style="text-align:right"><span class="hl-money '+(state.reportType==='EXPENSE'?'hl-expense':'hl-income')+'">'+money(g.cents)+'</span><span class="hl-row-note" style="display:block">'+g.count+' 筆</span></span></button>').join('')+'</div>';
+    return pageHead('報表')+'<div class="hl-content"><section class="hl-panel"><div class="hl-three"><div><p class="hl-label">支出</p><p class="hl-stat hl-expense">'+money(sum(list,'EXPENSE'))+'</p></div><div><p class="hl-label">收入</p><p class="hl-stat hl-income">'+money(sum(list,'INCOME'))+'</p></div><div><p class="hl-label">結餘</p><p class="hl-stat">'+money(sum(list,'INCOME')-sum(list,'EXPENSE'))+'</p></div></div><div class="hl-chip-row" style="margin-top:15px"><button type="button" class="hl-chip" data-report-type="EXPENSE" aria-pressed="'+(state.reportType==='EXPENSE')+'">支出</button><button type="button" class="hl-chip" data-report-type="INCOME" aria-pressed="'+(state.reportType==='INCOME')+'">收入</button></div>'+(data.length?reportChartMarkup(data):'<p class="hl-empty">這個範圍沒有可統計的帳目</p>')+'<div class="hl-between"><button type="button" class="hl-text-button" data-action="grouping">切換'+(state.level==='major'?'小類':'大類')+'</button><div class="hl-chip-row"><button type="button" class="hl-chip" data-chart="ring" aria-pressed="'+(state.chart==='ring')+'">環形</button><button type="button" class="hl-chip" data-chart="area" aria-pressed="'+(state.chart==='area')+'">面積</button></div></div></section><h3 class="hl-section-title">分類排名</h3>'+data.map(g=>'<button type="button" class="hl-row" data-report-group="'+escape(g.key)+'"><span class="hl-icon">'+icon(cat(g.category).icon)+'</span><span class="hl-row-main"><span class="hl-row-name">'+escape(g.label)+'</span><span class="hl-row-note"> '+(g.cents/total*100).toFixed(1)+'%</span><span class="hl-rank-bar" style="display:block"><span class="hl-rank-fill" style="display:block;width:'+(g.cents/total*100)+'%"></span></span></span><span style="text-align:right"><span class="hl-money '+(state.reportType==='EXPENSE'?'hl-expense':'hl-income')+'">'+money(g.cents)+'</span><span class="hl-row-note" style="display:block">'+g.count+' 筆</span></span></button>').join('')+'</div>';
   }
   function newDraft(existing) {
     state.draft=existing?{id:existing.id,type:existing.type,category:existing.category,subcategory:existing.subcategory,date:existing.date,memo:existing.memo,expression:String(existing.cents/100)}:{id:null,type:'EXPENSE',category:'food',subcategory:'',date:TODAY,memo:'',expression:'0'};
