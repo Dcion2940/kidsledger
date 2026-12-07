@@ -2,7 +2,7 @@
 title: KidsLedger Release Checklist
 type: knowledge
 date: 2026-05-12
-updated: 2026-06-25
+updated: 2026-12-07
 tags: [kidsledger, release, checklist]
 status: active
 ---
@@ -31,6 +31,7 @@ Use this section whenever we `收工`, even if the session does not end with a p
    - what is still uncommitted
    - whether it is deployed or not
    - what the next session should do first
+9. Update the affected Secondbrain feature note and project cockpit with confirmed scope, actual verification/deployment state, and the next action; update the feature maps if ownership or dependencies changed
 
 ## App changes
 
@@ -40,8 +41,11 @@ Use this section whenever we `收工`, even if the session does not end with a p
 4. If `App.tsx` changed, sanity-check the main tabs:
    - dashboard
    - investments
+   - family cash
    - settings
    - calendar
+5. If a new independent module changed, verify its loading/error state does not disable the existing tabs or change their data and calculations
+6. If navigation or the app shell changed, check desktop/mobile navigation, remembered tab, login, app lock, and logout
 
 ## API or D1 changes
 
@@ -49,6 +53,9 @@ Use this section whenever we `收工`, even if the session does not end with a p
 2. If schema changed, add a new migration file instead of editing an old one
 3. Apply migrations intentionally per environment
 4. If investment or settings schema changed, verify old localStorage data still normalizes safely
+5. Confirm test writes use an isolated D1 binding and test external-service targets before staging acceptance
+6. Before modifying remote data/schema, confirm backup coverage and a usable recovery path; the current `/api/backup/export` is not a full-site backup
+7. Preserve QuantDinger's investment, price, and settings read contracts when those endpoints change
 
 ## Worker changes
 

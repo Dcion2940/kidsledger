@@ -1,0 +1,74 @@
+---
+title: KidsLedger 家庭網站模組化計畫
+type: engineering-plan
+date: 2026-12-07
+updated: 2026-12-07
+tags: [kidsledger, architecture, refactor]
+status: planned
+---
+
+# 家庭網站模組化計畫
+
+## 現況與方向
+
+盤點基準：`1a1fe74`，`App.tsx` 5,918 行。多個模組的資料載入、狀態、計算、導覽和編輯視窗集中於同一檔案；桌面與手機導覽各自列出功能。新增功能容易碰到共同流程，文件也尚未依模組索引。
+
+採同一 repo、同一 Pages 專案的模組化架構。保留既有名稱、網址、API、資料與操作習慣。先建立管理與工程邊界，新功能直接採獨立模組，再逐次搬移既有功能；每次搬移維持行為一致。
+
+## 目標程式結構（尚未建立）
+
+```text
+App.tsx                       # 最終保留網站組裝與共用 session
+app/                          # 導覽定義、網站外框、模組載入邊界
+features/
+  household-ledger/           # 第一個採新結構的獨立功能
+    HouseholdLedgerPage.tsx
+    api.ts                    # 只呼叫自己的 server endpoints
+    types.ts
+    hooks/                    # 自己的載入、儲存與錯誤狀態
+    components/
+  child-ledger/               # 既有模組後續逐一搬入
+  investments/
+  family-cash/
+  calendar/
+shared/                       # 確實被多模組使用的 UI 與共用契約
+functions/api/                # 保留 Cloudflare 路由慣例
+migrations/                   # 保留 append-only 歷史
+docs/features/                # 各功能的工程規格
+```
+
+資料夾按實際開發建立。加入 `app/`、`features/`、`shared/` 時，同步擴充 `tsconfig.json` 的 include；目前這些目錄不在明列範圍內。Functions 與 Workers 的 runtime 檢查另行處理。
+
+## 分階段工作
+
+| 階段 | 工作與完成條件 | 狀態 |
+| --- | --- | --- |
+| 0：管理基準 | 功能地圖、Secondbrain 層級、共同記帳邊界、後續工作順序可查；不動 runtime | 已完成文件／管理基準整理 |
+| 1：新模組接入 | 定義共同記帳的輸入／成員規則；建立獨立模組與端點；抽出供桌面及手機共用的導覽定義，保留舊 tab id、預設頁與記憶頁面行為 | 待實作 |
+| 2：新模組驗收 | 獨立測試 DB、測試外部服務／副作用、模組錯誤邊界、獨立載入狀態、功能驗收與原功能回歸 | 待實作 |
+| 3：既有模組遷移 | 優先評估範圍較小的家庭現金，再處理投資／收支的既有關聯，最後分批拆出大型行事曆；每個模組獨立驗收與提交 | 待實作 |
+
+不要求先搬完舊功能才能做共同記帳。也不能把只新增目錄當成已隔離：資料、effects、錯誤處理與讀寫權限都要有邊界。
+
+## 模組接入契約
+
+- App 只傳入必要的 session／顯示脈絡；人物選擇不套用到家庭共同記帳。
+- 模組有自己的 API client、型別、資料狀態、錯誤及重試；新模組失敗時不能把整站顯示為同步失敗。
+- 模組有自己的錯誤邊界；鎖定與登出能停止或清除尚未完成的請求和敏感畫面狀態。
+- 優先按需載入新模組資料；不可把新模組併進既有全站 `Promise.all`，造成單一錯誤牽連其他模組。
+- 重用網站登入不等於 API 已有完整授權。實作新端點時須驗證伺服器端身分與可操作家庭範圍，不能只相信 client 傳入的 email 或畫面鎖定。
+- 共用元件保持通用；只有實際共用的東西才抽出，避免先建立大型框架。
+
+## 發佈與隔離
+
+- staging 網址已有歷史紀錄；本輪未讀取 Cloudflare 線上設定。`wrangler.toml` 只列出一組 DB，尚無 staging DB 隔離證據。
+- 在任何有寫入的驗收前，確認 preview 的 DB 與正式 DB 不同；Google Calendar、Telegram、cron 與 OAuth callback 也要使用測試對象或明確停用相關副作用。
+- 既有初始化有 localStorage bootstrap 寫入，不能把「只打開測試畫面」視為純讀取。
+- 每次只做一個可回復變更；記錄 commit、測試結果及部署網址。動 schema 前核對完整備份；新 migration 只新增所需結構。
+- 回退程式不等於回退資料庫；採與舊程式相容的新增 schema，避免依賴刪表才能回退。
+
+## 每次改動的驗證
+
+只改工程文件時，核對連結、路徑、狀態與 `git diff --check`。有程式改動才執行 `npm run check` 及必要的 API／資料測試。
+
+新增共同記帳時，測試金額／日期／權限驗證、儲存失敗不假成功、多人更新不靜默覆蓋，以及舊資料和統計不變。修改 App 外框時，回歸四個既有分頁、手機導覽、登入鎖定與設定；修改投資／共用 API 時另檢查 QuantDinger 契約。

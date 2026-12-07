@@ -2,7 +2,7 @@
 title: KidsLedger Architecture
 type: knowledge
 date: 2026-05-12
-updated: 2026-06-20
+updated: 2026-12-07
 tags: [kidsledger, architecture]
 status: active
 ---
@@ -10,6 +10,10 @@ status: active
 # KidsLedger Architecture
 
 This document describes the intended project shape for KidsLedger without rewriting the current app structure.
+
+KidsLedger is now positioned as a shared family website. Product modules share a site entry point but own their data and behavior. See [feature inventory](feature-map.md), [staged modularization](modularization-plan.md), and the planned [household ledger](features/household-ledger.md).
+
+Current reality: `App.tsx` still contains most feature state, effects, API calls, and rendering. Folder-level separation described in the modularization plan is a target, not completed isolation. Separate modules in one deployment still need regression checks for shared code and configuration.
 
 ## Runtime Layers
 
@@ -76,10 +80,6 @@ Notable investment-related files:
 
 ## Project Boundaries
 
-The `Sales_SOP_Assistants/` directory is not part of KidsLedger.
+`Sales_SOP_Assistants/` is an unrelated project previously removed from this workspace. Existing exclusions prevent it from participating in builds if the directory reappears; do not recreate or manage it as a family feature.
 
-- It is a separate nested project with its own `.git`
-- It should not participate in KidsLedger build, typecheck, deploy, or documentation flows
-- KidsLedger tooling now excludes it on purpose to reduce accidental coupling
-
-If it is no longer needed on disk, remove it as a separate cleanup step after confirming nothing external still depends on it.
+Secondbrain is the project-management source of truth. `docs/` owns engineering contracts and implementation plans. Muse keeps concise continuity pointers rather than duplicating either layer.

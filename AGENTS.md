@@ -19,6 +19,28 @@ Vault path:
 - Do not recreate `知識庫/` or `Templates/` inside this repo unless the user explicitly asks
 - If project management notes need updating, update the Secondbrain vault instead of adding repo-local Obsidian notes
 
+## Family Website and Feature Boundaries
+
+- KidsLedger is one shared family website with multiple feature modules; keep the current repo, Pages project, and existing URLs unless a separate migration is requested
+- Read `docs/feature-map.md` and the affected feature specification before adding a module or moving existing feature code
+- Use `docs/modularization-plan.md` for staged extraction; the target structure is not a claim that legacy code is already separated
+- New feature UI, state, API client, types, and calculations belong under `features/<feature-id>/`; keep `App.tsx` integration limited to the entry point and required session context
+- Server endpoints remain under `functions/api/<feature-id>/`; database changes remain append-only migrations
+- Add new source directories to TypeScript coverage when implementing them; validate Functions and Workers separately from the frontend check
+- Share login, app lock, navigation, and reusable UI deliberately; do not share another feature's records, balances, members, settings, or side effects by convenience
+- Household ledger (`household-ledger`) is independent of existing transactions, investments, family cash, and calendar; do not add automatic financial transfers or calendar actions
+- Keep structural refactors separate from new product behavior; extract and verify one existing module at a time
+- Preserve the existing investment, price, and settings API contracts used by QuantDinger
+
+## Feature Records in Secondbrain
+
+- Keep one project cockpit at `KidsLedger/專案工作流程.md`
+- Keep the module index at `KidsLedger/功能地圖.md`; create `KidsLedger/功能/<功能名>.md` when a module needs active requirements, decisions, or follow-up
+- Record purpose, confirmed scope, current status, open decisions, engineering links, verification, and next action; avoid copying source code or whole engineering specs into notes
+- Update the affected feature note and project summary when scope, implementation status, or deployment changes; preserve history by appending dated entries
+- Distinguish planned, implemented, verified, and deployed status; never mark a plan as shipped
+- Muse holds only short cross-session pointers; reusable lessons enter `知識庫/` only when they warrant a separate knowledge note
+
 ## Writing Rules
 
 - Do not store secrets, tokens, or passwords in notes

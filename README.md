@@ -4,14 +4,24 @@ aliases:
   - KidsLedger Home
 type: guide
 date: 2026-05-12
-updated: 2026-06-20
+updated: 2026-12-07
 tags: [kidsledger, project, index]
 status: active
 ---
 
 # KidsLedger
 
-KidsLedger is a shared family ledger built with React, Vite, Cloudflare Pages Functions, and D1.
+KidsLedger is a shared family website built with React, Vite, Cloudflare Pages Functions, and D1. It hosts several family tools under one entry point; each feature owns its records and business rules. The existing project name, repository, and Cloudflare Pages address remain in use.
+
+## Family Website and Feature Management
+
+- Current feature inventory and boundaries: [docs/feature-map.md](docs/feature-map.md)
+- Staged modularization plan: [docs/modularization-plan.md](docs/modularization-plan.md)
+- Planned independent household ledger: [docs/features/household-ledger.md](docs/features/household-ledger.md)
+
+Secondbrain keeps one project cockpit, a feature map, and focused notes for features under active development. Engineering specifications stay in this repository. Adding a family feature does not require a new project by default.
+
+The household ledger is planned, not implemented. The documents above distinguish existing code from the target module structure.
 
 ## Project Baseline
 
