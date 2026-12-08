@@ -1,0 +1,150 @@
+{
+  "results": [
+    {
+      "name": "cold home nav before any capture 390x664",
+      "status": "PASS",
+      "evidence": {
+        "height": 664,
+        "top": 585,
+        "bottom": 655,
+        "productBottom": 656
+      }
+    },
+    {
+      "name": "cold home nav before any capture 390x844",
+      "status": "PASS",
+      "evidence": {
+        "height": 844,
+        "top": 765,
+        "bottom": 835,
+        "productBottom": 836
+      }
+    },
+    {
+      "name": "cold home nav before any capture 320x568",
+      "status": "PASS",
+      "evidence": {
+        "height": 568,
+        "top": 489,
+        "bottom": 559,
+        "productBottom": 560
+      }
+    },
+    {
+      "name": "cold home nav before any capture 1280x800",
+      "status": "PASS",
+      "evidence": {
+        "height": 800,
+        "top": 721,
+        "bottom": 791,
+        "productBottom": 792
+      }
+    },
+    {
+      "name": "specific coupons and subcategories appear in separate items",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "money review has exact totals even before checked",
+      "status": "PASS",
+      "evidence": "金額核對\n商品實付合計\nTWD 418.00\n整單調整\nTWD 0.00\n目前合計\nTWD 418.00\n單據實付總額\nTWD 418.00\n金額已對上\nTWD 0.00\n儲存前還需要\n尚未勾選「我已核對」"
+    },
+    {
+      "name": "removing coupon shows exact remaining excess",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "incomplete item name does not hide the monetary gap",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "blank unused adjustment cannot block a balanced import",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "receipt nav after viewport change 844",
+      "status": "PASS",
+      "evidence": {
+        "height": 844,
+        "top": 765,
+        "bottom": 835,
+        "productBottom": 836
+      }
+    },
+    {
+      "name": "receipt nav after viewport change 568",
+      "status": "PASS",
+      "evidence": {
+        "height": 568,
+        "top": 489,
+        "bottom": 559,
+        "productBottom": 560
+      }
+    },
+    {
+      "name": "receipt nav after viewport change 664",
+      "status": "PASS",
+      "evidence": {
+        "height": 664,
+        "top": 585,
+        "bottom": 655,
+        "productBottom": 656
+      }
+    },
+    {
+      "name": "item discounts import net amounts rather than order allocation",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "populated cold home nav after reload",
+      "status": "PASS",
+      "evidence": {
+        "height": 664,
+        "top": 585,
+        "bottom": 655,
+        "productBottom": 656
+      }
+    },
+    {
+      "name": "bills preserve discounted total",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "bills bottom navigation",
+      "status": "PASS",
+      "evidence": {
+        "height": 664,
+        "top": 585,
+        "bottom": 655,
+        "productBottom": 656
+      }
+    },
+    {
+      "name": "reports preserve discounted total",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "reports bottom navigation",
+      "status": "PASS",
+      "evidence": {
+        "height": 664,
+        "top": 585,
+        "bottom": 655,
+        "productBottom": 656
+      }
+    },
+    {
+      "name": "second mock member reads exact item discounts",
+      "status": "PASS",
+      "evidence": true
+    }
+  ],
+  "exceptions": []
+}

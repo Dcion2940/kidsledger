@@ -739,6 +739,8 @@ import { onRequestPost as analyzeReceipt } from "../functions/api/household-ledg
 import {
   allocateReceipt,
   receiptEntries,
+  receiptMoney,
+  suggestReceiptCategory,
 } from "../features/household-ledger/receipts";
 import { categories as defaultCatalog } from "../features/household-ledger/types";
 const png =
@@ -1139,4 +1141,53 @@ test("preview isolation blocks every legacy route without invoking downstream co
   assert.equal(calls, 6);
   assert.equal((await invoke("/api/prices/sync")).status, 200);
   assert.equal((await invoke("/api/calendar/events", "0")).status, 200);
+});
+
+
+test("item coupons stay with their own goods, preserve repeated rows and save exact audit", async () => {
+  const values = [269, 99, 69, 429, 179, 479, 479, 349];
+  const receipt = reviewReceipt({ currency: "TWD", total: "2242", adjustments: [], items: values.map((n, i) => ({name: "合成商品 " + i, quantity: "1", amount: String(n), discount: i === 4 ? "40" : i === 7 ? "70" : "", category: "food", subcategory: "食材"})) });
+  const result = receiptEntries(receipt, defaultCatalog);
+  assert.equal(result.amounts[4], 13900);
+  assert.equal(result.amounts[7], 27900);
+  assert.equal(result.amounts[5], 47900);
+  assert.equal(result.amounts[6], 47900);
+  assert.equal(result.amounts.reduce((a,b) => a+b),224200);
+  const saved = await call(create,"POST",{receipt,operationKey:crypto.randomUUID()});
+  assert.equal(saved.status,201);
+  assert.equal(database.db.prepare("SELECT count(*) n FROM household_ledger_entries").get()!.n,8);
+  const snapshot=JSON.parse(database.db.prepare("SELECT snapshot_json FROM household_ledger_receipts").get()!.snapshot_json as string);
+  assert.equal(snapshot.review.items[4].discount,"40");
+  assert.equal(snapshot.allocated[7],"279.00");
+});
+test("balance exposes an exact gap before categories and names are filled; empty adjustment row is harmless", () => {
+  const receipt=reviewReceipt({currency:"TWD",total:"418",items:[{name:"",quantity:"",amount:"179",category:"",subcategory:""},{name:"",quantity:"",amount:"349",category:"",subcategory:""}],adjustments:[{label:"",amount:""}]});
+  assert.equal(receiptMoney(receipt).delta,11000);
+  receipt.items[0].discount="40";assert.equal(receiptMoney(receipt).delta,7000);
+  receipt.items[1].discount="70";assert.equal(receiptMoney(receipt).delta,0);
+  assert.throws(()=>receiptEntries(receipt,defaultCatalog),/名稱/);
+  for(const r of receipt.items)Object.assign(r,{name:"合成品項",category:"food",subcategory:"食材"});
+  assert.equal(receiptEntries(receipt,defaultCatalog).total,41800);
+  receipt.adjustments=[{label:"",amount:"-1"}];receipt.total="417";
+  assert.equal(receiptEntries(receipt,defaultCatalog).total,41700);
+});
+test("item discount rejects negative, excess and currency precision; order adjustments apply after item coupons", () => {
+  const item={...rawReceipt().items[0],amount:"100",discount:"40"};
+  const receipt=reviewReceipt({items:[item],total:"54",adjustments:[{label:"整單折扣",amount:"-6"}]});
+  assert.equal(receiptEntries(receipt,defaultCatalog).entries[0].originalAmount,"54");
+  for(const discount of ["-1","100","101","1.1"])assert.throws(()=>receiptMoney({...receipt,items:[{...item,discount}]}));
+});
+test("AI item discounts and specific active subcategories survive normalization without saving drafts", async () => {
+  mockReceiptAI(rawReceipt({currency:"TWD",total:"139",adjustments:[],items:[{name:"特選咖啡",quantity:"1",amount:"179",discount:"40",category:"food",subcategory:null}]}));
+  const response=await call(analyzeReceipt,"POST",{image:png});
+  assert.equal(response.status,200);
+  assert.equal(response.data.draft.items[0].discount,"40");
+  assert.equal(response.data.draft.items[0].subcategory,"咖啡");
+  assert.equal(receiptEntries(response.data.draft,defaultCatalog).entries[0].originalAmount,"139.00");
+  assert.equal(database.db.prepare("SELECT count(*) n FROM household_ledger_entries").get()!.n,0);
+  assert.equal(suggestReceiptCategory("衛生紙",defaultCatalog)?.subcategory,"日常");
+  assert.equal(suggestReceiptCategory("肉乾",defaultCatalog)?.subcategory,"零食");
+  assert.equal(suggestReceiptCategory("豆腐",defaultCatalog)?.subcategory,"食材");
+  assert.equal(suggestReceiptCategory("咖啡",defaultCatalog.map(c=>c.id==="food"?{...c,archivedSubs:["咖啡"]}:c)),null);
+  assert.equal(suggestReceiptCategory("不明品項",defaultCatalog),null);
 });

@@ -77,6 +77,13 @@ globalThis.fetch = (async (input: any, options: any) => {
       adjustments: single ? [] : [{ label: "整單折扣", amount: "-30" }],
       warnings: ["固定模擬資料，不是上傳圖片的真實辨識結果。"],
     };
+    if (receiptScenario === "coupons") Object.assign(result, {
+      currency: "TWD", total: "418", adjustments: [],
+      items: [
+        {name:"合成咖啡",quantity:"1",amount:"179",discount:"40",category:"food",subcategory:"咖啡"},
+        {name:"合成衛生紙",quantity:"1",amount:"349",discount:"70",category:"shopping",subcategory:"日常"},
+      ],
+    });
     return Response.json({
       status: "completed",
       output: [

@@ -717,11 +717,16 @@
 }
 
 #household-ledger-runtime {
-  height: 100%;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   min-height: 0;
+  height: auto;
 }
 #household-ledger-runtime .hl-product {
-  height: 100%;
+  flex: 1;
+  height: auto;
+  margin: 0 auto;
   min-height: 0;
   max-width: 800px;
   box-shadow: none;
@@ -1091,3 +1096,8 @@
   font-size: 12px;
   line-height: 1.6;
 }
+
+#household-ledger-runtime .hl-reconciliation { border: 1px solid var(--hl-line); border-radius: 14px; padding: 14px; background: var(--hl-panel); display: grid; gap: 8px; font-size: 14px; }
+#household-ledger-runtime .hl-reconciliation > div { display: flex; justify-content: space-between; gap: 10px; }
+#household-ledger-runtime .hl-reconciliation ul { margin: 0; padding-left: 20px; line-height: 1.7; color: var(--hl-expense); }
+#household-ledger-runtime .hl-nav { padding-bottom: max(10px, env(safe-area-inset-bottom)); }

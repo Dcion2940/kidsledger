@@ -10,6 +10,8 @@ export interface ReceiptItem {
   name: string;
   quantity: string;
   amount: string;
+  /** Positive item-specific discount; omitted in older saved reviews. */
+  discount?: string;
   category: string;
   subcategory: string;
 }
@@ -104,45 +106,16 @@ export function receiptEntries(
     review.adjustments.length > 20
   )
     throw new Error("每張單據需有 1–100 個品項，最多 20 筆調整");
-  const total = parseOriginal(review.total, review.currency);
-  const bases = review.items.map((item) => {
-    if (
-      !item ||
-      typeof item.name !== "string" ||
-      !item.name.trim() ||
-      item.name.length > 80 ||
-      typeof item.quantity !== "string" ||
-      item.quantity.length > 30
-    )
-      throw new Error(
-        "請核對品項名稱與數量（品項金額已包含數量，不會再乘一次）",
-      );
+  for (const item of review.items) {
+    if (!item || typeof item.name !== "string" || !item.name.trim() || item.name.length > 80 || typeof item.quantity !== "string" || item.quantity.length > 30)
+      throw new Error("請核對品項名稱與數量（品項金額已包含數量，不會再乘一次）");
     const parent = catalog.find((c) => c.id === item.category);
-    if (
-      !parent ||
-      parent.archived ||
-      isIncomeCategory(parent.id, catalog) ||
-      typeof item.subcategory !== "string" ||
-      (item.subcategory && !activeSubs(parent).includes(item.subcategory))
-    )
+    if (!parent || parent.archived || isIncomeCategory(parent.id, catalog) || typeof item.subcategory !== "string" || (item.subcategory && !activeSubs(parent).includes(item.subcategory)))
       throw new Error("請為每個品項選擇有效的支出分類");
-    return parseOriginal(item.amount, review.currency);
-  });
-  const adjustment = review.adjustments.reduce((sum, a) => {
-    if (
-      !a ||
-      typeof a.label !== "string" ||
-      !a.label.trim() ||
-      a.label.length > 60
-    )
-      throw new Error("請核對折扣／稅費／運費名稱");
-    return sum + signedMinor(a.amount, review.currency);
-  }, 0);
-  const subtotal = bases.reduce((s, n) => s + n, 0);
-  if (subtotal + adjustment !== total)
-    throw new Error(
-      "品項原額加折扣／稅費／運費必須等於單據總額，請核對缺漏或重複項目",
-    );
+  }
+  const { total, bases, subtotal, adjustment, delta } = receiptMoney(review);
+  if (delta !== 0)
+    throw new Error("品項實付加整單調整必須等於單據總額，請核對差額");
   const amounts = allocateReceipt(bases, total);
   const entries: EntryInput[] = review.items.map((item, i) => ({
     date: review.date,
@@ -161,4 +134,43 @@ export function receiptEntries(
     quoteId,
   }));
   return { entries, amounts, bases, total, subtotal, adjustment };
+}
+
+// Reconcile money independently of names/categories so an incomplete form still shows its gap.
+export function receiptItemAmount(item: ReceiptItem, currency: string) {
+  if (item.discount !== undefined && typeof item.discount !== "string") throw new Error("商品折扣格式無效");
+  const gross = parseOriginal(item.amount, currency);
+  const discount = item.discount?.trim() ? signedMinor(item.discount, currency) : 0;
+  if (discount < 0) throw new Error("商品折扣請填 0 或正數，例如 40");
+  const net = gross - discount;
+  if (net <= 0) throw new Error("商品折扣後實付須大於 0，請合併或移除零元品項");
+  return { gross, discount, net };
+}
+export function receiptMoney(review: ReceiptReview) {
+  const total = parseOriginal(review.total, review.currency);
+  const bases = review.items.map((item) => receiptItemAmount(item, review.currency).net);
+  const subtotal = bases.reduce((a, b) => a + b, 0);
+  const adjustment = review.adjustments.reduce((sum, a) => {
+    if (!a || typeof a.label !== "string" || a.label.length > 60 || typeof a.amount !== "string") throw new Error("請核對整單調整金額");
+    // An unused adjustment row never blocks the receipt.
+    return sum + (a.amount.trim() ? signedMinor(a.amount, review.currency) : 0);
+  }, 0);
+  if (![subtotal, adjustment, subtotal + adjustment].every(Number.isSafeInteger)) throw new Error("單據合計金額過大");
+  return { total, bases, subtotal, adjustment, combined: subtotal + adjustment, delta: subtotal + adjustment - total };
+}
+
+// Only high-confidence product words and currently active category names; never resurrect archived settings.
+export function suggestReceiptCategory(name: string, catalog: LedgerCategory[]) {
+  const rules: [RegExp, string, string][] = [
+    [/咖啡|coffee|espresso|latte/i, "food", "咖啡"],
+    [/肉乾|餅乾|洋芋片|巧克力|糖果|零食|cookie|chips|chocolate/i, "food", "零食"],
+    [/蘋果|香蕉|柳橙|葡萄|奇異果|草莓|西瓜|apple|banana|orange|grape/i, "food", "水果"],
+    [/鮮乳|牛奶|豆腐|花椰菜|西洋芹|蔬菜|雞蛋|蝦仁|豬肉|雞肉|牛肉|鮮魚|milk|broccoli|tofu|shrimp/i, "food", "食材"],
+    [/衛生紙|紙巾|洗衣精|洗碗精|垃圾袋|tissue|toilet paper|detergent/i, "shopping", "日常"],
+  ];
+  for (const [pattern, id, subcategory] of rules) {
+    const parent = catalog.find(c => c.id === id && !c.archived && !isIncomeCategory(c.id, catalog));
+    if (pattern.test(name) && parent && activeSubs(parent).includes(subcategory)) return { category: id, subcategory };
+  }
+  return null;
 }

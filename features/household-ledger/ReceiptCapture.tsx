@@ -5,7 +5,7 @@ import type { createLedgerApi } from "./api";
 import type { LedgerCategory, LedgerEntry, FxQuote } from "./types";
 import { isIncomeCategory } from "./types";
 import type { ReceiptReview } from "./receipts";
-import { receiptEntries } from "./receipts";
+import { receiptEntries, receiptMoney, receiptItemAmount } from "./receipts";
 import { convertToTwd, originalText, twd } from "./domain";
 import { prepareReceiptImage } from "./receiptImage";
 import { CategoryGlyph } from "./categoryIcons";
@@ -153,6 +153,8 @@ export default function ReceiptCapture({
       if (alive.current) setBusy("");
     }
   }
+  let balance: ReturnType<typeof receiptMoney> | null = null;
+  if (review) { try { balance = receiptMoney(review); } catch { /* Partial amounts stay editable. */ } }
   let calculation: ReturnType<typeof receiptEntries> | null = null,
     validation = "";
   if (review)
@@ -177,6 +179,12 @@ export default function ReceiptCapture({
       validation = failure(e);
     }
   }
+  const blockers = [...new Set([
+    ...(validation ? [validation] : []),
+    ...(review ? review.items.flatMap((r, i) => !r.category ? [`第 ${i + 1} 項尚未選分類`] : []) : []),
+    ...(review && review.currency !== "TWD" && !quote ? ["尚未取得消費日台幣匯率"] : []),
+    ...(!checked ? ["尚未勾選「我已核對」"] : []),
+  ])];
   async function save() {
     if (
       !review ||
@@ -362,9 +370,12 @@ export default function ReceiptCapture({
               />
             </label>
             <p className="hl-receipt-info">
-              各品項填整行金額，已含數量與品項折扣。整單折扣填負數，額外稅／運費填正數；已含在品項中的金額不要再填一次。
+              各品項填整行原額（已含數量），商品折價券填在該品項的「商品折扣」，系統直接算實付。已是折後金額就不再填折扣；只有整單優惠才在下方分配。
             </p>
-            {review.items.map((r, i) => (
+            {review.items.map((r, i) => {
+              let line: ReturnType<typeof receiptItemAmount> | null = null;
+              try { line = receiptItemAmount(r, review.currency); } catch { /* Show the form error below. */ }
+              return (
               <section
                 className="hl-receipt-item"
                 key={i}
@@ -409,6 +420,11 @@ export default function ReceiptCapture({
                     />
                   </label>
                 </div>
+                <label>
+                  商品折扣（填正數，無折扣留空）
+                  <input inputMode="decimal" placeholder="例如 40" value={r.discount || ""} onChange={e => item(i, {discount: e.target.value})} />
+                </label>
+                {line && <p className="hl-receipt-allocation">商品實付 {review.currency} <strong>{originalText(line.net, review.currency)}</strong>{line.discount > 0 && `（原額 ${originalText(line.gross, review.currency)} − 商品折扣 ${originalText(line.discount, review.currency)}）`}</p>}
                 <button
                   className="hl-selected-category hl-selection-button"
                   onClick={() => setPicker(i)}
@@ -418,7 +434,7 @@ export default function ReceiptCapture({
                 </button>
                 {calculation && (
                   <p className="hl-receipt-allocation">
-                    分配後實付 {review.currency}{" "}
+                    最終入帳 {review.currency}{" "}
                     {originalText(calculation.amounts[i], review.currency)}
                     （分配{" "}
                     {calculation.amounts[i] - calculation.bases[i] >= 0
@@ -432,7 +448,7 @@ export default function ReceiptCapture({
                   </p>
                 )}
               </section>
-            ))}
+            );})}
             <button
               className="hl-ghost"
               disabled={review.items.length >= 100}
@@ -454,11 +470,11 @@ export default function ReceiptCapture({
               <Plus size={17} />
               補一個品項
             </button>
-            <h4>整單折扣／額外稅費／運費</h4>
+            <h4>整單調整（僅限未歸屬商品的優惠／稅費／運費）</h4>
             {review.adjustments.map((a, i) => (
               <div className="hl-receipt-adjustment" key={i}>
                 <label>
-                  調整名稱
+                  調整名稱（選填）
                   <input
                     value={a.label}
                     maxLength={60}
@@ -475,6 +491,7 @@ export default function ReceiptCapture({
                   調整金額
                   <input
                     inputMode="text"
+                    placeholder="折扣填負數，例如 -40"
                     value={a.amount}
                     onChange={(e) =>
                       update({
@@ -513,13 +530,9 @@ export default function ReceiptCapture({
               ＋ 新增折扣／稅費／運費
             </button>
             <p className="hl-receipt-info">
-              按品項原額比例分配整單調整；尾差依小數餘額分配，順序相同時由前項優先。每個品項各記一筆支出。
+              整單調整依商品折扣後金額比例分配。商品折扣不分給其他品項；未填金額的調整列不套用，也不會阻擋儲存。
             </p>
-            {validation && (
-              <p className="hl-error" role="status">
-                {validation}
-              </p>
-            )}
+
             {review.currency && review.currency !== "TWD" && (
               <section className="hl-panel">
                 <button className="hl-ghost" onClick={() => void fetchQuote()}>
@@ -553,6 +566,18 @@ export default function ReceiptCapture({
                 外幣需先取得消費日匯率，無法取得時不會入帳。
               </p>
             )}
+            <section className="hl-reconciliation" aria-label="金額核對" aria-live="polite">
+              <strong>金額核對</strong>
+              {balance ? <>
+                <div><span>商品實付合計</span><span>{review.currency} {originalText(balance.subtotal, review.currency)}</span></div>
+                <div><span>整單調整</span><span>{review.currency} {originalText(balance.adjustment, review.currency)}</span></div>
+                <div><span>目前合計</span><strong>{review.currency} {originalText(balance.combined, review.currency)}</strong></div>
+                <div><span>單據實付總額</span><span>{review.currency} {originalText(balance.total, review.currency)}</span></div>
+                <div className={balance.delta ? "hl-error" : "hl-receipt-status"}><strong>{balance.delta === 0 ? "金額已對上" : balance.delta > 0 ? "目前多算" : "目前少算"}</strong><strong>{review.currency} {originalText(Math.abs(balance.delta), review.currency)}</strong></div>
+                {balance.delta !== 0 && <p>請檢查漏掉的商品折扣、重複品項或單據總額；系統不會自動補造差額。</p>}
+              </> : <p>請補齊有效的品項金額、商品折扣及單據總額後計算差額。</p>}
+              {blockers.length > 0 && <><strong>儲存前還需要</strong><ul>{blockers.map(message => <li key={message}>{message}</li>)}</ul></>}
+            </section>
             <label className="hl-receipt-confirm">
               <input
                 type="checkbox"

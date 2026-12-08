@@ -80,3 +80,17 @@ status: staging-live-smoke-verified-with-findings
 上述為本機接入階段紀錄。其後已完成正式 DB 完整備份及本機還原演練、建立空的獨立 staging DB、套用 0021–0023，設定 Preview 家庭名單與原有 key，僅發布 staging。真實 Google 已登入；自動選圖受阻後由使用者手動選圖，一張合成日圓單據已透過真實 OpenAI 分析，核對修正分類後按90／180日圓保存兩筆支出，實際匯率0.20532、合計NT$55.44，刷新與報表相符。初始分類不夠精準、模型產生錯誤合計提醒，詳見 [真實接入驗證](../qa/household-ledger-receipt-live-review.md)。這不代表實際單據準確率或費用已量測；兩帳號與 iPhone 未驗收。未推送或正式部署／migration；獨立匯出／還原仍待完成。最新證據見 [staging 檢查](../qa/household-ledger-staging-review.md)。
 
 依 [OpenAI image input](https://developers.openai.com/api/docs/guides/images-vision) 及 [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)（本輪重新查核）實作；這是影像理解，不會產生／重繪使用者圖片。
+
+## 2026-12-09 手機回饋修正：商品折價券與差額核對
+
+本節更新先前「品項金額已含商品折扣」的輸入契約；舊收據沒有discount欄位時仍按既有金額處理，不重算歷史帳目。
+
+- 使用者真機回報：首次進首頁底部分頁不可見，拍照後才出現；實際發票的40／70元商品折價券漏辨識，小類未填且不清楚不能保存的原因。不能以先前Chromium模擬通過否定真機失敗。
+- ReceiptItem增加可選discount字串：正數減免、空值為0。amount為已含數量的商品行原額；已是折後金額且無原價時amount用實付、discount留空，避免重扣。先對該品項扣商品折扣，再按各品項淨額比例分配真正整單調整；同品名重複列不自動去重。
+- 影像schema與指示要求辨識COUPON／折價券及40-T這類尾端負號，依品名／商品編號／相鄰行歸屬商品；無法確認的歸屬仍請人核對，不憑總額補造。只有明確整單優惠才放adjustments。模型不負責數學一致性提醒，由程式顯示差額。
+- 強化最具體小類指示，並以目前有效分類做少量常見品名詞彙輔助（咖啡／食材／水果／零食／購物日常）；不復活已停用小類，不覆蓋模型已選的另一個有效大類。不確定仍保留人工核對，不宣稱所有商品皆可準確自動分類。
+- 核對頁逐項顯示原額、商品折扣、商品實付及最終入帳。獨立金額核對區即使姓名／分類未填仍可顯示商品合計、整單調整、單據實付與多算／少算金額；列出尚未完成條件。調整名稱選填，未填金額的調整列不套用、不阻擋。
+- 手機高度修正僅在帳本啟用100dvh與完整flex高度傳遞，內容獨立捲動、導覽保留安全區。不改其他分頁的容器高度。
+- 不需migration；discount保留在既有收據snapshot_json，帳目仍保存最終實付。未改OpenAI模型、key或用量限制。
+
+本輪以合成資料驗證，不把使用者的原始發票、會員號或照片metadata加入git；未再次將該私人發票送到provider。真實重新辨識與iPhone Safari仍需使用者複驗，詳見[修正檢查](../qa/household-ledger-mobile-receipt-fix-review.md)。
