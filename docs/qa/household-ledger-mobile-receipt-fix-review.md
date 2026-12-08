@@ -1,7 +1,7 @@
 ---
 title: 手機首次導覽、商品折價券與核對差額修正
 date: 2026-12-09
-status: local-verified-awaiting-staging
+status: staging-deployed-awaiting-iphone-and-live-receipt
 ---
 
 # 使用者回報與修正
@@ -34,3 +34,10 @@ status: local-verified-awaiting-staging
 - 原始HEIC只在本機讀取；照片／會員號／私人截圖不入repo。工程契約見[拍照記帳規格](../features/household-ledger-receipts.md)。
 
 發布後再追加實際commit、deployment與線上查核，不把待發布寫成已部署。正式站不在本輪範圍；無migration或正式帳目異動。
+
+## 實際發布與線上查核
+
+- 已發布修正commit `9b9dd73`，Preview deployment `f454238e-eb11-4b04-b2a5-ab3430549984`；固定入口 https://staging.kidsledger.pages.dev。
+- 9項HTTP隔離查核PASS；部署入口資產 `/assets/index-C0rSchhE.js` 與已檢查的staging build一致。
+- Preview DB仍為獨立b709d7ef，帳目仍2筆；舊交易／Calendar connections／啟用通知仍0。正式deployment仍1e29571b，正式DB binding未變。本輪未新增遠端帳目或migration，也未再次呼叫真實影像模型。
+- [線上查核證據](household-receipt-fixes/online.json)。修正後的實照辨識與iPhone Safari仍NOT TESTED；請重開測試站先確認導覽，再重新選圖辨識，舊草稿不會自動重新分析。

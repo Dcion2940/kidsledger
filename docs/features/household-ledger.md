@@ -2,7 +2,7 @@
 title: 家庭共同記帳功能邊界與需求
 type: feature-spec
 date: 2026-12-07
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [kidsledger, household-ledger]
 status: staging-partially-verified
 ---
@@ -86,3 +86,7 @@ status: staging-partially-verified
 - 在已確認隔離的 staging 完成資料寫入與手機驗收，再做正式上線及既有功能 smoke test。
 
 工程架構見[模組化計畫](../modularization-plan.md)；進度與需求決策放在 Secondbrain 的 `KidsLedger/功能/家庭共同記帳.md`，以連結維持雙向追溯。
+
+## 2026-12-09 手機與AI核對回饋
+
+使用者真機指出首次進入看不到底部分頁，實際發票漏商品折價券且小類／差額難核對。已將商品折扣獨立歸品項，真正整單優惠才比例分配，新增持續可見的金額核對與未完成原因；帳本改用動態可視高度及完整flex容器。staging修正9b9dd73／f454238e已發布；本機與線上隔離通過，新版實照及iPhone仍需複驗。見[修正及證據](../qa/household-ledger-mobile-receipt-fix-review.md)。正式站不變。
