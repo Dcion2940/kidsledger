@@ -4,7 +4,7 @@ type: feature-spec
 date: 2026-12-07
 updated: 2026-12-08
 tags: [kidsledger, household-ledger]
-status: local-implementation
+status: staging-partially-verified
 ---
 
 # 家庭共同記帳
@@ -25,7 +25,7 @@ status: local-implementation
 - 2026-12-08 正式實作確認：所有授權成員可修改共同帳目，保留新增與最後修改者。使用者已提供兩位成員的 Google email，名單保存在私有設定／專案筆記，不寫入前端或公開文件。
 - AI 辨識到外幣時統一換算台幣，保留原幣金額、採用匯率與來源；沿用現有 Frankfurter 來源，按消費日期查詢並保存快照，歷史帳目不隨新匯率重算。
 
-狀態：保留依錄影建立的[互動原型](../prototypes/household-ledger.html)及[對照紀錄](household-ledger-reference-review.md)。獨立 React 模組、手動保存 API、家庭授權、D1 migration 與匯率快照已實作並完成本機檢查，詳見[保存契約](household-ledger-storage.md)。尚未部署或執行遠端 migration；AI 影像端點與逐項核對／分配已接入程式並完成模擬本機檢查，真實辨識未驗收。
+狀態：保留依錄影建立的[互動原型](../prototypes/household-ledger.html)及[對照紀錄](household-ledger-reference-review.md)。獨立 React 模組、手動保存 API、家庭授權、D1 migration 與匯率快照已實作並完成本機檢查，詳見[保存契約](household-ledger-storage.md)。已發布至獨立 staging 並只在測試 DB 套用 0021–0023；真實 Google 讀取與線上 API 隔離查核通過。AI 影像端點與逐項核對／分配完成模擬本機檢查，真實辨識、匯率入帳、兩帳號與 iPhone 尚未驗收；正式站未部署／migration。見 [staging 驗收](../qa/household-ledger-staging-review.md)。
 
 ## 技術邊界
 
@@ -35,7 +35,7 @@ status: local-implementation
 | --- | --- |
 | 程式 | `features/household-ledger/`；型別、API client、狀態與統計留在模組內 |
 | 伺服器 | `/api/household-ledger/*`；伺服器驗證已登入成員與家庭存取範圍 |
-| 資料 | migration 0021／0022／0023 的 `household_ledger_*` 表；獨立帳目、匯率、重送操作與資料版本；只在本機套用 |
+| 資料 | migration 0021／0022／0023 的 `household_ledger_*` 表；獨立帳目、匯率、重送操作與資料版本；已在本機及獨立 staging 套用，正式 DB 未套用 |
 | 金額 | 原幣以其最小單位保存；報表統一台幣整數分；快照記錄 1 原幣＝多少 TWD、匯率日期、來源與取得時間 |
 | 成員 | Google token 伺服器驗證後比對私有名單；所有授權成員可編輯；不借用 calendar_members 或 children，不另記付款人 |
 | 快取 | 如需要，使用自己的 key 並按環境與家庭範圍區隔；失敗時不自動把本機資料灌回遠端 |

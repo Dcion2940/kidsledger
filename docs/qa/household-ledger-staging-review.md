@@ -1,7 +1,7 @@
 ---
 title: 家庭帳本 staging 隔離驗收
 date: 2026-12-08
-status: pre-deploy-verified
+status: staging-partially-verified
 ---
 
 # 發布前檢查
@@ -20,3 +20,14 @@ status: pre-deploy-verified
 Preview d60cf60a（commit 6c83383）已發布至 staging，9 項 HTTP 檢查通過：靜態頁200、舊API403、未登入帳本／影像API401、解鎖端點仍可用。新DB帳目／Calendar connection／舊交易均為0，通知關閉；正式 deployment 1e29571b 不變。使用者已在Preview補上既有OpenAI key。
 
 真實瀏覽器發現舊Google登入已過期，載入時自動開授權popup遭阻擋，讓帳本停在讀取。修正為帳本不自動彈登入、過期快速失敗並顯示「重新登入 Google」，使用者點按才授權；補Google error_callback處理popup失敗／關閉，session更新時重讀而不丟草稿。本機過期登入專項檢查PASS，真實重登及辨識仍待複驗。
+
+## 2026-12-08 最新測試部署與受阻項目
+
+- 版本：`10f10532332675d57e049b33b70c481a9b0695a4`（Google 過期登入修正），deployment `b78a39dd-d86b-40b1-a610-df1add35d643`，固定入口 https://staging.kidsledger.pages.dev。
+- PASS：真實授權 Google 成員完成登入，家庭帳本讀取成功，首頁顯示今天／昨天／前天且各日無帳目；不是本機假帳號。第二位成員與跨裝置仍 NOT TESTED。
+- PASS：對此最新 deployment 重做 9 項 HTTP 檢查；未登入帳本／parse 為401，舊讀寫／排程／同步端點403，解鎖入口缺密碼400。Preview key 已配置，但配置存在不代表模型已成功呼叫。
+- PASS：控制面唯讀確認 Preview DB 仍為獨立 `b709d7ef-45d0-4564-91b4-cf36a7030b8d`，帳目0、Calendar connection0、舊交易0、通知啟用0；正式 canonical deployment 仍為 `1e29571b-e7d5-4acf-a3e5-1f52131bfb02`，正式DB binding未變。
+- BLOCKED（瀏覽器操作）：進入「記一筆 → 拍照／截圖記帳 → 選截圖／照片」，自動選圖沒有帶入檔案；filechooser等待中斷，原生選圖備援未出現Open視窗。尚未按「送出圖片並辨識」，沒有新增帳目；不能據此判斷應用程式選圖或模型有錯。下一步由使用者在保留頁面手動選取合成圖後繼續。
+- NOT TESTED：真實模型的兩品項辨識、JPY→TWD quote、整批保存／重讀／報表一致性，以及實體 iPhone 相機、方向、鍵盤、安全區；必要條件尚未全部通過，不可宣稱整體驗收完成。
+- 合成素材：`tests/fixtures/receipts/synthetic-jpy.png`，日期2026-12-07，Apple兩件行總額100日圓、Coffee行總額200、整單折扣−30、總額270，預期分配90／180日圓；不是實際購物或私人單據。匯率須依真實API回應核對，不套用本機模擬率。
+- 機器可讀線上證據：[最新隔離結果](household-ledger-staging-online.json)。上述瀏覽器結果為PM直接檢查，並非新增獨立代理驗收。

@@ -3,12 +3,12 @@ title: 家庭帳本保存、授權與外幣契約
 date: 2026-12-08
 type: implementation-reference
 tags: [kidsledger, household-ledger, fx]
-status: local-verified
+status: staging-partially-verified
 ---
 
 # 手動保存與匯率快照
 
-本次交付為正式程式的本機實作，非線上發布：獨立 React 畫面、CRUD、D1 migration、家庭授權及匯率快照。AI 影像解析仍待下一階段，原型核對畫面保留供參考。
+獨立 React 畫面、CRUD、D1 migration、家庭授權、匯率快照與 AI 核對流程已實作並完成本機檢查，現已發布至獨立 staging；0021–0023 僅在測試 DB 套用。真實 Google 讀取與線上隔離查核通過，AI／匯率入帳／跨裝置驗收未完成，正式站未部署。見 [staging 契約](household-ledger-staging.md)。
 
 ## 邊界及身分
 
@@ -31,7 +31,7 @@ status: local-verified
 
 migration `0021_create_household_ledger.sql` 只新增 `household_ledger_entries`、`household_ledger_fx_quotes`、`household_ledger_operations`、`household_ledger_state` 及索引。沒有舊表讀寫。原有投資／價格／設定 API（含 QuantDinger 契約）未改。
 
-`0022_create_household_categories.sql` 追加 `household_ledger_categories`，保存家庭獨立分類設定；沒有修改已存在的 0021 migration。部署此版本前必須先套用 0022；目前只在本機套用。
+`0022_create_household_categories.sql` 追加 `household_ledger_categories`，保存家庭獨立分類設定；沒有修改已存在的 0021 migration。部署此版本前必須先套用 0022；目前在本機及獨立 staging 套用，正式 DB 未套用。
 
 ## 匯率評估與保存
 
@@ -68,9 +68,9 @@ WRANGLER_LOG_PATH=/private/tmp/kidsledger-wrangler.log wrangler d1 execute house
 
 ## 上線前尚需完成
 
-1. 在 Cloudflare 核對 preview DB 與正式 DB 的隔離、停用測試環境的 calendar／Telegram／cron 副作用；現有 staging URL 仍不足以證明隔離，尚未連線核對。
-2. 遠端資料異動前完成備份／還原確認；分別在確認隔離的環境執行新增 migration，不能把本機通過當已上線。
-3. 設定伺服器 `HOUSEHOLD_LEDGER_MEMBERS` 及固定家庭 ID。兩個真實 email 已由使用者提供，準備於 git 忽略的私有 `.dev.vars.household-ledger`；此檔不會自動上傳到 Cloudflare。公開文件不複製名單。
+1. staging 已確認獨立 DB、停用 legacy API／外部副作用，正式 DB 完整 SQL 備份及本機還原通過；正式發布前仍須重新確認備份與環境。
+2. 0021–0023 已在 staging 套用；正式 DB 未套用。正式 migration 與發布需另行授權，不把測試站通過當成正式上線。
+3. Preview 已設定伺服器 `HOUSEHOLD_LEDGER_MEMBERS`、獨立固定家庭 ID 與 OpenAI key；正式環境的新功能設定仍待上線階段。公開文件不複製名單。
 4. 用兩位真實成員及實體 iPhone 驗證登入、存取、跨裝置更新、鍵盤／安全區、儲存失敗與匯率來源；再做舊功能真實 smoke test。
 5. AI 影像解析已接入程式並以模擬驗證，真實辨識／費用仍需驗收；獨立匯出／還原仍未完成。類別設定已另以 0022 保存，新建空類別也可跨裝置共享；須隨帳目一起納入後續匯出／還原。
 
@@ -78,4 +78,4 @@ WRANGLER_LOG_PATH=/private/tmp/kidsledger-wrangler.log wrangler d1 execute house
 
 ## 2026-12-08 影像記帳資料擴充
 
-追加 migration 0023：`household_ledger_receipts` 保存批次、圖片雜湊、核對資料、分配結果與操作者；`household_ledger_ai_usage` 保存家庭／成員／台北日期及辨識嘗試次數。只在本機套用，舊表不變。帶 receipt 的 POST entries 由伺服器重新核對金額、分類、匯率並與操作鍵、帳目、收據快照同批保存；詳見 [實際接入契約](household-ledger-receipts.md)。原圖不入 DB，同圖不同批次被唯一約束拒絕。
+追加 migration 0023：`household_ledger_receipts` 保存批次、圖片雜湊、核對資料、分配結果與操作者；`household_ledger_ai_usage` 保存家庭／成員／台北日期及辨識嘗試次數。已在本機及獨立 staging 套用；正式 DB 未套用，舊表不變。帶 receipt 的 POST entries 由伺服器重新核對金額、分類、匯率並與操作鍵、帳目、收據快照同批保存；詳見 [實際接入契約](household-ledger-receipts.md)。原圖不入 DB，同圖不同批次被唯一約束拒絕。

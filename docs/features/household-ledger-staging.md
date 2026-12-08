@@ -1,7 +1,7 @@
 ---
 title: 家庭帳本 staging 隔離與恢復
 date: 2026-12-08
-status: prepared
+status: staging-deployed-partial-verification
 ---
 
 # 家庭帳本隔離驗收環境

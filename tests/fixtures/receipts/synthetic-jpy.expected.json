@@ -1,0 +1,29 @@
+{
+  "synthetic": true,
+  "merchant": "Family QA Store",
+  "date": "2026-12-07",
+  "currency": "JPY",
+  "items": [
+    {
+      "name": "Apple",
+      "quantity": 2,
+      "lineTotal": 100,
+      "allocatedPaid": 90
+    },
+    {
+      "name": "Coffee",
+      "quantity": 1,
+      "lineTotal": 200,
+      "allocatedPaid": 180
+    }
+  ],
+  "adjustments": [
+    {
+      "label": "Order discount",
+      "amount": -30
+    }
+  ],
+  "paidTotal": 270,
+  "fxExpectation": "Fetch consumption-date quote; verify each TWD amount against actual saved rate. Do not use mocked rate.",
+  "acceptanceStatus": "not-yet-submitted-to-provider"
+}
