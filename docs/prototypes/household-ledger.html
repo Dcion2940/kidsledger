@@ -102,6 +102,18 @@
   #household-ledger-preview .hl-footer-note { font-size:10px; color:var(--hl-secondary); text-align:center; padding:8px; }
   @media(max-width:370px) { #household-ledger-preview .hl-stage{padding:8px 0} #household-ledger-preview .hl-head{padding:18px 14px 22px} #household-ledger-preview .hl-summary{padding:16px} #household-ledger-preview .hl-large{font-size:30px} #household-ledger-preview .hl-category .hl-icon{width:43px;height:43px} #household-ledger-preview .hl-mini{font-size:11px} #household-ledger-preview .hl-entry-line input[type="date"]{width:133px} }
   @media(prefers-reduced-motion:no-preference) { #household-ledger-preview .hl-rank-fill { transition:width .22s ease; } }
+  #household-ledger-preview .hl-capture-options { display:grid; gap:12px; }
+  #household-ledger-preview .hl-capture-options .hl-ghost { text-align:left; display:flex; align-items:center; gap:12px; min-height:56px; }
+  #household-ledger-preview .hl-receipt-image { display:block; max-width:100%; max-height:260px; object-fit:contain; margin:auto; }
+  #household-ledger-preview .hl-receipt-item { border-bottom:1px solid var(--hl-line); padding:16px 0; display:grid; gap:12px; }
+  #household-ledger-preview .hl-receipt-item .hl-two { gap:9px; }
+  #household-ledger-preview .hl-check { display:flex; align-items:flex-start; gap:10px; line-height:1.6; }
+  #household-ledger-preview .hl-check input { width:22px; min-height:22px; flex-shrink:0; margin:0; }
+  #household-ledger-preview .hl-receipt-status { line-height:1.7; font-size:12px; color:var(--hl-mint-ink); }
+  #household-ledger-preview .hl-receipt-warning { color:var(--hl-expense); }
+  #household-ledger-preview .hl-receipt-info { overflow-wrap:anywhere; font-size:12px; line-height:1.7; color:var(--hl-secondary); }
+  @media (pointer:coarse) { #household-ledger-preview .hl-form-page input, #household-ledger-preview .hl-form-page select { font-size:16px; } }
+  @media (max-width:360px) { #household-ledger-preview .hl-form-page > .hl-two { grid-template-columns:1fr; } }
 </style>
 <div id="household-ledger-preview">
   <div class="hl-stage viz-dotted-background">
@@ -159,6 +171,8 @@
   const rows = seedRows.map(r => ({id:r[0],date:r[1],type:r[2],category:r[3],subcategory:r[4],cents:r[5],memo:r[6]}));
   let state = {tab:'home',screen:null,periodMode:'month',month:'2026-12',year:'2026',week:TODAY,start:'2026-12-01',end:TODAY,filters:{type:'ALL',category:'ALL',query:'',min:'',max:''},level:'major',chart:'ring',reportType:'EXPENSE',reportSelection:null,detailId:null,confirmDelete:false,draft:null,subFor:null};
   let nextId = 1;
+  let receipt = null, imageReadVersion = 0;
+  const expenseCats = () => cats.filter(c=>!['salary','bonus','other-income'].includes(c.id));
   const escape = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money = cents => new Intl.NumberFormat('zh-TW',{minimumFractionDigits:0,maximumFractionDigits:2}).format(cents/100);
   const amount = cents => 'NT$ ' + money(cents);
@@ -274,6 +288,7 @@
     return pageHead('報表')+'<div class="hl-content"><section class="hl-panel"><div class="hl-three"><div><p class="hl-label">支出</p><p class="hl-stat hl-expense">'+money(sum(list,'EXPENSE'))+'</p></div><div><p class="hl-label">收入</p><p class="hl-stat hl-income">'+money(sum(list,'INCOME'))+'</p></div><div><p class="hl-label">結餘</p><p class="hl-stat">'+money(sum(list,'INCOME')-sum(list,'EXPENSE'))+'</p></div></div><div class="hl-chip-row" style="margin-top:15px"><button type="button" class="hl-chip" data-report-type="EXPENSE" aria-pressed="'+(state.reportType==='EXPENSE')+'">支出</button><button type="button" class="hl-chip" data-report-type="INCOME" aria-pressed="'+(state.reportType==='INCOME')+'">收入</button></div>'+(data.length?reportChartMarkup(data):'<p class="hl-empty">這個範圍沒有可統計的帳目</p>')+'<div class="hl-between"><button type="button" class="hl-text-button" data-action="grouping">切換'+(state.level==='major'?'小類':'大類')+'</button><div class="hl-chip-row"><button type="button" class="hl-chip" data-chart="ring" aria-pressed="'+(state.chart==='ring')+'">環形</button><button type="button" class="hl-chip" data-chart="area" aria-pressed="'+(state.chart==='area')+'">面積</button></div></div></section><h3 class="hl-section-title">分類排名</h3>'+data.map(g=>'<button type="button" class="hl-row" data-report-group="'+escape(g.key)+'"><span class="hl-icon">'+icon(cat(g.category).icon)+'</span><span class="hl-row-main"><span class="hl-row-name">'+escape(g.label)+'</span><span class="hl-row-note"> '+(g.cents/total*100).toFixed(1)+'%</span><span class="hl-rank-bar" style="display:block"><span class="hl-rank-fill" style="display:block;width:'+(g.cents/total*100)+'%"></span></span></span><span style="text-align:right"><span class="hl-money '+(state.reportType==='EXPENSE'?'hl-expense':'hl-income')+'">'+money(g.cents)+'</span><span class="hl-row-note" style="display:block">'+g.count+' 筆</span></span></button>').join('')+'</div>';
   }
   function newDraft(existing) {
+    receipt=null;imageReadVersion++;
     state.draft=existing?{id:existing.id,type:existing.type,category:existing.category,subcategory:existing.subcategory,date:existing.date,memo:existing.memo,expression:String(existing.cents/100)}:{id:null,type:'EXPENSE',category:'food',subcategory:'',date:TODAY,memo:'',expression:'0'};
     state.screen='entry';state.subFor=null;state.error='';
   }
@@ -301,9 +316,73 @@
     return '<header class="hl-form-head"><button class="hl-back" type="button" data-action="close" aria-label="返回">'+icon('chevron-left')+'</button><h3>帳目明細</h3></header><div class="hl-detail"><div class="hl-panel"><div class="hl-between"><span class="hl-icon">'+icon(cat(r.category).icon)+'</span><span class="hl-label">'+(r.type==='EXPENSE'?'支出':'收入')+'</span></div><p class="hl-large '+(r.type==='EXPENSE'?'hl-expense':'hl-income')+'">'+amount(r.cents)+'</p><div class="hl-detail-line"><span>分類</span><span>'+escape(cat(r.category).name+(r.subcategory?' · '+r.subcategory:''))+'</span></div><hr style="border:0;border-top:1px solid var(--hl-line);margin:16px 0"><div class="hl-detail-line"><span>日期</span><span>'+escape(r.date)+'</span></div><div class="hl-detail-line" style="margin-top:16px"><span>備註</span><span>'+escape(r.memo||'無')+'</span></div></div><div class="hl-two"><button type="button" class="hl-ghost hl-expense" data-action="delete">'+(state.confirmDelete?'確認刪除':'刪除')+'</button><button type="button" class="hl-primary" data-action="edit">修改</button></div></div>';
   }
   function syncPeriodFields() { const mode=root.querySelector('#hl-period-mode');if(!mode)return;root.querySelectorAll('[data-period-field]').forEach(el=>{el.hidden=el.dataset.periodField!==mode.value;el.querySelectorAll('input').forEach(input=>{input.disabled=el.hidden;});}); }
+  function receiptHead(title, action='receipt-back') {
+    return '<header class="hl-form-head"><button type="button" class="hl-back" data-action="'+action+'" aria-label="返回">'+icon('chevron-left')+'</button><h3>'+title+'</h3></header>';
+  }
+  function captureScreen() {
+    return receiptHead('拍照記帳')+'<div class="hl-form-page"><p class="hl-receipt-info">拍發票或選擇花費截圖 → 核對明細 → 每個品項各存一筆支出</p><div class="hl-capture-options"><button type="button" class="hl-ghost" data-action="receipt-camera">'+icon('camera')+'拍攝發票</button><button type="button" class="hl-ghost" data-action="receipt-gallery">'+icon('image-plus')+'選擇照片／花費截圖</button></div><input type="file" id="hl-camera" accept="image/jpeg,image/png,image/webp" capture="environment" aria-label="拍攝發票" hidden><input type="file" id="hl-gallery" accept="image/jpeg,image/png,image/webp" aria-label="選擇發票或花費截圖" hidden>'+(receipt?.image?'<img class="hl-receipt-image" src="'+escape(receipt.image)+'" alt="待辨識的單據預覽"><p class="hl-receipt-info">'+escape(receipt.filename)+'</p><button type="button" class="hl-primary" disabled>AI 辨識（尚未接入）</button>':'')+'<p class="hl-receipt-status">此預覽可選圖；真實 AI 辨識尚未接入。你的圖片不會上傳，範例流程不會讀取你的圖片。</p><button type="button" class="hl-primary" data-action="receipt-example">試用範例發票核對</button><button type="button" class="hl-ghost" data-action="receipt-screenshot-example">試用只有總額的截圖範例</button><p class="hl-error" id="hl-receipt-error" role="alert">'+escape(state.receiptError||'')+'</p></div>';
+  }
+  function sampleReceipt(totalOnly=false) {
+    imageReadVersion++;
+    receipt={demo:true,merchant:totalOnly?'範例外送平台':'範例家庭超市',date:TODAY,total:totalOnly?'185':'254',confirmed:false,items:totalOnly?[{name:'外送訂單（截圖未列品項）',amount:'185',category:'food',subcategory:'晚餐',note:'只有總額，不推測未顯示的品項'}]:[
+      {name:'鮮乳 1 瓶',amount:'95',category:'food',subcategory:'',note:''},
+      {name:'香蕉 1 袋',amount:'49',category:'food',subcategory:'水果',note:''},
+      {name:'抽取式衛生紙 1 串',amount:'110',category:'daily',subcategory:'日用品',note:'分類建議，請核對'}
+    ]};
+    state.receiptError='';state.screen='receipt-review';status('範例結果，並非 AI 辨識你的圖片');
+  }
+  function receiptCents(value) {
+    if(!/^\d+(?:\.\d{1,2})?$/.test(value))return null;
+    const n=Math.round(Number(value)*100);return Number.isSafeInteger(n)&&n>0?n:null;
+  }
+  function validReceiptDate(value) {
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+    const d=new Date(value+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
+  }
+  function receiptBalance() {
+    const values=receipt.items.map(i=>receiptCents(i.amount));
+    const total=receiptCents(receipt.total),sum=values.reduce((s,n)=>s+(n||0),0);
+    const valid=values.every(n=>n!==null)&&Number.isSafeInteger(sum);
+    return {valid,total,sum,match:valid&&total!==null&&sum===total};
+  }
+  function updateReceiptBalance() {
+    const el=root.querySelector('#hl-receipt-balance');if(!el||!receipt)return;
+    const b=receiptBalance();
+    el.textContent='品項合計 '+amount(b.sum)+' ／ 單據總額 '+(b.total===null?'請填寫':amount(b.total))+(b.match?' · 金額相符':b.valid&&b.total!==null?' · 差額 '+amount(b.total-b.sum):' · 請修正品項金額');
+    el.classList.toggle('hl-receipt-warning',!b.match);
+  }
+  function receiptReview() {
+    return receiptHead('核對支出明細')+'<div class="hl-form-page"><p class="hl-receipt-status">範例發票 · 示意辨識結果</p><div class="hl-two"><label>消費日期<input type="date" data-receipt-field="date" value="'+escape(receipt.date)+'"></label><label>幣別<input value="TWD 台幣（範例）" disabled></label></div><label>店家<input data-receipt-field="merchant" maxlength="80" value="'+escape(receipt.merchant)+'"></label><label>單據實付總額<input inputmode="decimal" data-receipt-field="total" value="'+escape(receipt.total)+'"></label><div>'+receipt.items.map((item,index)=>'<section class="hl-receipt-item" data-receipt-item="'+index+'"><div class="hl-between"><h3 class="hl-section-title">品項 '+(index+1)+'</h3><button type="button" class="hl-text-button hl-expense" data-receipt-remove="'+index+'" aria-label="移除品項 '+(index+1)+'">移除</button></div><label>品名／數量<input data-receipt-line="name" data-index="'+index+'" maxlength="100" value="'+escape(item.name)+'"></label><div class="hl-two"><label>分類<select data-receipt-line="category" data-index="'+index+'">'+expenseCats().map(c=>'<option value="'+c.id+'"'+(item.category===c.id?' selected':'')+'>'+escape(c.name)+'</option>').join('')+'</select></label><label>小類<select data-receipt-line="subcategory" data-index="'+index+'"><option value="">不選小類</option>'+cat(item.category).subs.map(s=>'<option'+(item.subcategory===s?' selected':'')+'>'+escape(s)+'</option>').join('')+'</select></label></div><label>品項實付金額<input inputmode="decimal" data-receipt-line="amount" data-index="'+index+'" value="'+escape(item.amount)+'"></label>'+(item.note?'<p class="hl-receipt-info">'+escape(item.note)+'</p>':'')+'</section>').join('')+'</div><button type="button" class="hl-ghost" data-action="receipt-add-line">＋ 補一個品項</button><p class="hl-receipt-status" id="hl-receipt-balance" aria-live="polite"></p><p class="hl-receipt-info">若有折扣、稅金或運費，請核對各品項實付金額，讓合計與總額相符。只有總額的截圖會保留一筆，不虛構明細。</p><label class="hl-check"><input type="checkbox" id="hl-receipt-confirm"'+(receipt.confirmed?' checked':'')+'><span>我已核對日期、品項、分類及金額</span></label><p class="hl-error" id="hl-receipt-error" role="alert">'+escape(state.receiptError||'')+'</p><button type="button" class="hl-primary" data-action="receipt-save">確認新增 '+receipt.items.length+' 筆範例支出</button><button type="button" class="hl-ghost" data-action="receipt-cancel">取消，不新增帳目</button></div>';
+  }
+  function saveReceipt() {
+    if(!receipt?.demo)return;
+    const error=message=>{state.receiptError=message;root.querySelector('#hl-receipt-error').textContent=message;};
+    if(!validReceiptDate(receipt.date))return error('請填寫有效的消費日期');
+    if(!receipt.items.length||receipt.items.some(i=>!i.name.trim()||receiptCents(i.amount)===null))return error('每個品項都需要品名與大於 0、最多兩位小數的金額');
+    if(!receiptBalance().match)return error('品項合計與單據總額不一致，請先核對差額');
+    if(!receipt.confirmed)return error('請先勾選已核對日期、品項、分類及金額');
+    const batchId='receipt-demo-'+nextId++;
+    const entries=receipt.items.map(i=>({id:'demo-'+nextId++,date:receipt.date,type:'EXPENSE',category:i.category,subcategory:i.subcategory,cents:receiptCents(i.amount),memo:[receipt.merchant.trim(),i.name.trim()].filter(Boolean).join(' · '),receiptBatch:batchId}));
+    rows.push(...entries);receipt=null;imageReadVersion++;state.screen=null;state.reportSelection=null;status('已新增 '+entries.length+' 筆範例支出（只保留在本次預覽）');render();saveState();
+  }
+  function readReceiptImage(file) {
+    const version=++imageReadVersion;state.receiptError='';
+    if(!file)return;
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){state.receiptError='請選擇 10 MB 以內的 JPG、PNG 或 WebP 圖片';render();return;}
+    const reader=new FileReader();
+    reader.onload=()=>{
+      if(version!==imageReadVersion||state.screen!=='receipt-capture')return;
+      if(typeof reader.result!=='string'||!reader.result.startsWith('data:'+file.type+';base64,')){state.receiptError='圖片讀取失敗，請重新選擇';render();return;}
+      const img=new Image();img.onload=()=>{if(version!==imageReadVersion||state.screen!=='receipt-capture')return;receipt={image:reader.result,filename:file.name};render();};
+      img.onerror=()=>{if(version!==imageReadVersion||state.screen!=='receipt-capture')return;state.receiptError='無法開啟這張圖片，請重新選擇';render();};img.src=reader.result;
+    };
+    reader.onerror=()=>{if(version!==imageReadVersion||state.screen!=='receipt-capture')return;state.receiptError='圖片讀取失敗，請重新選擇';render();};reader.readAsDataURL(file);
+  }
   function render() {
-    const pages={entry,period:periodScreen,filters:filterScreen,detail};
+    const pages={entry,period:periodScreen,filters:filterScreen,detail,'receipt-capture':captureScreen,'receipt-review':receiptReview};
     view.innerHTML=state.screen?pages[state.screen]():({home,bills,reports}[state.tab]());
+    if(state.screen==='entry'&&!state.draft.id)view.querySelector('.hl-form-head').insertAdjacentHTML('afterend','<div class="hl-entry-fields"><button type="button" class="hl-ghost" data-action="receipt-open">'+icon('camera')+' 拍發票／從截圖記帳</button></div>');
+    if(state.screen==='receipt-review')updateReceiptBalance();
     root.querySelectorAll('[data-tab]').forEach(b=>{if(b.closest('.hl-nav')){if(!state.screen&&b.dataset.tab===state.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}});
     syncPeriodFields();
     if(window.lucide) window.lucide.createIcons({attrs:{width:18,height:18}});
@@ -322,7 +401,7 @@
   function saveEntry(again) {
     const d=state.draft, cents=evaluateMoney(d.expression);
     if(!cents||cents<0||!/^\d{4}-\d{2}-\d{2}$/.test(d.date)){state.error='請輸入大於 0 的金額與有效日期';root.querySelector('#hl-error').textContent=state.error;return;}
-    const r={id:d.id||'demo-'+nextId++,date:d.date,type:d.type,category:d.category,subcategory:d.subcategory,cents,memo:d.memo.trim()};
+    const r={...rows.find(row=>row.id===d.id),id:d.id||'demo-'+nextId++,date:d.date,type:d.type,category:d.category,subcategory:d.subcategory,cents,memo:d.memo.trim()};
     const index=rows.findIndex(row=>row.id===r.id);if(index>=0)rows[index]=r;else rows.push(r);
     status(index>=0?'範例帳目已修改':'範例帳目已新增');
     if(again){d.id=null;d.expression='0';d.memo='';state.subFor=null;}else state.screen=null;
@@ -331,7 +410,8 @@
   root.addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button||!root.contains(button))return;
     if(button.dataset.form){submitForm(button.dataset.form);return;}
-    if(button.dataset.tab){state.tab=button.dataset.tab;state.screen=null;state.reportSelection=null;status('');render();saveState();return;}
+    if(button.dataset.tab){receipt=null;imageReadVersion++;state.tab=button.dataset.tab;state.screen=null;state.reportSelection=null;status('');render();saveState();return;}
+    if(button.hasAttribute('data-receipt-remove')){receipt.items.splice(Number(button.dataset.receiptRemove),1);receipt.confirmed=false;state.receiptError='';render();return;}
     if(button.dataset.key){pressKey(button.dataset.key);return;}
     if(button.dataset.category){state.draft.category=button.dataset.category;state.draft.subcategory='';state.subFor=cat(button.dataset.category).subs.length?button.dataset.category:null;render();return;}
     if(button.hasAttribute('data-subcategory')){state.draft.category=state.subFor;state.draft.subcategory=button.dataset.subcategory;state.subFor=null;render();return;}
@@ -341,6 +421,15 @@
     if(button.dataset.chart){state.chart=button.dataset.chart;render();saveState();return;}
     if(button.dataset.reportGroup){state.reportSelection=button.dataset.reportGroup;render();saveState();return;}
     switch(button.dataset.action){
+      case 'receipt-open':receipt=null;imageReadVersion++;state.receiptError='';state.screen='receipt-capture';break;
+      case 'receipt-camera':root.querySelector('#hl-camera').click();return;
+      case 'receipt-gallery':root.querySelector('#hl-gallery').click();return;
+      case 'receipt-example':sampleReceipt();break;
+      case 'receipt-screenshot-example':sampleReceipt(true);break;
+      case 'receipt-add-line':receipt.items.push({name:'',amount:'',category:'food',subcategory:'',note:'請補齊品項資料'});receipt.confirmed=false;state.receiptError='';break;
+      case 'receipt-save':saveReceipt();return;
+      case 'receipt-cancel':receipt=null;imageReadVersion++;state.screen='entry';state.receiptError='';status('已取消，沒有新增帳目');break;
+      case 'receipt-back':imageReadVersion++;receipt=null;state.receiptError='';state.screen=state.screen==='receipt-review'?'receipt-capture':'entry';status('');break;
       case 'add':newDraft();status('');break;
       case 'close':state.screen=null;state.subFor=null;break;
       case 'close-sub':state.subFor=null;break;
@@ -355,8 +444,22 @@
     }
     render();saveState();
   });
-  root.addEventListener('input',event=>{if(!state.draft)return;if(event.target.id==='hl-memo')state.draft.memo=event.target.value;if(event.target.id==='hl-date')state.draft.date=event.target.value;});
-  root.addEventListener('change',event=>{if(event.target.id==='hl-period-mode')syncPeriodFields();});
+  root.addEventListener('input',event=>{
+    const el=event.target;
+    if(state.screen==='receipt-review'&&receipt){
+      if(el.dataset.receiptField)receipt[el.dataset.receiptField]=el.value;
+      if(el.dataset.receiptLine)receipt.items[Number(el.dataset.index)][el.dataset.receiptLine]=el.value;
+      if(el.dataset.receiptField||el.dataset.receiptLine){receipt.confirmed=false;root.querySelector('#hl-receipt-confirm').checked=false;state.receiptError='';root.querySelector('#hl-receipt-error').textContent='';updateReceiptBalance();}
+      if(el.id==='hl-receipt-confirm')receipt.confirmed=el.checked;
+    }
+    if(!state.draft)return;if(el.id==='hl-memo')state.draft.memo=el.value;if(el.id==='hl-date')state.draft.date=el.value;
+  });
+  root.addEventListener('change',event=>{
+    const el=event.target;
+    if(el.id==='hl-period-mode')syncPeriodFields();
+    if(el.id==='hl-camera'||el.id==='hl-gallery')readReceiptImage(el.files[0]);
+    if(el.dataset.receiptLine==='category'){receipt.items[Number(el.dataset.index)].subcategory='';render();}
+  });
   function submitForm(formId) {
     const value=id=>root.querySelector('#'+id).value;
     if(formId==='hl-add-sub'){const name=value('hl-new-sub').trim();if(name&&!cat(state.subFor).subs.includes(name)){cat(state.subFor).subs.push(name);state.draft.subcategory=name;state.draft.category=state.subFor;state.subFor=null;render();}return;}

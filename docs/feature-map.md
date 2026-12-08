@@ -26,6 +26,8 @@ KidsLedger 是一個家庭共用網站專案，可持續加入家庭工具。新
 
 注意：既有收支與投資本來就有計算關聯，不能因新模組獨立而假設舊模組互不相干。新記帳不加入這組關聯。
 
+2026-12-08：家庭共同記帳另納入拍發票／花費截圖、逐品項分類及核對入帳；目前有選圖與範例核對原型，真實 AI 尚未接入。詳見[拍照記帳規格](features/household-ledger-receipts.md)。
+
 ## 共用整合與外部使用者
 
 - Excel 匯出在 `App.tsx`，目前輸出 Children、Transactions、Investments、FamilyCash、Prices。

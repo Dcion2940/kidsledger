@@ -1,0 +1,503 @@
+{
+  "date": "2026-12-08",
+  "reviewer": "PM direct browser checks; not independent acceptance",
+  "artifact": "docs/prototypes/household-ledger.html",
+  "sha256": "1d612d406a8a54a6e92b2343c95cb7d065c26b89546c7a4d06e840dffbc68139",
+  "newFlow": {
+    "results": [
+      {
+        "name": "R01 拍照與相簿入口、明示未接AI",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R02 無效類型與超過10MB拒絕",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R02 損毀圖片拒絕",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R02 真實本機選圖預覽且AI停用",
+        "status": "PASS",
+        "evidence": "1px local PNG decoded; AI button disabled"
+      },
+      {
+        "name": "R02 範例不使用已選圖片",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R03 大小分類獨立與補刪品項",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R04 未核對拒絕",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R04 無效品項金額 ",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R04 無效品項金額 0",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R04 無效品項金額 -1",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R04 無效品項金額 1.001",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R04 無效品項金額 NaN",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R04 無效品項金額 1e2",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R04 無品項與空品名拒絕",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R04 日期與差額拒絕",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R06 修改後需重新核對",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R05 整批3筆、連點不重複、三頁加總與分類",
+        "status": "PASS",
+        "evidence": {
+          "before": 7034,
+          "added": 254,
+          "after": 7288,
+          "items": [
+            "購物 · 衛生用品QA超市 · 抽取式衛生紙 1 串110",
+            "餐飲 · 水果QA超市 · 香蕉 1 袋49",
+            "餐飲QA超市 · 鮮乳 1 瓶95"
+          ]
+        }
+      },
+      {
+        "name": "R06 取消／返回保留手動草稿且不入帳",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "R06 僅總額截圖保留一筆且可保存小數",
+        "status": "PASS",
+        "evidence": {
+          "expected": 7288.3
+        }
+      },
+      {
+        "name": "R02 離開畫面取消非同步讀圖",
+        "status": "PASS",
+        "evidence": true
+      }
+    ],
+    "failures": []
+  },
+  "regression": [
+    {
+      "id": "P01",
+      "name": "示意限制、三分頁與無我的",
+      "status": "PASS",
+      "evidence": "互動預覽 · 範例資料 · 尚未連接家庭資料庫"
+    },
+    {
+      "id": "P02",
+      "name": "新增支出與三畫面總額",
+      "status": "PASS",
+      "evidence": {
+        "expectedExpense": 7047,
+        "billsCount": 12
+      }
+    },
+    {
+      "id": "P03",
+      "name": "零拒絕儲存",
+      "status": "PASS",
+      "evidence": "請輸入大於 0 的金額與有效日期"
+    },
+    {
+      "id": "P03",
+      "name": "負結果拒絕儲存",
+      "status": "PASS",
+      "evidence": "請輸入大於 0 的金額與有效日期"
+    },
+    {
+      "id": "P03",
+      "name": "未完成算式拒絕儲存",
+      "status": "PASS",
+      "evidence": "請輸入大於 0 的金額與有效日期"
+    },
+    {
+      "id": "P03",
+      "name": "空日期拒絕",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P03",
+      "name": "0.1+0.2精確",
+      "status": "PASS",
+      "evidence": "0.3"
+    },
+    {
+      "id": "P04",
+      "name": "三天以前帳目保留但不在首頁",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P04",
+      "name": "空白日期不補更早日期",
+      "status": "PASS",
+      "evidence": [
+        "12/8（週二）\n支 518\n餐飲 · 午餐\n全家午餐\n185\n日常 · 日用品\n家庭用品\n320\n餐飲 · 飲料\nQA正金額\n13",
+        "12/7（週一）\n支 0\n\n這天沒有帳目",
+        "12/6（週日）\n支 610\n購物 · 廚房用品\n補充廚房用品\n450\n餐飲 · 早餐\n早餐\n160"
+      ]
+    },
+    {
+      "id": "P05",
+      "name": "歷史月與年",
+      "status": "PASS",
+      "evidence": {
+        "yearCount": 12
+      }
+    },
+    {
+      "id": "P05",
+      "name": "跨年週一至週日",
+      "status": "PASS",
+      "evidence": "12/28 – 01/03"
+    },
+    {
+      "id": "P05",
+      "name": "單日自訂邊界",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P05",
+      "name": "反向日期範圍拒絕",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P05",
+      "name": "空期間 month",
+      "status": "PASS",
+      "evidence": "請選擇月份"
+    },
+    {
+      "id": "P05",
+      "name": "空期間 year",
+      "status": "PASS",
+      "evidence": "請輸入 2000 到 2100 的年份"
+    },
+    {
+      "id": "P05",
+      "name": "空期間 week",
+      "status": "PASS",
+      "evidence": "請選擇日期"
+    },
+    {
+      "id": "P05",
+      "name": "空期間 custom",
+      "status": "PASS",
+      "evidence": "請填寫開始與結束日期"
+    },
+    {
+      "id": "P06",
+      "name": "跨大類同名小類獨立",
+      "status": "PASS",
+      "evidence": [
+        "交通 · QA同名 0.0%\n3\n1 筆",
+        "餐飲 · QA同名 0.0%\n2\n1 筆"
+      ]
+    },
+    {
+      "id": "P08",
+      "name": "修改僅影響指定帳目",
+      "status": "PASS",
+      "evidence": {
+        "rows": 14
+      }
+    },
+    {
+      "id": "P08",
+      "name": "再記清空金額備註並保留日期分類",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P07",
+      "name": "收支分類關鍵字與金額篩選",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P07",
+      "name": "無結果空狀態",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P07",
+      "name": "反向金額拒絕",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P07",
+      "name": "負金額篩選必須拒絕",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P07",
+      "name": "小數分以下篩選應明確處理",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P09",
+      "name": "收入報表篩選與計算",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P09",
+      "name": "分類合計筆數與百分比",
+      "status": "PASS",
+      "evidence": {
+        "total": "支出\n\n6,319\n\n收入\n\n60,000\n\n結餘\n\n53,681",
+        "counts": [
+          1,
+          1,
+          1,
+          2,
+          6,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "P10",
+      "name": "矩形面積占比邊界與不重疊",
+      "status": "PASS",
+      "evidence": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 121.53821807247982,
+          "h": 180,
+          "share": 0.37980693147649947
+        },
+        {
+          "x": 121.53821807247982,
+          "y": 0,
+          "w": 85.07675265073587,
+          "h": 180,
+          "share": 0.2658648520335496
+        },
+        {
+          "x": 206.6149707232157,
+          "y": 0,
+          "w": 113.38502927678431,
+          "h": 72.27333631085305,
+          "share": 0.1422693464155721
+        },
+        {
+          "x": 206.6149707232157,
+          "y": 72.27333631085305,
+          "w": 69.13102158144237,
+          "h": 59.862797203026574,
+          "share": 0.07184681120430447
+        },
+        {
+          "x": 206.6149707232157,
+          "y": 132.13613351387963,
+          "w": 69.13102158144237,
+          "h": 47.86386648612037,
+          "share": 0.05744579838582054
+        },
+        {
+          "x": 275.74599230465805,
+          "y": 72.27333631085305,
+          "w": 44.25400769534194,
+          "h": 65.91306382509947,
+          "share": 0.05064092419686659
+        },
+        {
+          "x": 275.74599230465805,
+          "y": 138.1864001359525,
+          "w": 43.600007581617675,
+          "h": 41.813599864047475,
+          "share": 0.03165057762304162
+        },
+        {
+          "x": 319.3459998862757,
+          "y": 138.1864001359525,
+          "w": 0.6540001137242655,
+          "h": 41.813599864047475,
+          "share": 0.0004747586643456243
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "name": "單一分類面積",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P11",
+      "name": "圖形切換與下鑽不改總額",
+      "status": "PASS",
+      "evidence": true
+    }
+  ],
+  "visual": [
+    {
+      "width": 390,
+      "scheme": "light",
+      "result": [
+        {
+          "name": "manual",
+          "overflow": [],
+          "screenWidth": 358,
+          "pageOverflow": false,
+          "scheme": "light",
+          "color": "rgb(38, 52, 43)",
+          "background": "rgb(251, 250, 252)"
+        },
+        {
+          "name": "capture",
+          "overflow": [],
+          "screenWidth": 358,
+          "pageOverflow": false,
+          "scheme": "light",
+          "color": "rgb(38, 52, 43)",
+          "background": "rgb(251, 250, 252)"
+        },
+        {
+          "name": "three-line-review",
+          "overflow": [],
+          "screenWidth": 358,
+          "pageOverflow": false,
+          "scheme": "light",
+          "color": "rgb(38, 52, 43)",
+          "background": "rgb(251, 250, 252)"
+        },
+        {
+          "name": "new-line",
+          "overflow": [],
+          "screenWidth": 358,
+          "pageOverflow": false,
+          "scheme": "light",
+          "color": "rgb(38, 52, 43)",
+          "background": "rgb(251, 250, 252)"
+        },
+        {
+          "name": "total-only-review",
+          "overflow": [],
+          "screenWidth": 358,
+          "pageOverflow": false,
+          "scheme": "light",
+          "color": "rgb(38, 52, 43)",
+          "background": "rgb(251, 250, 252)"
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "result": [
+        {
+          "name": "manual",
+          "overflow": [],
+          "screenWidth": 288,
+          "pageOverflow": false,
+          "scheme": "dark",
+          "color": "rgb(236, 242, 237)",
+          "background": "rgb(23, 29, 26)"
+        },
+        {
+          "name": "capture",
+          "overflow": [],
+          "screenWidth": 288,
+          "pageOverflow": false,
+          "scheme": "dark",
+          "color": "rgb(236, 242, 237)",
+          "background": "rgb(23, 29, 26)"
+        },
+        {
+          "name": "three-line-review",
+          "overflow": [],
+          "screenWidth": 288,
+          "pageOverflow": false,
+          "scheme": "dark",
+          "color": "rgb(236, 242, 237)",
+          "background": "rgb(23, 29, 26)"
+        },
+        {
+          "name": "new-line",
+          "overflow": [],
+          "screenWidth": 288,
+          "pageOverflow": false,
+          "scheme": "dark",
+          "color": "rgb(236, 242, 237)",
+          "background": "rgb(23, 29, 26)"
+        },
+        {
+          "name": "total-only-review",
+          "overflow": [],
+          "screenWidth": 288,
+          "pageOverflow": false,
+          "scheme": "dark",
+          "color": "rgb(236, 242, 237)",
+          "background": "rgb(23, 29, 26)"
+        }
+      ]
+    }
+  ],
+  "unhandledExceptions": [],
+  "apiRequests": [],
+  "notTested": [
+    "real AI OCR",
+    "real device camera",
+    "backend authorization",
+    "permanent storage",
+    "server atomicity and idempotency",
+    "cross-receipt deduplication",
+    "existing production App regression",
+    "deployment"
+  ]
+}
