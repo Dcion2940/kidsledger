@@ -41,6 +41,13 @@ Vault path:
 - Distinguish planned, implemented, verified, and deployed status; never mark a plan as shipped
 - Muse holds only short cross-session pointers; reusable lessons enter `知識庫/` only when they warrant a separate knowledge note
 
+## Authorized Team Work
+
+- When the human requests a production/review team, follow `docs/team-workflow.md`; project-scoped reusable roles are stored in `.codex/agents/`
+- PM owns requirements, acceptance criteria, integration and project records; the producer owns assigned artifact fixes; the independent reviewer does not edit the artifact or lower requirements
+- Freeze the artifact version during independent acceptance, assign one writer at a time, and record PASS/FAIL/BLOCKED/NOT TESTED with reproduction evidence; limit the pilot to three review rounds
+- Saved role files do not prove runtime loading; record actual spawned task names and distinguish explicit role instructions from native custom-role invocation
+
 ## Writing Rules
 
 - Do not store secrets, tokens, or passwords in notes

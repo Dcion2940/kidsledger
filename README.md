@@ -18,6 +18,7 @@ KidsLedger is a shared family website built with React, Vite, Cloudflare Pages F
 - Current feature inventory and boundaries: [docs/feature-map.md](docs/feature-map.md)
 - Staged modularization plan: [docs/modularization-plan.md](docs/modularization-plan.md)
 - Planned independent household ledger: [docs/features/household-ledger.md](docs/features/household-ledger.md)
+- Authorized team workflow and role settings: [docs/team-workflow.md](docs/team-workflow.md)
 
 Secondbrain keeps one project cockpit, a feature map, and focused notes for features under active development. Engineering specifications stay in this repository. Adding a family feature does not require a new project by default.
 
