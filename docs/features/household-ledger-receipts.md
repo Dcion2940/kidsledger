@@ -3,12 +3,12 @@ title: 家庭帳本拍照與截圖記帳
 date: 2026-12-08
 type: feature-spec
 tags: [kidsledger, household-ledger, receipt-capture]
-status: staging-awaiting-provider-acceptance
+status: staging-live-smoke-verified-with-findings
 ---
 
 # 拍照／截圖記帳
 
-目前狀態：2026-12-08 已接入實際 React、影像解析 API 與原子整批保存，完成模擬本機檢查並發布至獨立 staging。真實 Google 成員讀取及線上隔離查核通過；真實 OpenAI 辨識／匯率入帳／iPhone 尚未驗收，正式站未部署。下方原型與接入前契約保留歷史，以文末「實際接入」為最新實作範圍。
+目前狀態：2026-12-08 已接入實際 React、影像解析 API 與原子整批保存，完成模擬本機檢查並發布至獨立 staging。真實 Google 成員讀取及線上隔離查核通過；一張合成單據已完成真實 OpenAI 辨識、人工分類修正、匯率入帳及刷新／報表核對；分類與模型提醒留有品質發現。實單、第二帳號及 iPhone 尚未驗收，正式站未部署。下方原型與接入前契約保留歷史，以文末「實際接入」為最新實作範圍。
 
 ## 已確認需求
 
@@ -77,6 +77,6 @@ status: staging-awaiting-provider-acceptance
 
 8789 預覽只有合成帳號／固定模擬 AI／匯率，頁面及核對結果都有標示；並非從上傳圖片產生的真實辨識。本機無 OPENAI_API_KEY，未發付費請求、未送出私人照片。store:false 不等於 OpenAI 所有服務端紀錄零保留；本站僅不保存原圖。
 
-上述為本機接入階段紀錄。其後已完成正式 DB 完整備份及本機還原演練、建立空的獨立 staging DB、套用 0021–0023，設定 Preview 家庭名單與原有 key，僅發布 staging。真實 Google 已讀到空帳本；瀏覽器自動選圖受阻，尚未送出合成圖片，真實模型準確率／費用、匯率入帳、兩帳號與 iPhone 未驗收。未推送或正式部署／migration；獨立匯出／還原仍待完成。最新證據見 [staging 檢查](../qa/household-ledger-staging-review.md)。
+上述為本機接入階段紀錄。其後已完成正式 DB 完整備份及本機還原演練、建立空的獨立 staging DB、套用 0021–0023，設定 Preview 家庭名單與原有 key，僅發布 staging。真實 Google 已登入；自動選圖受阻後由使用者手動選圖，一張合成日圓單據已透過真實 OpenAI 分析，核對修正分類後按90／180日圓保存兩筆支出，實際匯率0.20532、合計NT$55.44，刷新與報表相符。初始分類不夠精準、模型產生錯誤合計提醒，詳見 [真實接入驗證](../qa/household-ledger-receipt-live-review.md)。這不代表實際單據準確率或費用已量測；兩帳號與 iPhone 未驗收。未推送或正式部署／migration；獨立匯出／還原仍待完成。最新證據見 [staging 檢查](../qa/household-ledger-staging-review.md)。
 
 依 [OpenAI image input](https://developers.openai.com/api/docs/guides/images-vision) 及 [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)（本輪重新查核）實作；這是影像理解，不會產生／重繪使用者圖片。

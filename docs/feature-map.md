@@ -21,12 +21,12 @@ KidsLedger 是一個家庭共用網站專案，可持續加入家庭工具。新
 | 股票投資 | `App.tsx` 的 `INVESTMENTS`、`components/InvestmentRecord.tsx`、`utils/investments.ts` | `/api/investments`、`/api/prices`、`/api/fx/usd-twd`；`investments`、`prices`、匯率設定 | 使用既有人物；價格同步 Worker；帳務總覽會讀投資結果 |
 | 家庭現金 | `App.tsx` 的 `FAMILY_CASH` | `/api/family-cash-records`；`family_cash_records` | 存入／取出、操作人紀錄；不是生活開支帳本 |
 | 家庭行事曆 | `App.tsx` 的 `CALENDAR` | `/api/calendar/*`、`/api/telegram/process-due`；`calendar_*`、`shortcut_ai_drafts` | Google Calendar、Telegram、AI、捷徑、午夜順延 Worker |
-| 家庭共同記帳 | `features/household-ledger/` 已接入 App；保留[原型](prototypes/household-ledger.html) | `/api/household-ledger/*`、migration 0021／0022／0023 獨立表，已部署獨立 staging；真實 AI 待驗收，正式站未部署 | 獨立資料、驗證、報表、底部小類面板與分類管理；Frankfurter 匯率快照；[保存契約](features/household-ledger-storage.md) |
+| 家庭共同記帳 | `features/household-ledger/` 已接入 App；保留[原型](prototypes/household-ledger.html) | `/api/household-ledger/*`、migration 0021／0022／0023 獨立表，已部署獨立 staging；一張合成單據已完成真實AI／匯率入帳，實單與手機待驗收；正式站未部署 | 獨立資料、驗證、報表、底部小類面板與分類管理；Frankfurter 匯率快照；[保存契約](features/household-ledger-storage.md) |
 | 共用網站基礎 | `App.tsx`、`components/AppLockOverlay.tsx`、`utils/storage.ts` | 登入、app-lock、settings、verify-hidden-key 等既有入口 | 導覽、登入、鎖定、裝置偏好與人物管理；不是獨立記帳帳本 |
 
 注意：既有收支與投資本來就有計算關聯，不能因新模組獨立而假設舊模組互不相干。新記帳不加入這組關聯。
 
-2026-12-08：家庭共同記帳另納入拍發票／花費截圖、逐品項分類及核對入帳；目前有選圖與範例核對原型，影像 AI 端點、核對與整批保存已接入程式並通過模擬本機檢查，真實辨識未驗收。詳見[拍照記帳規格](features/household-ledger-receipts.md)。
+2026-12-08：家庭共同記帳另納入拍發票／花費截圖、逐品項分類及核對入帳；目前有選圖與範例核對原型，影像 AI 端點、核對與整批保存已接入程式，完成模擬本機檢查及一張合成單據的真實staging端到端驗證；分類建議與錯誤提醒留有改善項目，實際單據與手機仍待驗收。詳見[拍照記帳規格](features/household-ledger-receipts.md)。
 
 ## 共用整合與外部使用者
 

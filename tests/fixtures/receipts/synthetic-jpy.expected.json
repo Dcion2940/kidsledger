@@ -25,5 +25,6 @@
   ],
   "paidTotal": 270,
   "fxExpectation": "Fetch consumption-date quote; verify each TWD amount against actual saved rate. Do not use mocked rate.",
-  "acceptanceStatus": "not-yet-submitted-to-provider"
+  "acceptanceStatus": "live-import-verified-with-recognition-findings",
+  "liveEvidence": "../../../docs/qa/household-ledger-receipt-live-review.md"
 }

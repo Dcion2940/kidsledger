@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-08",
+  "environment": "staging",
+  "sourceCommit": "10f10532332675d57e049b33b70c481a9b0695a4",
+  "deployment": "b78a39dd-d86b-40b1-a610-df1add35d643",
+  "synthetic": true,
+  "entries": [
+    {
+      "date": "2026-12-07",
+      "kind": "EXPENSE",
+      "category": "food",
+      "subcategory": "水果",
+      "memo": "Family QA Store · Apple · 數量 2",
+      "original_currency": "JPY",
+      "original_minor": 90,
+      "twd_cents": 1848,
+      "batch_id": "fe333b75-d4cf-4a02-98e6-ad4dd7fed6a1",
+      "version": 1,
+      "fx": {
+        "id": "d0ee7c21-07fa-4902-9386-dc271e479a02",
+        "currency": "JPY",
+        "requestedDate": "2026-12-07",
+        "rate": "0.20532",
+        "rateDate": "2026-12-07",
+        "retrievedAt": "2026-12-08T15:11:21.058Z",
+        "source": "Frankfurter"
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "kind": "EXPENSE",
+      "category": "food",
+      "subcategory": "咖啡",
+      "memo": "Family QA Store · Coffee · 數量 1",
+      "original_currency": "JPY",
+      "original_minor": 180,
+      "twd_cents": 3696,
+      "batch_id": "fe333b75-d4cf-4a02-98e6-ad4dd7fed6a1",
+      "version": 1,
+      "fx": {
+        "id": "d0ee7c21-07fa-4902-9386-dc271e479a02",
+        "currency": "JPY",
+        "requestedDate": "2026-12-07",
+        "rate": "0.20532",
+        "rateDate": "2026-12-07",
+        "retrievedAt": "2026-12-08T15:11:21.058Z",
+        "source": "Frankfurter"
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "batch_id": "fe333b75-d4cf-4a02-98e6-ad4dd7fed6a1",
+      "image_hash": "1ec1122261077167f0725a3b74a5fa2584db1482fd7be87d8ab28b3357037dfd",
+      "snapshot": {
+        "review": {
+          "merchant": "Family QA Store",
+          "date": "2026-12-07",
+          "currency": "JPY",
+          "total": "270",
+          "items": [
+            {
+              "name": "Apple",
+              "quantity": "2",
+              "amount": "100",
+              "category": "food",
+              "subcategory": "水果"
+            },
+            {
+              "name": "Coffee",
+              "quantity": "1",
+              "amount": "200",
+              "category": "food",
+              "subcategory": "咖啡"
+            }
+          ],
+          "adjustments": [
+            {
+              "label": "Order discount",
+              "amount": "-30"
+            }
+          ],
+          "imageHash": "1ec1122261077167f0725a3b74a5fa2584db1482fd7be87d8ab28b3357037dfd"
+        },
+        "allocated": [
+          "90",
+          "180"
+        ],
+        "quoteId": "d0ee7c21-07fa-4902-9386-dc271e479a02"
+      }
+    }
+  ],
+  "counts": [
+    {
+      "name": "entries",
+      "n": 2
+    },
+    {
+      "name": "receipts",
+      "n": 1
+    },
+    {
+      "name": "ai_attempts",
+      "n": 1
+    },
+    {
+      "name": "calendar_connections",
+      "n": 0
+    },
+    {
+      "name": "transactions",
+      "n": 0
+    },
+    {
+      "name": "notifications_enabled",
+      "n": 0
+    }
+  ],
+  "productionDeployment": "1e29571b-e7d5-4acf-a3e5-1f52131bfb02",
+  "productionDatabase": "d6398891-6dc1-454d-b7d5-6e049fcd5aba"
+}

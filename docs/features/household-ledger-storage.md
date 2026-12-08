@@ -8,7 +8,7 @@ status: staging-partially-verified
 
 # 手動保存與匯率快照
 
-獨立 React 畫面、CRUD、D1 migration、家庭授權、匯率快照與 AI 核對流程已實作並完成本機檢查，現已發布至獨立 staging；0021–0023 僅在測試 DB 套用。真實 Google 讀取與線上隔離查核通過，AI／匯率入帳／跨裝置驗收未完成，正式站未部署。見 [staging 契約](household-ledger-staging.md)。
+獨立 React 畫面、CRUD、D1 migration、家庭授權、匯率快照與 AI 核對流程已實作並完成本機檢查，現已發布至獨立 staging；0021–0023 僅在測試 DB 套用。真實 Google 讀取與線上隔離查核通過，一張合成單據的真實AI／匯率入帳／重讀通過；實單品質、第二帳號與跨裝置尚未驗收，正式站未部署。見 [staging 契約](household-ledger-staging.md)。
 
 ## 邊界及身分
 
@@ -72,7 +72,7 @@ WRANGLER_LOG_PATH=/private/tmp/kidsledger-wrangler.log wrangler d1 execute house
 2. 0021–0023 已在 staging 套用；正式 DB 未套用。正式 migration 與發布需另行授權，不把測試站通過當成正式上線。
 3. Preview 已設定伺服器 `HOUSEHOLD_LEDGER_MEMBERS`、獨立固定家庭 ID 與 OpenAI key；正式環境的新功能設定仍待上線階段。公開文件不複製名單。
 4. 用兩位真實成員及實體 iPhone 驗證登入、存取、跨裝置更新、鍵盤／安全區、儲存失敗與匯率來源；再做舊功能真實 smoke test。
-5. AI 影像解析已接入程式並以模擬驗證，真實辨識／費用仍需驗收；獨立匯出／還原仍未完成。類別設定已另以 0022 保存，新建空類別也可跨裝置共享；須隨帳目一起納入後續匯出／還原。
+5. AI 已完成模擬驗證及一張合成單據的真實影像／匯率／保存檢查；實際單據準確率與費用尚未量測，分類與模型提醒已有品質發現；獨立匯出／還原仍未完成。類別設定已另以 0022 保存，新建空類別也可跨裝置共享；須隨帳目一起納入後續匯出／還原。
 
 技術參考：[D1 batch 交易語意](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch)、[Google OAuth access token](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow#callinganapi)。檢查結果見[本機驗證紀錄](../qa/household-ledger-storage-review.md)。
 

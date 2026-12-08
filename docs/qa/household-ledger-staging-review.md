@@ -31,3 +31,9 @@ Preview d60cf60a（commit 6c83383）已發布至 staging，9 項 HTTP 檢查通�
 - NOT TESTED：真實模型的兩品項辨識、JPY→TWD quote、整批保存／重讀／報表一致性，以及實體 iPhone 相機、方向、鍵盤、安全區；必要條件尚未全部通過，不可宣稱整體驗收完成。
 - 合成素材：`tests/fixtures/receipts/synthetic-jpy.png`，日期2026-12-07，Apple兩件行總額100日圓、Coffee行總額200、整單折扣−30、總額270，預期分配90／180日圓；不是實際購物或私人單據。匯率須依真實API回應核對，不套用本機模擬率。
 - 機器可讀線上證據：[最新隔離結果](household-ledger-staging-online.json)。上述瀏覽器結果為PM直接檢查，並非新增獨立代理驗收。
+
+## 同日接續：選圖阻礙解除及真實接入結果
+
+使用者手動選取合成圖後，真實Google＋OpenAI＋Frankfurter＋遠端D1完整接入已驗證一次：兩品項分配90／180日圓、匯率0.20532（12/7）、台幣18.48／36.96，合計55.44。重整仍在，帳單及小類環形／矩形報表一致；控制面確認entries2、receipts1、AI attempts1，舊交易／Calendar connection／通知啟用仍0，正式deployment及binding未變。
+
+上節「0筆、尚未呼叫模型」為中斷前歷史，已由本節取代目前狀態。模型分類不精準及錯誤合計提醒各記FAIL；不是全部驗收通過。實單、第二帳號與實體iPhone仍NOT TESTED，詳見 [本次真實接入及品質發現](household-ledger-receipt-live-review.md)。自動選圖能力尚未確認恢復，但使用者已證明網站可手動選圖。

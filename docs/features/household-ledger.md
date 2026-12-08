@@ -25,7 +25,7 @@ status: staging-partially-verified
 - 2026-12-08 正式實作確認：所有授權成員可修改共同帳目，保留新增與最後修改者。使用者已提供兩位成員的 Google email，名單保存在私有設定／專案筆記，不寫入前端或公開文件。
 - AI 辨識到外幣時統一換算台幣，保留原幣金額、採用匯率與來源；沿用現有 Frankfurter 來源，按消費日期查詢並保存快照，歷史帳目不隨新匯率重算。
 
-狀態：保留依錄影建立的[互動原型](../prototypes/household-ledger.html)及[對照紀錄](household-ledger-reference-review.md)。獨立 React 模組、手動保存 API、家庭授權、D1 migration 與匯率快照已實作並完成本機檢查，詳見[保存契約](household-ledger-storage.md)。已發布至獨立 staging 並只在測試 DB 套用 0021–0023；真實 Google 讀取與線上 API 隔離查核通過。AI 影像端點與逐項核對／分配完成模擬本機檢查，真實辨識、匯率入帳、兩帳號與 iPhone 尚未驗收；正式站未部署／migration。見 [staging 驗收](../qa/household-ledger-staging-review.md)。
+狀態：保留依錄影建立的[互動原型](../prototypes/household-ledger.html)及[對照紀錄](household-ledger-reference-review.md)。獨立 React 模組、手動保存 API、家庭授權、D1 migration 與匯率快照已實作並完成本機檢查，詳見[保存契約](household-ledger-storage.md)。已發布至獨立 staging 並只在測試 DB 套用 0021–0023；真實 Google 讀取與線上 API 隔離查核通過。AI 影像端點與逐項核對／分配完成模擬本機檢查；一張合成日圓單據已完成真實辨識、人工修正分類、折扣分配、匯率入帳與重讀／報表核對。分類建議和模型提醒仍有品質缺點；真實單據、兩帳號與 iPhone 尚未驗收，正式站未部署／migration。見 [staging 驗收](../qa/household-ledger-staging-review.md)。
 
 ## 技術邊界
 
@@ -67,7 +67,7 @@ status: staging-partially-verified
 
 復刻依據依序為：使用者實際操作畫面／短錄影、使用者確認的行為、官方公開說明。程式與資料模型在本專案獨立實作。
 
-可審閱原型留作歷史比較；目前實際模組已完成手動保存及分類管理的本機實作。AI 解析接入程式後，仍需在確認隔離的 staging 做真實辨識／帳號／手機驗收；家庭授權不直接沿用參考 App 的個人帳戶設計。
+可審閱原型留作歷史比較；目前實際模組已完成手動保存及分類管理的本機實作。AI 解析已在隔離 staging 完成一張合成單據的真實接入驗證；仍需實際單據、兩帳號與手機驗收；家庭授權不直接沿用參考 App 的個人帳戶設計。
 
 ## 實作前需收斂的產品問題
 
