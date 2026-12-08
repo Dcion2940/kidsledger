@@ -1099,3 +1099,44 @@ test("concurrent receipt uploads with different keys cannot import the same imag
     1,
   );
 });
+
+import { onRequest as previewGuard } from "../functions/api/_middleware";
+test("preview isolation blocks every legacy route without invoking downstream code", async () => {
+  let calls = 0;
+  const invoke = async (path: string, flag?: string) =>
+    previewGuard({
+      env: { HOUSEHOLD_STAGING_ONLY: flag },
+      request: new Request("https://staging.kidsledger.pages.dev" + path),
+      next: async () => {
+        calls++;
+        return new Response("downstream");
+      },
+    } as any);
+  for (const path of [
+    "/api/calendar/ai/execute",
+    "/api/calendar/rollover/process-due",
+    "/api/telegram/process-due",
+    "/api/prices/sync",
+    "/api/prices/ensure",
+    "/api/settings",
+    "/api/children/bulk-upsert",
+    "/api/ai/financial-advice",
+    "/api/backup/export",
+    "/api/household-ledger/../calendar/events",
+    "/api/household-ledger/%2e%2e%2fcalendar/events",
+  ])
+    assert.equal((await invoke(path, "1")).status, 403, path);
+  assert.equal(calls, 0);
+  for (const path of [
+    "/api/household-ledger/entries",
+    "/api/household-ledger/entries/abc-def",
+    "/api/household-ledger/categories",
+    "/api/household-ledger/fx?currency=JPY",
+    "/api/household-ledger/receipts/parse",
+    "/api/verify-app-lock-key",
+  ])
+    assert.equal((await invoke(path, "1")).status, 200, path);
+  assert.equal(calls, 6);
+  assert.equal((await invoke("/api/prices/sync")).status, 200);
+  assert.equal((await invoke("/api/calendar/events", "0")).status, 200);
+});

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
-import { APP_NAVIGATION } from './app/navigation';
+import { APP_NAVIGATION, HOUSEHOLD_STAGING_ONLY } from './app/navigation';
 import { HouseholdLedgerBoundary } from './features/household-ledger/Boundary';
 const HouseholdLedgerPage = lazy(() => import('./features/household-ledger/HouseholdLedgerPage'));
 import { Transaction, Investment, Child, UserProfile, TransactionType, AppSettings, Price, FamilyCashRecord, FamilyCashType, CalendarConnectionStatus, CalendarMember, GoogleCalendarOption, CalendarEventSummary, CalendarEventDraft } from './types';
@@ -82,7 +82,7 @@ const normalizeChild = (child: Child): Child => {
 
 const USER_STORAGE_KEY = 'kidsledger_user';
 const APP_TABS = APP_NAVIGATION.map(item => item.id);
-const DEFAULT_ACTIVE_TAB = 'CALENDAR';
+const DEFAULT_ACTIVE_TAB = HOUSEHOLD_STAGING_ONLY ? 'HOUSEHOLD_LEDGER' : 'CALENDAR';
 const DEFAULT_IDLE_LOCK_MINUTES = 10;
 const APP_LOCK_SESSION_KEY = 'kidsledger_app_lock_session';
 const PASSKEY_SESSION_LIFETIME_SECONDS = 900;
@@ -1579,6 +1579,11 @@ const App: React.FC = () => {
     typeof navigator.credentials?.get === 'function';
 
   const loadPasskeys = async () => {
+    if (HOUSEHOLD_STAGING_ONLY) {
+      setPasskeys([]);
+      setPasskeysError(null);
+      return;
+    }
     if (!user) return;
 
     try {
@@ -2004,6 +2009,12 @@ const App: React.FC = () => {
 
   useEffect(() => {
     const fetchData = async () => {
+      // Preview never reads or bootstraps legacy data from browser caches.
+      if (HOUSEHOLD_STAGING_ONLY) {
+        setSyncStatus('success');
+        setSyncError(null);
+        return;
+      }
       const resolvedSettings = await loadSettingsFromApi();
       setSettings(resolvedSettings);
       try {
@@ -2047,6 +2058,7 @@ const App: React.FC = () => {
   }, [user]);
 
   useEffect(() => {
+    if (HOUSEHOLD_STAGING_ONLY) return;
     if (!user) {
       setCalendarConnection(DEFAULT_CALENDAR_CONNECTION_STATUS);
       setCalendarMembers([]);
@@ -3539,10 +3551,10 @@ const App: React.FC = () => {
         </nav>
 
         <div className="p-6 mt-auto space-y-4 pb-8">
-          <button onClick={exportToExcel} className="flex items-center gap-3 px-5 py-3 text-sm font-bold text-emerald-600 bg-emerald-50 rounded-xl hover:bg-emerald-100 transition w-full">
+          <button style={HOUSEHOLD_STAGING_ONLY ? {display:'none'} : undefined} onClick={exportToExcel} className="flex items-center gap-3 px-5 py-3 text-sm font-bold text-emerald-600 bg-emerald-50 rounded-xl hover:bg-emerald-100 transition w-full">
             <Download className="w-4 h-4" /> 匯出帳本 Excel
           </button>
-          <button onClick={() => setShowSettings(true)} className="flex items-center gap-3 px-5 py-3 text-sm font-bold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition w-full">
+          <button style={HOUSEHOLD_STAGING_ONLY ? {display:'none'} : undefined} onClick={() => setShowSettings(true)} className="flex items-center gap-3 px-5 py-3 text-sm font-bold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition w-full">
             <Settings className="w-4 h-4" /> 系統與小朋友設定
           </button>
 
@@ -3562,6 +3574,7 @@ const App: React.FC = () => {
       </aside>
 
       <main className={`flex-1 h-screen overflow-x-hidden ${activeTab === 'HOUSEHOLD_LEDGER' ? 'flex flex-col overflow-y-hidden' : 'overflow-y-auto'}`}>
+        {HOUSEHOLD_STAGING_ONLY && <p className="shrink-0 bg-amber-100 text-amber-900 text-center text-xs py-2" role="status">家庭帳本測試站 · 資料與正式站分開 · 其他功能停用</p>}
         <header className="sticky top-0 shrink-0 bg-white/70 backdrop-blur-xl border-b border-slate-200/50 p-4 z-20">
           <div className="w-full px-4 md:px-6">
             <div className="flex items-center justify-between gap-3">
@@ -4839,6 +4852,7 @@ const App: React.FC = () => {
 
           <div className="mt-auto space-y-3">
             <button
+              style={HOUSEHOLD_STAGING_ONLY ? {display:'none'} : undefined}
               onClick={async () => {
                 await exportToExcel();
                 setMobileMenuOpen(false);
@@ -4848,6 +4862,7 @@ const App: React.FC = () => {
               <Download className="w-4 h-4" /> 匯出帳本 Excel
             </button>
             <button
+              style={HOUSEHOLD_STAGING_ONLY ? {display:'none'} : undefined}
               onClick={() => {
                 setShowSettings(true);
                 setMobileMenuOpen(false);

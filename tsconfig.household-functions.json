@@ -4,5 +4,5 @@
     "lib":["ES2022","WebWorker"], "types":["@cloudflare/workers-types"],
     "strict":true, "skipLibCheck":true, "noEmit":true
   },
-  "include":["functions/api/household-ledger/**/*.ts","features/household-ledger/types.ts","features/household-ledger/domain.ts"]
+  "include":["functions/api/_middleware.ts","functions/api/household-ledger/**/*.ts","features/household-ledger/types.ts","features/household-ledger/domain.ts"]
 }

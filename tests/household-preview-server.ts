@@ -19,6 +19,7 @@ import {
 } from "../functions/api/household-ledger/categories";
 mkdirSync("tmp/household-preview", { recursive: true });
 const port = Number(process.env.HOUSEHOLD_PREVIEW_PORT || 8789);
+const webroot = resolve(process.env.HOUSEHOLD_PREVIEW_WEBROOT || "dist");
 const database = new SqliteD1(
   process.env.HOUSEHOLD_PREVIEW_DATABASE ||
     "tmp/household-preview/fixture.sqlite",
@@ -183,9 +184,9 @@ createServer(async (req, res) => {
       const index =
           url.pathname.startsWith("/__fixture/") || url.pathname === "/",
         file = index
-          ? resolve("dist/index.html")
-          : resolve("dist", "." + url.pathname);
-      if (!file.startsWith(resolve("dist") + "/") || !existsSync(file)) {
+          ? resolve(webroot, "index.html")
+          : resolve(webroot, "." + url.pathname);
+      if (!file.startsWith(webroot + "/") || !existsSync(file)) {
         response = new Response("Not found", { status: 404 });
       } else {
         let data: any = readFileSync(file);
