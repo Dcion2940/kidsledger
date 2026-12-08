@@ -13,7 +13,7 @@ export default function SubcategorySheet({
   selected: string;
   onSelect: (name: string) => void;
   onClose: () => void;
-  onManage: () => void;
+  onManage?: () => void;
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -65,9 +65,11 @@ export default function SubcategorySheet({
             <X size={20} />
           </button>
           <h3 id="hl-subcategory-title">{category.name}小類</h3>
-          <button className="hl-ghost" onClick={onManage}>
-            <Settings size={16} /> 管理
-          </button>
+          {onManage && (
+            <button className="hl-ghost" onClick={onManage}>
+              <Settings size={16} /> 管理
+            </button>
+          )}
         </header>
         <div className="hl-sheet-list">
           <button
@@ -93,12 +95,14 @@ export default function SubcategorySheet({
               {selected === name && <Check className="hl-push" size={18} />}
             </button>
           ))}
-          <button className="hl-sub-row" onClick={onManage}>
-            <span className="hl-icon">
-              <Plus />
-            </span>
-            新增／管理小類
-          </button>
+          {onManage && (
+            <button className="hl-sub-row" onClick={onManage}>
+              <span className="hl-icon">
+                <Plus />
+              </span>
+              新增／管理小類
+            </button>
+          )}
         </div>
       </section>
     </div>

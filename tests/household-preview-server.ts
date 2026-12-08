@@ -1,3 +1,4 @@
+import { onRequestPost as parseReceipt } from "../functions/api/household-ledger/receipts/parse";
 // Explicit local fixture server. Never imported by the application or Functions.
 import { createServer } from "node:http";
 import { readFileSync, existsSync, mkdirSync } from "node:fs";
@@ -24,9 +25,11 @@ const database = new SqliteD1(
 );
 const env = {
   DB: database,
+  OPENAI_API_KEY: "fixture-only-not-a-real-key",
   HOUSEHOLD_LEDGER_MEMBERS: "alice@example.test,bob@example.test",
 };
 let unavailable = false;
+let receiptScenario = "items";
 const requests: { path: string; method: string }[] = [];
 globalThis.fetch = (async (input: any, options: any) => {
   const url = String(input);
@@ -38,6 +41,46 @@ globalThis.fetch = (async (input: any, options: any) => {
       email:
         token === "Bearer alice" ? "alice@example.test" : "bob@example.test",
       email_verified: true,
+    });
+  }
+  if (url === "https://api.openai.com/v1/responses") {
+    if (receiptScenario === "failure")
+      return Response.json({ error: { message: "fixture" } }, { status: 429 });
+    if (receiptScenario === "delayed")
+      await new Promise((r) => setTimeout(r, 800));
+    const single = receiptScenario === "total";
+    const result = {
+      kind: receiptScenario === "refund" ? "refund" : "expense",
+      merchant: "模擬商店",
+      date: "2026-12-07",
+      currency: single ? "TWD" : "JPY",
+      total: single ? "120" : "270",
+      items: single
+        ? []
+        : [
+            {
+              name: "蘋果",
+              quantity: "2",
+              amount: "100",
+              category: "food",
+              subcategory: "水果",
+            },
+            {
+              name: "咖啡",
+              quantity: "1",
+              amount: "200",
+              category: "food",
+              subcategory: "咖啡",
+            },
+          ],
+      adjustments: single ? [] : [{ label: "整單折扣", amount: "-30" }],
+      warnings: ["固定模擬資料，不是上傳圖片的真實辨識結果。"],
+    };
+    return Response.json({
+      status: "completed",
+      output: [
+        { content: [{ type: "output_text", text: JSON.stringify(result) }] },
+      ],
     });
   }
   if (url.startsWith("https://api.frankfurter.dev/v2/rate/")) {
@@ -67,7 +110,10 @@ createServer(async (req, res) => {
           .prepare("SELECT count(*) AS count FROM household_ledger_entries")
           .get(),
       });
-    else if (url.pathname === "/__fixture/failure") {
+    else if (url.pathname === "/__fixture/receipt-scenario") {
+      receiptScenario = url.searchParams.get("value") || "items";
+      response = Response.json({ ok: true, receiptScenario });
+    } else if (url.pathname === "/__fixture/failure") {
       unavailable = url.searchParams.get("on") === "1";
       response = Response.json({ ok: true, unavailable });
     } else if (url.pathname.startsWith("/api/household-ledger/")) {
@@ -87,20 +133,27 @@ createServer(async (req, res) => {
           body: bytes.length ? bytes : undefined,
         });
         const id = url.pathname.split("/")[4] || "";
-        const handler = url.pathname.endsWith("/categories")
-          ? req.method === "GET"
-            ? getCategories
-            : changeCategories
-          : url.pathname.endsWith("/fx")
-            ? quote
-            : req.method === "GET"
-              ? list
-              : req.method === "POST"
-                ? create
-                : req.method === "PUT"
-                  ? update
-                  : remove;
+        const handler = url.pathname.endsWith("/receipts/parse")
+          ? parseReceipt
+          : url.pathname.endsWith("/categories")
+            ? req.method === "GET"
+              ? getCategories
+              : changeCategories
+            : url.pathname.endsWith("/fx")
+              ? quote
+              : req.method === "GET"
+                ? list
+                : req.method === "POST"
+                  ? create
+                  : req.method === "PUT"
+                    ? update
+                    : remove;
         response = await (handler as any)({ request, env, params: { id } });
+        if (url.pathname.endsWith("/receipts/parse") && response.ok)
+          response = Response.json({
+            ...(await response.json()),
+            simulated: true,
+          });
       }
     } else if (url.pathname.startsWith("/api/")) {
       requests.push({ path: url.pathname, method: req.method || "GET" });
@@ -144,7 +197,7 @@ createServer(async (req, res) => {
             .replace("<head>", "<head>" + bootstrap)
             .replace(
               "</body>",
-              '<div style="position:fixed;bottom:0;left:8px;z-index:100;font-size:10px;pointer-events:none;color:#46554b;background:#fff">本機測試帳號／模擬匯率 · 非正式帳本</div></body>',
+              '<div style="position:fixed;bottom:0;left:8px;z-index:100;font-size:10px;pointer-events:none;color:#46554b;background:#fff">本機測試帳號／模擬 AI／匯率 · 非正式帳本</div></body>',
             );
         }
         const types: any = {
@@ -170,6 +223,6 @@ createServer(async (req, res) => {
   }
 }).listen(port, "127.0.0.1", () =>
   console.log(
-    `Local fixture preview: http://127.0.0.1:${port}/__fixture/alice (mock Google + FX, persistent test SQLite)`,
+    `Local fixture preview: http://127.0.0.1:${port}/__fixture/alice (mock Google + AI + FX, persistent test SQLite)`,
   ),
 );

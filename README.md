@@ -22,7 +22,7 @@ KidsLedger is a shared family website built with React, Vite, Cloudflare Pages F
 
 Secondbrain keeps one project cockpit, a feature map, and focused notes for features under active development. Engineering specifications stay in this repository. Adding a family feature does not require a new project by default.
 
-The household ledger has an [interactive prototype](docs/prototypes/household-ledger.html) and a [recording review](docs/features/household-ledger-reference-review.md). Its independent React module, authenticated CRUD API, additive D1 schema and historical FX snapshots are now implemented and locally checked. Remote schema, membership configuration, staging isolation and deployment are pending; receipt AI is still a prototype. See the [storage and FX contract](docs/features/household-ledger-storage.md) and [verification report](docs/qa/household-ledger-storage-review.md).
+The household ledger has an [interactive prototype](docs/prototypes/household-ledger.html) and a [recording review](docs/features/household-ledger-reference-review.md). Its independent React module, authenticated CRUD API, additive D1 schema and historical FX snapshots are now implemented and locally checked. Remote schema, membership configuration, staging isolation and deployment are pending; receipt AI parsing and itemized review are implemented with mocked local verification; real provider accuracy and device acceptance remain pending. See the [receipt contract](docs/features/household-ledger-receipts.md). See the [storage and FX contract](docs/features/household-ledger-storage.md) and [verification report](docs/qa/household-ledger-storage-review.md).
 
 ## Project Baseline
 

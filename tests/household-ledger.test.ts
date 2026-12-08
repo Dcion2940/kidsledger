@@ -733,3 +733,369 @@ test("subcategory icons survive rename, archive, reload and a second member", as
     "咖啡",
   );
 });
+
+// Receipt-specific tests use the real handler and SQLite transaction adapter.
+import { onRequestPost as analyzeReceipt } from "../functions/api/household-ledger/receipts/parse";
+import {
+  allocateReceipt,
+  receiptEntries,
+} from "../features/household-ledger/receipts";
+import { categories as defaultCatalog } from "../features/household-ledger/types";
+const png =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aT1kAAAAASUVORK5CYII=";
+const rawReceipt = (patch: any = {}) => ({
+  kind: "expense",
+  merchant: "測試商店",
+  date: "2026-12-07",
+  currency: "JPY",
+  total: "270",
+  items: [
+    {
+      name: "蘋果",
+      quantity: "2",
+      amount: "100",
+      category: "food",
+      subcategory: "水果",
+    },
+    {
+      name: "咖啡",
+      quantity: "1",
+      amount: "200",
+      category: "food",
+      subcategory: "咖啡",
+    },
+  ],
+  adjustments: [{ label: "整單折扣", amount: "-30" }],
+  warnings: [],
+  ...patch,
+});
+const reviewReceipt = (patch: any = {}) => {
+  const { kind, warnings, ...review } = rawReceipt();
+  return { ...review, imageHash: "a".repeat(64), ...patch };
+};
+function mockReceiptAI(raw: any = rawReceipt(), options: any = {}) {
+  env.OPENAI_API_KEY = "test-server-key";
+  const fallback = globalThis.fetch;
+  const requests: any[] = [];
+  globalThis.fetch = (async (url: any, init: any) => {
+    if (String(url) === "https://api.openai.com/v1/responses") {
+      requests.push(JSON.parse(init.body));
+      if (options.error) throw options.error;
+      if (options.status)
+        return Response.json(
+          { error: { message: "private provider error" } },
+          { status: options.status },
+        );
+      return Response.json({
+        status: options.incomplete ? "incomplete" : "completed",
+        output: [
+          {
+            content: [
+              {
+                type: "output_text",
+                text: options.text ?? JSON.stringify(raw),
+              },
+            ],
+          },
+        ],
+      });
+    }
+    return fallback(url, init);
+  }) as typeof fetch;
+  return requests;
+}
+test("receipt allocation has exact sums, stable tails and rejects invalid reconciliation", () => {
+  assert.deepEqual(allocateReceipt([100, 100, 100], 100), [34, 33, 33]);
+  assert.deepEqual(allocateReceipt([100, 200], 270), [90, 180]);
+  assert.deepEqual(allocateReceipt([100, 200], 330), [110, 220]);
+  assert.throws(() => allocateReceipt([1, 999], 1));
+  assert.throws(
+    () => receiptEntries(reviewReceipt({ total: "271" }), defaultCatalog),
+    /總額/,
+  );
+  assert.throws(
+    () =>
+      receiptEntries(
+        reviewReceipt({
+          currency: "JPY",
+          items: [{ ...rawReceipt().items[0], amount: "1.1" }],
+        }),
+        defaultCatalog,
+      ),
+    /小數/,
+  );
+  const input = receiptEntries(reviewReceipt(), defaultCatalog);
+  assert.equal(input.entries.length, 2);
+  assert.equal(input.entries[0].originalAmount, "90");
+  assert.match(input.entries[0].memo, /數量 2/); // no multiplication of line amounts
+});
+test("receipt analysis authenticates, validates image limits and configuration before provider spend", async () => {
+  assert.equal(
+    (await call(analyzeReceipt, "POST", { image: png })).status,
+    503,
+  );
+  const requests = mockReceiptAI();
+  assert.equal(
+    (await call(analyzeReceipt, "POST", { image: png }, { token: "outsider" }))
+      .status,
+    403,
+  );
+  assert.equal(
+    (
+      await call(analyzeReceipt, "POST", {
+        image: "https://example.test/private",
+      })
+    ).status,
+    400,
+  );
+  assert.equal(
+    (
+      await call(analyzeReceipt, "POST", {
+        image: "data:image/png;base64," + btoa("not a real png image"),
+      })
+    ).status,
+    400,
+  );
+  assert.equal(
+    (await call(analyzeReceipt, "POST", { image: "x".repeat(4_250_001) }))
+      .status,
+    413,
+  );
+  assert.equal(requests.length, 0);
+  assert.equal(
+    database.db
+      .prepare("SELECT count(*) n FROM household_ledger_ai_usage")
+      .get()!.n,
+    0,
+  );
+});
+test("receipt AI uses current expense-only catalog, strict image schema, no provider storage and no entry writes", async () => {
+  const custom = await categoryChange(0, {
+    action: "add",
+    kind: "INCOME",
+    name: "測試收入",
+  });
+  const income = custom.data.catalog.categories.at(-1).id;
+  await categoryChange(1, { action: "archiveSub", id: "food", sub: "零食" });
+  const requests = mockReceiptAI();
+  const result = await call(analyzeReceipt, "POST", { image: png });
+  assert.equal(result.status, 200);
+  assert.equal(result.data.draft.items[0].amount, "100");
+  assert.match(result.data.draft.imageHash, /^[a-f0-9]{64}$/);
+  const request = requests[0];
+  assert.equal(request.store, false);
+  assert.equal(request.text.format.strict, true);
+  assert.equal(request.input[1].content[1].type, "input_image");
+  const list = JSON.parse(request.input[1].content[0].text).categories;
+  assert.ok(!list.some((c: any) => c.id === income));
+  assert.ok(!list.find((c: any) => c.id === "food").subs.includes("零食"));
+  assert.equal(
+    database.db
+      .prepare("SELECT count(*) n FROM household_ledger_entries")
+      .get()!.n,
+    0,
+  );
+  assert.equal(
+    database.db
+      .prepare("SELECT count(*) n FROM household_ledger_receipts")
+      .get()!.n,
+    0,
+  );
+  assert.equal(
+    database.db.prepare("SELECT attempts FROM household_ledger_ai_usage").get()!
+      .attempts,
+    1,
+  );
+});
+test("uncertain AI fields stay blank, invalid classifications cannot become entries, and total-only stays one item", async () => {
+  mockReceiptAI(
+    rawReceipt({
+      date: "2026-02-30",
+      currency: null,
+      items: [
+        {
+          name: null,
+          quantity: null,
+          amount: null,
+          category: "salary",
+          subcategory: "水果",
+        },
+      ],
+    }),
+  );
+  let result = await call(analyzeReceipt, "POST", { image: png });
+  assert.equal(result.data.draft.date, "");
+  assert.equal(result.data.draft.currency, "");
+  assert.equal(result.data.draft.items[0].category, "");
+  assert.equal(result.data.draft.items[0].subcategory, "");
+  assert.throws(() => receiptEntries(result.data.draft, defaultCatalog));
+  mockReceiptAI(rawReceipt({ items: [], adjustments: [], total: "800" }));
+  result = await call(analyzeReceipt, "POST", { image: png });
+  assert.equal(result.data.draft.items.length, 1);
+  assert.equal(result.data.draft.items[0].amount, "800");
+  assert.equal(result.data.draft.items[0].category, "");
+});
+test("refund, malformed, incomplete, timeout and provider errors fail without creating expenses", async () => {
+  for (const [raw, options, status] of [
+    [rawReceipt({ kind: "refund" }), {}, 422],
+    [{}, { text: "not json" }, 502],
+    [{}, { incomplete: true }, 502],
+    [{}, { error: new Error("network") }, 504],
+    [{}, { status: 429 }, 429],
+  ] as any[]) {
+    mockReceiptAI(raw, options);
+    const response = await call(analyzeReceipt, "POST", { image: png });
+    assert.equal(response.status, status);
+    assert.ok(!JSON.stringify(response.data).includes("private provider"));
+  }
+  assert.equal(
+    database.db
+      .prepare("SELECT count(*) n FROM household_ledger_entries")
+      .get()!.n,
+    0,
+  );
+});
+test("AI daily cap is atomic, household/member scoped, and limited attempts never call provider", async () => {
+  const requests = mockReceiptAI();
+  const responses = await Promise.all(
+    Array.from({ length: 21 }, () =>
+      call(analyzeReceipt, "POST", { image: png }),
+    ),
+  );
+  assert.equal(responses.filter((r) => r.status === 200).length, 20);
+  assert.equal(responses.filter((r) => r.status === 429).length, 1);
+  assert.equal(requests.length, 20);
+  assert.equal(
+    (await call(analyzeReceipt, "POST", { image: png }, { token: "bob" }))
+      .status,
+    200,
+  );
+  assert.equal(
+    (
+      await call(
+        analyzeReceipt,
+        "POST",
+        { image: png },
+        { environment: { ...env, HOUSEHOLD_LEDGER_ID: "another" } },
+      )
+    ).status,
+    200,
+  );
+});
+test("receipt save recomputes allocated amounts, saves FX and audit atomically, and replay never duplicates", async () => {
+  const q = await getQuote();
+  const key = crypto.randomUUID();
+  const payload = {
+    receipt: reviewReceipt(),
+    quoteId: q.data.quote.id,
+    operationKey: key,
+    entries: [entry({ originalAmount: "999" })],
+  };
+  const results = await Promise.all([
+    call(create, "POST", payload),
+    call(create, "POST", payload, { token: "bob" }),
+  ]);
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 201]);
+  const saved = (await call(list, "GET")).data.entries;
+  assert.equal(saved.length, 2);
+  assert.equal(
+    saved.reduce((s: number, e: any) => s + e.originalMinor, 0),
+    270,
+  );
+  assert.equal(
+    saved.reduce((s: number, e: any) => s + e.twdCents, 0),
+    5543,
+  );
+  assert.ok(saved.every((r: any) => r.fx.id === q.data.quote.id));
+  const audit = database.db
+    .prepare("SELECT * FROM household_ledger_receipts")
+    .get()!;
+  assert.deepEqual(JSON.parse(audit.snapshot_json as string).allocated, [
+    "90",
+    "180",
+  ]);
+  assert.equal(
+    (
+      await call(create, "POST", {
+        ...payload,
+        operationKey: crypto.randomUUID(),
+      })
+    ).status,
+    409,
+  );
+  assert.equal(
+    (
+      await call(create, "POST", {
+        ...payload,
+        receipt: reviewReceipt({ total: "271" }),
+      })
+    ).status,
+    409,
+  );
+});
+test("receipt reconciliation, missing FX and failed audit roll back the entire batch", async () => {
+  const key = crypto.randomUUID(),
+    receipt = reviewReceipt({ currency: "TWD" });
+  assert.equal(
+    (
+      await call(create, "POST", {
+        receipt: { ...receipt, total: "271" },
+        operationKey: key,
+      })
+    ).status,
+    400,
+  );
+  assert.equal(
+    (
+      await call(create, "POST", {
+        receipt: reviewReceipt(),
+        operationKey: key,
+      })
+    ).status,
+    400,
+  );
+  database.db.exec(
+    "CREATE TRIGGER fail_receipt BEFORE INSERT ON household_ledger_receipts BEGIN SELECT RAISE(ABORT,'fixture'); END",
+  );
+  assert.equal(
+    (await call(create, "POST", { receipt, operationKey: key })).status,
+    503,
+  );
+  for (const table of [
+    "household_ledger_entries",
+    "household_ledger_receipts",
+    "household_ledger_operations",
+  ])
+    assert.equal(
+      database.db.prepare("SELECT count(*) n FROM " + table).get()!.n,
+      0,
+    );
+  database.db.exec("DROP TRIGGER fail_receipt");
+  assert.equal(
+    (await call(create, "POST", { receipt, operationKey: key })).status,
+    201,
+  );
+});
+test("concurrent receipt uploads with different keys cannot import the same image twice", async () => {
+  const result = await Promise.all(
+    Array.from({ length: 2 }, () =>
+      call(create, "POST", {
+        receipt: reviewReceipt({ currency: "TWD" }),
+        operationKey: crypto.randomUUID(),
+      }),
+    ),
+  );
+  assert.deepEqual(result.map((r) => r.status).sort(), [201, 409]);
+  assert.equal(
+    database.db
+      .prepare("SELECT count(*) n FROM household_ledger_entries")
+      .get()!.n,
+    2,
+  );
+  assert.equal(
+    database.db
+      .prepare("SELECT count(*) n FROM household_ledger_operations")
+      .get()!.n,
+    1,
+  );
+});

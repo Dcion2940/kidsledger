@@ -45,7 +45,7 @@ migration `0021_create_household_ledger.sql` 只新增 `household_ledger_entries
 - 以 quoteId 指向伺服器查得的資料，不能由前端自報匯率。原始回應與來源 URL 存在本模組 quote evidence；採用匯率以最多 12 位小數字串固定保存。
 - 換算使用 BigInt 十進位分數，台幣四捨五入到分；日圓等幣別按 0 小數位，BHD 等按 3 小數位驗證。金額不得為零／負數、科學記號或超出安全範圍。
 - 修改備註／分類不重抓匯率；改金額也沿用已顯示快照。改消費日期／幣別必須重新取匯率；可主動重新取得。已入帳紀錄不隨來源更新自動重算。
-- 首頁、帳單及報表全以保存的 twdCents 加總。AI 拆品項後的折扣／稅費分配、總額核對與跨品項換算尾差仍待 AI 階段完成；現階段 batch API 尚不代表完整發票核對。
+- 首頁、帳單及報表全以保存的 twdCents 加總。AI 整單調整按原額比例分配，原幣合計需完全相符；台幣逐項取到分，與整單換算的尾差顯示供核對。帶 receipt 的 batch 在伺服器重新計算並原子保存，詳見拍照規格。
 
 ## 本機檢查與使用
 
@@ -72,6 +72,10 @@ WRANGLER_LOG_PATH=/private/tmp/kidsledger-wrangler.log wrangler d1 execute house
 2. 遠端資料異動前完成備份／還原確認；分別在確認隔離的環境執行新增 migration，不能把本機通過當已上線。
 3. 設定伺服器 `HOUSEHOLD_LEDGER_MEMBERS` 及固定家庭 ID。兩個真實 email 已由使用者提供，準備於 git 忽略的私有 `.dev.vars.household-ledger`；此檔不會自動上傳到 Cloudflare。公開文件不複製名單。
 4. 用兩位真實成員及實體 iPhone 驗證登入、存取、跨裝置更新、鍵盤／安全區、儲存失敗與匯率來源；再做舊功能真實 smoke test。
-5. AI 影像解析及獨立匯出／還原仍未完成。類別設定已另以 0022 保存，新建空類別也可跨裝置共享；須隨帳目一起納入後續匯出／還原。
+5. AI 影像解析已接入程式並以模擬驗證，真實辨識／費用仍需驗收；獨立匯出／還原仍未完成。類別設定已另以 0022 保存，新建空類別也可跨裝置共享；須隨帳目一起納入後續匯出／還原。
 
 技術參考：[D1 batch 交易語意](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch)、[Google OAuth access token](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow#callinganapi)。檢查結果見[本機驗證紀錄](../qa/household-ledger-storage-review.md)。
+
+## 2026-12-08 影像記帳資料擴充
+
+追加 migration 0023：`household_ledger_receipts` 保存批次、圖片雜湊、核對資料、分配結果與操作者；`household_ledger_ai_usage` 保存家庭／成員／台北日期及辨識嘗試次數。只在本機套用，舊表不變。帶 receipt 的 POST entries 由伺服器重新核對金額、分類、匯率並與操作鍵、帳目、收據快照同批保存；詳見 [實際接入契約](household-ledger-receipts.md)。原圖不入 DB，同圖不同批次被唯一約束拒絕。

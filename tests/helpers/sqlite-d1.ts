@@ -11,6 +11,9 @@ export class SqliteD1 {
       this.db.exec(
         readFileSync("migrations/0022_create_household_categories.sql", "utf8"),
       );
+      this.db.exec(
+        readFileSync("migrations/0023_create_household_receipts.sql", "utf8"),
+      );
     }
   }
   prepare(sql: string) {

@@ -32,6 +32,7 @@ import {
   validDate,
 } from "./domain";
 import "./household-ledger.css";
+import ReceiptCapture from "./ReceiptCapture";
 import SubcategorySheet from "./SubcategorySheet";
 import CategoryManager from "./CategoryManager";
 import { CategoryGlyph } from "./categoryIcons";
@@ -104,6 +105,8 @@ export default function HouseholdLedgerPage({
     version: 0,
     categories: defaultCategories,
   });
+  const [receiptOpen, setReceiptOpen] = useState(false);
+  const [receiptModal, setReceiptModal] = useState(false);
   const [managerOpen, setManagerOpen] = useState(false),
     [sheetCategory, setSheetCategory] = useState<string | null>(null);
   const categories = catalog.categories;
@@ -179,7 +182,7 @@ export default function HouseholdLedgerPage({
   }, [api]);
   useEffect(() => {
     contentRef.current?.scrollTo({ top: 0 });
-  }, [tab, !!draft, detail?.id, selected, managerOpen]);
+  }, [tab, !!draft, detail?.id, selected, managerOpen, receiptOpen]);
   const today = todayTaipei();
   let range: [string, string];
   if (period === "year") range = [year + "-01-01", year + "-12-31"];
@@ -729,7 +732,35 @@ export default function HouseholdLedgerPage({
             </div>
           )}
           {!loaded && !error && <p className="hl-empty">正在讀取家庭帳本…</p>}
-          {managerOpen ? (
+          {receiptOpen ? (
+            <ReceiptCapture
+              api={api}
+              catalog={categories}
+              onSavingChange={setBusy}
+              onModalChange={setReceiptModal}
+              onReloadCategories={async () => {
+                generation.current++;
+                setCatalog(await api.categories());
+              }}
+              onClose={() => setReceiptOpen(false)}
+              onSaved={(stored) => {
+                generation.current++;
+                setRows((old) =>
+                  [
+                    ...old.filter((r) => !stored.some((s) => s.id === r.id)),
+                    ...stored,
+                  ].sort(
+                    (a, b) =>
+                      b.date.localeCompare(a.date) || b.id.localeCompare(a.id),
+                  ),
+                );
+                setReceiptOpen(false);
+                setDraft(null);
+                setQuote(null);
+                setNotice(`已保存 ${stored.length} 筆支出`);
+              }}
+            />
+          ) : managerOpen ? (
             <CategoryManager
               catalog={catalog}
               onClose={() => setManagerOpen(false)}
@@ -748,9 +779,14 @@ export default function HouseholdLedgerPage({
               })}
               <fieldset disabled={busy} className="hl-fieldset">
                 <div className="hl-entry-fields">
-                  <button className="hl-ghost" disabled>
-                    <Camera size={16} /> 拍照／截圖辨識（下一階段接入）
-                  </button>
+                  {!draft.id && (
+                    <button
+                      className="hl-ghost"
+                      onClick={() => setReceiptOpen(true)}
+                    >
+                      <Camera size={16} /> 拍照／截圖記帳
+                    </button>
+                  )}
                   <div className="hl-chip-row">
                     {(["EXPENSE", "INCOME"] as const).map((v) => (
                       <button
@@ -1284,7 +1320,7 @@ export default function HouseholdLedgerPage({
           hidden={managerOpen}
           className="hl-nav"
           aria-label="家庭帳本分頁"
-          inert={!!sheetCategory}
+          inert={!!sheetCategory || receiptModal}
         >
           {(
             [
@@ -1296,10 +1332,15 @@ export default function HouseholdLedgerPage({
             <button
               key={id}
               aria-current={
-                !draft && !detail && tab === id ? "page" : undefined
+                !draft && !detail && !receiptOpen && tab === id
+                  ? "page"
+                  : undefined
               }
               disabled={busy}
-              onClick={() => selectTab(id)}
+              onClick={() => {
+                setReceiptOpen(false);
+                selectTab(id);
+              }}
             >
               <Icon />
               {label}

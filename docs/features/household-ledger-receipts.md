@@ -3,10 +3,12 @@ title: 家庭帳本拍照與截圖記帳
 date: 2026-12-08
 type: feature-spec
 tags: [kidsledger, household-ledger, receipt-capture]
-status: prototype
+status: local-verified
 ---
 
 # 拍照／截圖記帳
+
+目前狀態：2026-12-08 已接入實際 React、影像解析 API 與原子整批保存，完成模擬本機檢查；真實 OpenAI 辨識／Google／iPhone 未驗收、未部署。下方原型與接入前契約保留歷史，以文末「實際接入」為最新實作範圍。
 
 ## 已確認需求
 
@@ -16,7 +18,7 @@ status: prototype
 - 屬家庭共同帳本，不連動既有收支、投資、家庭現金或行事曆。
 - 使用者補充：外幣品項統一換算台幣並記錄匯率。已評估沿用 Frankfurter，按消費日期取得並保存快照；手動外幣與資料層先完成，AI 解析結果接入此契約時不得自行猜匯率。
 
-## 本次可操作範圍
+## 原型階段可操作範圍（歷史）
 
 入口：原型「記一筆 → 拍發票／從截圖記帳」。拍照入口使用裝置支援的相機／選圖器；相簿入口不強制開相機。支援 JPG、PNG、WebP，預覽上限 10 MB。相機行為仍需實體手機驗證。
 
@@ -26,7 +28,7 @@ status: prototype
 
 圖片操作目前仍是原型，**尚無真實 OCR／AI 影像解析**。手動記帳的正式程式與資料層已完成本機實作，見[保存契約](household-ledger-storage.md)；尚未上線或完成真實跨裝置驗收。先前 P01–P12 不能代替新增功能驗證。
 
-## 正式接入契約（規劃，未實作）
+## 接入前契約（歷史規劃）
 
 - UI、解析結果型別、影像處理、API client 與金額驗證留在 `features/household-ledger/`；影像解析端點放在 `functions/api/household-ledger/`。
 - 伺服器先驗證家庭存取權與用量限制，再呼叫影像模型；金鑰只在伺服器。既有共用 OpenAI helper 目前只接受文字，不因原型修改其契約。
@@ -39,7 +41,7 @@ status: prototype
 
 技術參考：[OpenAI Images and vision](https://developers.openai.com/api/docs/guides/images-vision)（2026-12-08 查核；影像輸入可搭配文字送入 Responses API）。具體模型及費用尚未選定，未發出付費辨識請求。
 
-## 新增驗收清單
+## 原型驗收清單（歷史基準）
 
 | ID | 條件 |
 | --- | --- |
@@ -52,3 +54,29 @@ status: prototype
 | R07 | 320px 深色與 390px 淺色可用，無水平溢出及未處理例外；既有手動、篩選與矩形面積圖不回退。 |
 
 真實影像辨識正確率、API 失敗／逾時、費用、家庭授權、永久保存、整批交易及伺服器去重、原圖保存、實體相機仍是 NOT TESTED，不能以範例 PASS 代替。
+
+## 2026-12-08 實際接入（最新）
+
+### 已實作與決策
+
+- 使用者確認：整單折扣、額外稅費／運費按品項原額比例分配，顯示結果供核對。品項原額已含數量及品項折扣，不再乘數量；已含的稅／折扣不重複加入。
+- 實際入口：記一筆 → 拍照／截圖記帳。原圖 10 MB 內、JPG／PNG／WebP；最長邊縮至 2048，轉 JPEG 去除原始 metadata，上傳最多 3 MB。只選圖是本機預覽，按「送出圖片並辨識」才上傳；本站不持久化原圖，HEIC 需先轉 JPG。
+- POST /api/household-ledger/receipts/parse 先驗證家庭名單與串流大小／base64／檔頭；使用原有伺服器 OPENAI_API_KEY，Responses API、gpt-4o-mini、high detail、strict JSON schema、store:false、45 秒逾時與 6500 output tokens。不改其他功能的共用文字 helper。
+- 每家庭／成員／台北日期限 20 次辨識嘗試，DB 原子計數，provider 失敗也計次、不自動重試。缺 key 回 503，超量回 429。只向模型提供本模組有效支出分類，不提供舊帳目或成員資料。
+- 只解析草稿、不新增帳目。不確定日期／幣別／金額／分類留空；只有總額時保留一筆待分類，不造商品。退款、轉帳及無法確認單一幣別的單據拒絕；provider 拒絕／未完成／格式錯誤／逾時都不入帳。
+- 核對可改店家、日期、ISO 幣別、實付總額、品名／數量、每行原額、大小類，並新增／刪除品項與調整。分類沿用 A 大類格及底部小類面板；修改使「已核對」失效。
+- 前後端共用 receipts.ts：以原幣最小單位整數計算，原額＋有號調整必須恰等於總額。依原額比例分配實付總額，以 BigInt 最大餘數法補尾差，餘數相同依原順序；分配後零元須合併／移除後重核。
+- 外幣走既有 Frankfurter 消費日 quote，改日期／幣別使 quote 失效，不退 1:1。台幣逐項取到分，明示與整單換算尾差；首頁／帳單／報表依保存品項加總。例：JPY 1＋1、rate 0.20529，逐項 0.21＋0.21＝NT$0.42，與整單 0.41 差 +0.01。
+- 核對後 POST entries 帶 receipt、operationKey、quoteId；伺服器重新分配並驗證分類／金額／quote。帳目、操作鍵、revision、收據快照同一 D1 batch，失敗全回滾，相同批次重送只回原結果。
+- migration 0023 新增 household_ledger_receipts（核對資料、分配額、圖片 SHA-256、批次、操作者）及 household_ledger_ai_usage。同家庭同一壓縮圖片 hash 不同批次也拒絕；不同拍攝／裁切／重新編碼可能逃過檢查，不宣稱語意去重。刪除帳目後 hash 仍保留，修正請編輯原帳目。
+- 家人更新分類導致拒絕保存時，重讀分類並保留圖片／草稿，重新分類、核對後可重試未寫入的批次。
+
+### 本機驗證與限制
+
+32 項資料／API、37 項 AI 流程／邊界／分類衝突與 23 項原流程瀏覽器檢查通過。前端、Functions、整包 Functions、本機 D1 0023 schema 通過。[驗證及重現](../qa/household-ledger-receipt-ai-review.md)。
+
+8789 預覽只有合成帳號／固定模擬 AI／匯率，頁面及核對結果都有標示；並非從上傳圖片產生的真實辨識。本機無 OPENAI_API_KEY，未發付費請求、未送出私人照片。store:false 不等於 OpenAI 所有服務端紀錄零保留；本站僅不保存原圖。
+
+未部署、推送或遠端 migration。真實模型準確率／費用、Google 跨裝置與 iPhone 相機／鍵盤／方向未驗收。發布前需核實 staging DB／外部副作用隔離、備份及還原，再套用 0021–0023、家庭名單與原有 key；獨立匯出／還原仍待完成。
+
+依 [OpenAI image input](https://developers.openai.com/api/docs/guides/images-vision) 及 [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)（本輪重新查核）實作；這是影像理解，不會產生／重繪使用者圖片。

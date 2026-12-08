@@ -87,7 +87,7 @@ export async function authenticate(request: Request, env: LedgerEnv) {
     throw new ApiError(403, "這個 Google 帳號未獲家庭帳本授權");
   return { email, household: String(env.HOUSEHOLD_LEDGER_ID || "family") };
 }
-export async function body(request: Request) {
+export async function body(request: Request, limit = 100_000) {
   if (!request.headers.get("Content-Type")?.startsWith("application/json"))
     throw new ApiError(415, "請使用 JSON 格式");
   // Stream limit also covers requests with no Content-Length.
@@ -99,7 +99,7 @@ export async function body(request: Request) {
     const part = await reader.read();
     if (part.done) break;
     size += part.value.byteLength;
-    if (size > 100_000) {
+    if (size > limit) {
       await reader.cancel();
       throw new ApiError(413, "資料過大");
     }

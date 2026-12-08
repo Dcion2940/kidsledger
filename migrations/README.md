@@ -27,3 +27,7 @@ This repo already contains two legacy files using the `0008` prefix:
 Treat this as historical baggage, not a pattern to repeat.
 
 For future migrations, continue from the latest known sequence and do not reuse an existing prefix.
+
+## Household ledger local implementation (2026-12-08)
+
+0021 adds independent entries/FX/operations/revision, 0022 adds category catalogs, and 0023 adds receipt audit/fingerprint uniqueness and per-member daily AI usage. All three have only local verification; apply to an isolated environment with backup/recovery confirmed before publishing the corresponding code. None of these migrations changes legacy feature tables.

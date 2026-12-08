@@ -1,3 +1,4 @@
+import type { ReceiptAnalysis, ReceiptReview } from "./receipts";
 import {
   EntryInput,
   FxQuote,
@@ -18,8 +19,15 @@ export function createLedgerApi(
   getToken: () => Promise<string>,
   getSignal: () => AbortSignal,
 ) {
-  const request = async (path: string, method = "GET", body?: unknown) => {
-    const signal = getSignal();
+  const request = async (
+    path: string,
+    method = "GET",
+    body?: unknown,
+    extraSignal?: AbortSignal,
+  ) => {
+    const signal = extraSignal
+      ? AbortSignal.any([getSignal(), extraSignal])
+      : getSignal();
     const token = await getToken();
     signal.throwIfAborted();
     const response = await fetch("/api/household-ledger/" + path, {
@@ -40,6 +48,26 @@ export function createLedgerApi(
     return data;
   };
   return {
+    async parseReceipt(
+      image: string,
+      signal: AbortSignal,
+    ): Promise<ReceiptAnalysis> {
+      const result = await request("receipts/parse", "POST", { image }, signal);
+      return {
+        draft: result.draft,
+        warnings: result.warnings,
+        simulated: result.simulated,
+      };
+    },
+    async saveReceipt(
+      receipt: ReceiptReview,
+      operationKey: string,
+      quoteId?: string,
+    ): Promise<LedgerEntry[]> {
+      return (
+        await request("entries", "POST", { receipt, operationKey, quoteId })
+      ).entries;
+    },
     async categories(): Promise<CategoryCatalog> {
       return (await request("categories")).catalog;
     },
