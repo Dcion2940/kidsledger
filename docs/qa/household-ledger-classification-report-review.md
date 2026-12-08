@@ -25,7 +25,7 @@ status: local-verified-staging-data-prepared
 | 條件 | 結果 | 證據與限制 |
 | --- | --- | --- |
 | 43項資料/API檢查 | PASS | 新增確認後記憶／家人共享／失敗回滾／拒絕舊版本／分類更名停用／模糊與衝突不套用／100品項批次；保留既有金額、授權、FX、去重與回滾 |
-| 21項畫面檢查 | PASS | 實際滑鼠點SVG弧段命中、兩層下鑽、單筆返回、環形／矩形／大小類／收入範圍、鍵盤與面板尺寸；合成Google／AI／匯率，非新真機驗收 |
+| 22項畫面檢查 | PASS | 實際滑鼠點SVG弧段命中、兩層下鑽、單筆返回、環形／矩形／大小類／收入範圍、鍵盤與面板尺寸；合成Google／AI／匯率，非新真機驗收 |
 | 手機標題高度 | PASS | Chromium390與320寬時外層header49px，ledgerTop80；390×664可用帳本576px。另檢查1280×800；底部導覽仍在 |
 | 一般建置原流程23項 | PASS | 原四模組入口、記帳／外幣、報表、設定、鎖定、登出及模擬第二成員 |
 | 型別／一般build／staging build／整包Functions | PASS | 既有大chunk提示保留，不新增服務或依賴 |
@@ -35,6 +35,6 @@ status: local-verified-staging-data-prepared
 
 面板初次邊界測試在180ms進場動畫未結束時讀取，三尺寸暫時超界；改為等待實際動畫結束後複驗全數PASS，沒有放寬邊界條件。首次故障注入預期HTTP500而端點契約實為503，修正測試預期後確認全批回滾。上述是PM直接檢查，不是新增獨立代理驗收。
 
-[21項UI證據](household-classification-report/ui-results.json) · [一般回歸](household-classification-report/regression-results.json) · [精簡首頁](household-classification-report/home-390.png) · [小類分析](household-classification-report/subcategories.png) · [日期明細](household-classification-report/entries.png)。全部畫面為合成資料。
+[22項UI證據](household-classification-report/ui-results.json) · [一般回歸](household-classification-report/regression-results.json) · [精簡首頁](household-classification-report/home-390.png) · [小類分析](household-classification-report/subcategories.png) · [日期明細](household-classification-report/entries.png)。全部畫面為合成資料。
 
 實際發布版本與線上查核在發布後追加；目前staging DB已備妥，正式站及正式DB未發布／migration。

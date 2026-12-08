@@ -95,4 +95,4 @@ status: staging-partially-verified
 
 使用者回報前版好用許多並已入帳，續要求記住分類、報表圖形點擊的兩層明細、縮小手機上方；店家不需要。分類記憶僅在成功確認後保存，與店家無關，家人共用；新核對頁不再填店家。依新錄影補齊大類→底部小類圖表／列表→日期分組帳目→單筆詳情，環形與矩形均可點；非只讓下方排名列表可點。全站標題只對帳本精簡，底部分頁仍保留。
 
-43資料/API、21合成UI、23一般回歸與型別／建置通過；staging0024及既有分類記憶備妥，帳目未變。發布及真機狀態見[新驗收](../qa/household-ledger-classification-report-review.md)，不以模擬當作iPhone或真實新照片通過。
+43資料/API、22合成UI、23一般回歸與型別／建置通過；staging0024及既有分類記憶備妥，帳目未變。發布及真機狀態見[新驗收](../qa/household-ledger-classification-report-review.md)，不以模擬當作iPhone或真實新照片通過。

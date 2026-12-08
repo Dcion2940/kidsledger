@@ -57,6 +57,11 @@
       "evidence": true
     },
     {
+      "name": "editing product name clears previous memory attribution",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
       "name": "physical ring tap opens major category bottom sheet",
       "status": "PASS",
       "evidence": true

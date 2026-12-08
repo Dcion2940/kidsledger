@@ -85,7 +85,7 @@ export default function ReceiptCapture({
     if (review)
       update({
         items: review.items.map((r, i) =>
-          i === index ? { ...r, ...patch, ...("category" in patch ? {classificationSource: undefined} : {}) } : r,
+          i === index ? { ...r, ...patch, ...("category" in patch || "subcategory" in patch || "name" in patch ? {classificationSource: undefined} : {}) } : r,
         ),
       });
   };
