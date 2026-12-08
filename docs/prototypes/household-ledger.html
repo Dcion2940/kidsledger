@@ -3,7 +3,9 @@
   #household-ledger-preview * { box-sizing:border-box; }
   #household-ledger-preview [hidden] { display:none !important; }
   #household-ledger-preview .hl-stage { padding:20px 8px; }
-  #household-ledger-preview .hl-product { width:100%; max-width:420px; margin:auto; background:var(--hl-paper); border:1px solid var(--hl-line); border-radius:26px; overflow:hidden; box-shadow:0 12px 36px var(--hl-shadow); }
+  #household-ledger-preview .hl-product { width:100%; max-width:420px; height:min(740px,calc(100dvh - 40px)); min-height:360px; display:flex; flex-direction:column; margin:auto; background:var(--hl-paper); border:1px solid var(--hl-line); border-radius:26px; overflow:hidden; box-shadow:0 12px 36px var(--hl-shadow); }
+  #household-ledger-preview #hl-view { flex:1; min-height:0; overflow-y:auto; overscroll-behavior-y:contain; }
+  #household-ledger-preview .hl-nav, #household-ledger-preview .hl-notice, #household-ledger-preview .hl-footer-note { flex-shrink:0; }
   #household-ledger-preview button, #household-ledger-preview input, #household-ledger-preview select { font:inherit; color:inherit; }
   #household-ledger-preview button { cursor:pointer; border:0; background:none; padding:0; }
   #household-ledger-preview button:disabled { cursor:default; opacity:.45; }
@@ -36,7 +38,7 @@
   #household-ledger-preview .hl-expense { color:var(--hl-expense); }
   #household-ledger-preview .hl-income { color:var(--hl-income); }
   #household-ledger-preview .hl-empty { text-align:center; padding:21px 8px; color:var(--hl-secondary); font-size:12px; }
-  #household-ledger-preview .hl-nav { display:flex; background:var(--hl-panel); border-top:1px solid var(--hl-line); padding:9px 8px 12px; }
+  #household-ledger-preview .hl-nav { display:flex; background:var(--hl-panel); border-top:1px solid var(--hl-line); padding:9px 8px max(12px,env(safe-area-inset-bottom)); }
   #household-ledger-preview .hl-nav button { display:flex; flex-direction:column; gap:5px; align-items:center; width:33.333%; min-height:50px; justify-content:center; color:var(--hl-secondary); font-size:11px; }
   #household-ledger-preview .hl-nav button[aria-current="page"] { color:var(--hl-mint-ink); }
   #household-ledger-preview .hl-nav svg { width:22px; height:22px; }
@@ -120,12 +122,12 @@
     <section class="hl-product" aria-label="家庭共同帳本操作原型">
       <div id="hl-view"></div>
       <p class="hl-notice" id="hl-notice" role="status" aria-live="polite"></p>
+      <div class="hl-footer-note">互動預覽 · 範例資料 · 尚未連接家庭資料庫</div>
       <nav class="hl-nav" aria-label="家庭帳本分頁">
         <button type="button" data-tab="home" aria-current="page"><i data-lucide="house" aria-hidden="true"></i>首頁</button>
         <button type="button" data-tab="bills"><i data-lucide="receipt-text" aria-hidden="true"></i>帳單</button>
         <button type="button" data-tab="reports"><i data-lucide="chart-pie" aria-hidden="true"></i>報表</button>
       </nav>
-      <div class="hl-footer-note">互動預覽 · 範例資料 · 尚未連接家庭資料庫</div>
     </section>
   </div>
 </div>
@@ -378,9 +380,13 @@
     };
     reader.onerror=()=>{if(version!==imageReadVersion||state.screen!=='receipt-capture')return;state.receiptError='圖片讀取失敗，請重新選擇';render();};reader.readAsDataURL(file);
   }
+  let renderedPage = null;
   function render() {
+    const page=state.screen||state.tab;
     const pages={entry,period:periodScreen,filters:filterScreen,detail,'receipt-capture':captureScreen,'receipt-review':receiptReview};
     view.innerHTML=state.screen?pages[state.screen]():({home,bills,reports}[state.tab]());
+    if(page!==renderedPage)view.scrollTop=0;
+    renderedPage=page;
     if(state.screen==='entry'&&!state.draft.id)view.querySelector('.hl-form-head').insertAdjacentHTML('afterend','<div class="hl-entry-fields"><button type="button" class="hl-ghost" data-action="receipt-open">'+icon('camera')+' 拍發票／從截圖記帳</button></div>');
     if(state.screen==='receipt-review')updateReceiptBalance();
     root.querySelectorAll('[data-tab]').forEach(b=>{if(b.closest('.hl-nav')){if(!state.screen&&b.dataset.tab===state.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}});

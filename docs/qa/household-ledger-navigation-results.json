@@ -1,0 +1,157 @@
+{
+  "results": [
+    {
+      "width": 358,
+      "height": 708,
+      "scheme": "light",
+      "results": [
+        {
+          "name": "bills 長內容捲動仍可見導覽與最後一筆",
+          "status": "PASS",
+          "evidence": {
+            "before": {
+              "top": 603,
+              "bottom": 675
+            },
+            "after": {
+              "top": 603,
+              "bottom": 675
+            },
+            "contentScroll": 1169,
+            "visibleBottom": 561,
+            "lastRowBottom": 541.375,
+            "viewport": 708
+          }
+        },
+        {
+          "name": "bills 底部直接切回首頁且內容回頂",
+          "status": "PASS",
+          "evidence": {
+            "scrollTop": 0
+          }
+        },
+        {
+          "name": "reports 長內容捲動仍可見導覽與最後一筆",
+          "status": "PASS",
+          "evidence": {
+            "before": {
+              "top": 603,
+              "bottom": 675
+            },
+            "after": {
+              "top": 603,
+              "bottom": 675
+            },
+            "contentScroll": 807,
+            "visibleBottom": 561,
+            "lastRowBottom": 541.328125,
+            "viewport": 708
+          }
+        },
+        {
+          "name": "reports 底部直接切回首頁且內容回頂",
+          "status": "PASS",
+          "evidence": {
+            "scrollTop": 0
+          }
+        },
+        {
+          "name": "長明細核對頁底部儲存不被導覽遮住",
+          "status": "PASS",
+          "evidence": {
+            "saveBottom": 432.953125,
+            "navTop": 603,
+            "scrollTop": 1451
+          }
+        },
+        {
+          "name": "長核對頁可直接切帳單並回頂",
+          "status": "PASS",
+          "evidence": {
+            "scrollTop": 0,
+            "navBottom": 675
+          }
+        }
+      ]
+    },
+    {
+      "width": 288,
+      "height": 516,
+      "scheme": "dark",
+      "results": [
+        {
+          "name": "bills 長內容捲動仍可見導覽與最後一筆",
+          "status": "PASS",
+          "evidence": {
+            "before": {
+              "top": 411,
+              "bottom": 483
+            },
+            "after": {
+              "top": 411,
+              "bottom": 483
+            },
+            "contentScroll": 1334,
+            "visibleBottom": 369,
+            "lastRowBottom": 349.25,
+            "viewport": 516
+          }
+        },
+        {
+          "name": "bills 底部直接切回首頁且內容回頂",
+          "status": "PASS",
+          "evidence": {
+            "scrollTop": 0
+          }
+        },
+        {
+          "name": "reports 長內容捲動仍可見導覽與最後一筆",
+          "status": "PASS",
+          "evidence": {
+            "before": {
+              "top": 411,
+              "bottom": 483
+            },
+            "after": {
+              "top": 411,
+              "bottom": 483
+            },
+            "contentScroll": 979,
+            "visibleBottom": 369,
+            "lastRowBottom": 349.328125,
+            "viewport": 516
+          }
+        },
+        {
+          "name": "reports 底部直接切回首頁且內容回頂",
+          "status": "PASS",
+          "evidence": {
+            "scrollTop": 0
+          }
+        },
+        {
+          "name": "長明細核對頁底部儲存不被導覽遮住",
+          "status": "PASS",
+          "evidence": {
+            "saveBottom": 240.734375,
+            "navTop": 411,
+            "scrollTop": 1684
+          }
+        },
+        {
+          "name": "長核對頁可直接切帳單並回頂",
+          "status": "PASS",
+          "evidence": {
+            "scrollTop": 0,
+            "navBottom": 483
+          }
+        }
+      ]
+    }
+  ],
+  "exceptions": [],
+  "apiRequests": [],
+  "artifact": "docs/prototypes/household-ledger.html",
+  "sha256": "4f8a954c9854834d1973f346e367622b7cc110f2aae5ccbeb9f74787c50f5035",
+  "reviewer": "PM direct browser checks, not independent acceptance"
+}
