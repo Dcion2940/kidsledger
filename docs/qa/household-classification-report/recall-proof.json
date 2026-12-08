@@ -1,0 +1,7 @@
+{
+  "scope": "staging-family",
+  "distinctProductNames": 9,
+  "validRecalledChoices": 9,
+  "realD1LookupPassed": true,
+  "providerCalled": false
+}

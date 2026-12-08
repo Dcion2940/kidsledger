@@ -103,4 +103,4 @@ status: staging-live-smoke-verified-with-findings
 
 追加0024的獨立item_choices表：成功保存收據才同交易記錄每項分類，之後成功改分類會更新；草稿／取消／失敗不學習。下一次辨識後在伺服器優先套用有效的已確認分類，UI顯示來源。家人共用最後確認結果，不把歷史帳目送給影像模型。停用分類不套用；佔位「消費總額」不學習；同時有互相衝突結果時留人工核對。保留品牌、包裝量與數字，不假裝相似品名皆是同商品。
 
-目前staging已備份並套0024，從已保存收據與目前帳目對應建立10筆記憶；原10筆帳目完整內容雜湊未變，沒有重新計算或改寫帳目。應用發布及真機結果以[最新驗收](../qa/household-ledger-classification-report-review.md)為準。
+目前staging已備份並套0024，從已保存收據與目前帳目對應建立10筆記憶；原10筆帳目完整內容雜湊未變，沒有重新計算或改寫帳目。應用已部署staging da85029／ea38811b，真機結果以[最新驗收](../qa/household-ledger-classification-report-review.md)為準。

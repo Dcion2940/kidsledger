@@ -1,7 +1,7 @@
 ---
 title: 家庭商品分類記憶、報表下鑽與精簡手機標題
 date: 2026-12-09
-status: local-verified-staging-data-prepared
+status: staging-deployed-awaiting-iphone
 ---
 
 # 已確認範圍與錄影
@@ -38,3 +38,13 @@ status: local-verified-staging-data-prepared
 [22項UI證據](household-classification-report/ui-results.json) · [一般回歸](household-classification-report/regression-results.json) · [精簡首頁](household-classification-report/home-390.png) · [小類分析](household-classification-report/subcategories.png) · [日期明細](household-classification-report/entries.png)。全部畫面為合成資料。
 
 實際發布版本與線上查核在發布後追加；目前staging DB已備妥，正式站及正式DB未發布／migration。
+
+## 實際發布與線上查核
+
+- 功能commit82061c0；補品名變更來源標示修正da85029。最新staging deployment `ea38811b-5bef-4735-a0da-d45fe53a4af9`，固定入口 https://staging.kidsledger.pages.dev。中間版本c3631c5d已由此版取代。
+- 最後9項HTTP隔離PASS，部署入口資產index-P9q2vOqT.js與已檢查的staging build一致；未登入帳本／parse仍401，舊API與副作用端點403。
+- 真實D1唯讀呼叫實際recalledChoices函式：9種商品名稱找回9個有效分類，不呼叫OpenAI；這是資料層真實驗證，不能取代新版實照品名擷取的完整流程。
+- 10筆確認記憶保留，既有10筆帳目完整雜湊仍不變。Production仍1e29571b／原DB binding；只在Preview套用0024，正式未migration或發布。未推送／合併。
+- [線上隔離](household-classification-report/online.json) · [最終帳目不變](household-classification-report/final-data-proof.json) · [真實分類回填](household-classification-report/recall-proof.json)。只保存匿名查核摘要，不包含商品明細、原照、會員號、token或完整SQL。
+
+待使用者重開iPhone測試站確認精簡標題及兩層圖形明細；下一次辨識同名商品時應看見「沿用家人確認過的分類」。同張已入帳圖片的防重規則仍有效，測試回填不需要再次入帳。獨立匯出／還原及正式發布仍待後續階段。

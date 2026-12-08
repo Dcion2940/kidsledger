@@ -49,4 +49,4 @@ KidsLedger 是一個家庭共用網站專案，可持續加入家庭工具。新
 
 新增功能或改變資料關聯時，同步修正本表；每次驗證與上線則更新受影響功能筆記及 cockpit 摘要。
 
-2026-12-09接續：家庭商品分類記憶（不記店家）、報表兩層圖形點擊及精簡手機標題已完成實作與本機驗證，staging資料備妥；最新部署狀態見[驗收紀錄](qa/household-ledger-classification-report-review.md)。
+2026-12-09接續：家庭商品分類記憶（不記店家）、報表兩層圖形點擊及精簡手機標題已完成實作與本機驗證，已部署staging da85029／ea38811b；最新驗證狀態見[驗收紀錄](qa/household-ledger-classification-report-review.md)。
