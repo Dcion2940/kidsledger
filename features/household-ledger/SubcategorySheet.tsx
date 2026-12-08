@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { X, Settings, Plus, Check } from "lucide-react";
 import { LedgerCategory, activeSubs } from "./types";
-import { categoryIcon } from "./categoryIcons";
+import { categoryIcon, SubcategoryGlyph } from "./categoryIcons";
 export default function SubcategorySheet({
   category,
   selected,
@@ -89,9 +89,7 @@ export default function SubcategorySheet({
               aria-pressed={selected === name}
               onClick={() => onSelect(name)}
             >
-              <span className="hl-icon">
-                <Icon />
-              </span>
+              <SubcategoryGlyph category={category} name={name} />
               <span>
                 {category.name} · {name}
               </span>

@@ -1,3 +1,4 @@
+import { hydrateSubcategoryIcons } from "../../../features/household-ledger/subcategoryIcons";
 import {
   CategoryCatalog,
   categories,
@@ -15,7 +16,7 @@ export async function readCatalog(
   if (stored)
     return {
       version: stored.version,
-      categories: JSON.parse(stored.catalog_json),
+      categories: JSON.parse(stored.catalog_json).map(hydrateSubcategoryIcons),
     };
   const initial = structuredClone(categories);
   // Earlier builds stored custom names only on entries. Retain them as inactive
@@ -33,5 +34,5 @@ export async function readCatalog(
       (parent.archivedSubs ??= []).push(row.subcategory);
     }
   }
-  return { version: 0, categories: initial };
+  return { version: 0, categories: initial.map(hydrateSubcategoryIcons) };
 }

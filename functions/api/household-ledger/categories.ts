@@ -1,4 +1,8 @@
 import {
+  inferSubcategoryIcon,
+  subcategoryIconKey,
+} from "../../../features/household-ledger/subcategoryIcons";
+import {
   categories,
   isIncomeCategory,
   CategoryOperation,
@@ -75,6 +79,7 @@ export const onRequestPut: PagesFunction<LedgerEnv> = ({ request, env }) =>
         if (category!.subs.length >= 100)
           throw new ApiError(400, "每個大類的小類上限為 100 個");
         category!.subs.push(name);
+        (category!.subIcons ??= {})[name] = inferSubcategoryIcon(name);
         break;
       case "renameSub":
       case "archiveSub":
@@ -84,6 +89,10 @@ export const onRequestPut: PagesFunction<LedgerEnv> = ({ request, env }) =>
         if (op.action === "renameSub") {
           if (name !== op.sub && category!.subs.includes(name))
             throw new ApiError(409, "已有同名小類");
+          const icon = subcategoryIconKey(category!, op.sub);
+          category!.subIcons ??= {};
+          delete category!.subIcons[op.sub];
+          category!.subIcons[name] = icon;
           category!.subs = category!.subs.map((s) => (s === op.sub ? name : s));
           category!.archivedSubs = category!.archivedSubs?.map((s) =>
             s === op.sub ? name : s,

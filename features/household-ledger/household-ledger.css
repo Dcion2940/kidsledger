@@ -1002,3 +1002,39 @@
     animation: none;
   }
 }
+
+/* A: soft two-tone subcategory glyphs. The neutral action/parent icons stay distinct. */
+#household-ledger-runtime .hl-tone-sand {
+  --hl-icon-plate: light-dark(#f0e4d4, #4a3b2b);
+  --hl-icon-ink: light-dark(#956d3f, #edc68d);
+}
+#household-ledger-runtime .hl-tone-mint {
+  --hl-icon-plate: light-dark(#e3eddd, #30432e);
+  --hl-icon-ink: light-dark(#658343, #bbd593);
+}
+#household-ledger-runtime .hl-tone-clay {
+  --hl-icon-plate: light-dark(#eee0d8, #4b372e);
+  --hl-icon-ink: light-dark(#8d6048, #e0b297);
+}
+#household-ledger-runtime .hl-tone-coral {
+  --hl-icon-plate: light-dark(#f4e1dc, #4b302c);
+  --hl-icon-ink: light-dark(#ae695b, #f0aca0);
+}
+#household-ledger-runtime .hl-tone-lavender {
+  --hl-icon-plate: light-dark(#e5e7f2, #34394d);
+  --hl-icon-ink: light-dark(#707da6, #b8c1e7);
+}
+#household-ledger-runtime .hl-tone-blue {
+  --hl-icon-plate: light-dark(#e0edf1, #2b424b);
+  --hl-icon-ink: light-dark(#5f8c9a, #a4d2df);
+}
+#household-ledger-runtime .hl-icon.hl-soft-icon {
+  color: var(--hl-icon-ink);
+  background: var(--hl-icon-plate);
+}
+#household-ledger-runtime .hl-soft-icon svg {
+  fill: none;
+}
+#household-ledger-runtime .hl-soft-icon svg > :first-child {
+  fill: color-mix(in srgb, var(--hl-icon-ink) 17%, var(--hl-icon-plate));
+}

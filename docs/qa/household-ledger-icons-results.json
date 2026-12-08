@@ -1,0 +1,760 @@
+{
+  "date": "2026-12-08",
+  "verification": "PM direct; simulated local Google/FX; not independent acceptance",
+  "icons": {
+    "results": [
+      {
+        "name": "all 72 manager glyphs have semantic shapes and dual-tone styling",
+        "status": "PASS",
+        "evidence": [
+          {
+            "name": "三餐",
+            "shape": "Soup",
+            "ink": "rgb(149, 109, 63)",
+            "plate": "rgb(240, 228, 212)"
+          },
+          {
+            "name": "柴米油鹽",
+            "shape": "Amphora",
+            "ink": "rgb(149, 109, 63)",
+            "plate": "rgb(240, 228, 212)"
+          },
+          {
+            "name": "食材",
+            "shape": "Carrot",
+            "ink": "rgb(101, 131, 67)",
+            "plate": "rgb(227, 237, 221)"
+          },
+          {
+            "name": "零食",
+            "shape": "Candy",
+            "ink": "rgb(174, 105, 91)",
+            "plate": "rgb(244, 225, 220)"
+          },
+          {
+            "name": "飲料",
+            "shape": "CupSoda",
+            "ink": "rgb(95, 140, 154)",
+            "plate": "rgb(224, 237, 241)"
+          },
+          {
+            "name": "咖啡",
+            "shape": "Coffee",
+            "ink": "rgb(141, 96, 72)",
+            "plate": "rgb(238, 224, 216)"
+          },
+          {
+            "name": "小吃",
+            "shape": "Sandwich",
+            "ink": "rgb(149, 109, 63)",
+            "plate": "rgb(240, 228, 212)"
+          },
+          {
+            "name": "水果",
+            "shape": "Apple",
+            "ink": "rgb(174, 105, 91)",
+            "plate": "rgb(244, 225, 220)"
+          },
+          {
+            "name": "日常",
+            "shape": "NotebookPen",
+            "ink": "rgb(112, 125, 166)",
+            "plate": "rgb(229, 231, 242)"
+          },
+          {
+            "name": "鞋服",
+            "shape": "Shirt",
+            "ink": "rgb(95, 140, 154)",
+            "plate": "rgb(224, 237, 241)"
+          },
+          {
+            "name": "數碼",
+            "shape": "MonitorSmartphone",
+            "ink": "rgb(112, 125, 166)",
+            "plate": "rgb(229, 231, 242)"
+          },
+          {
+            "name": "包包",
+            "shape": "Handbag",
+            "ink": "rgb(141, 96, 72)",
+            "plate": "rgb(238, 224, 216)"
+          },
+          {
+            "name": "廚房用品",
+            "shape": "CookingPot",
+            "ink": "rgb(149, 109, 63)",
+            "plate": "rgb(240, 228, 212)"
+          },
+          {
+            "name": "電器",
+            "shape": "Refrigerator",
+            "ink": "rgb(95, 140, 154)",
+            "plate": "rgb(224, 237, 241)"
+          },
+          {
+            "name": "衛生巾",
+            "shape": "SanitaryPad",
+            "ink": "rgb(174, 105, 91)",
+            "plate": "rgb(244, 225, 220)"
+          },
+          {
+            "name": "首飾",
+            "shape": "Gem",
+            "ink": "rgb(112, 125, 166)",
+            "plate": "rgb(229, 231, 242)"
+          },
+          {
+            "name": "床品",
+            "shape": "BedDouble",
+            "ink": "rgb(101, 131, 67)",
+            "plate": "rgb(227, 237, 221)"
+          },
+          {
+            "name": "衛浴",
+            "shape": "Bath",
+            "ink": "rgb(95, 140, 154)",
+            "plate": "rgb(224, 237, 241)"
+          },
+          {
+            "name": "公車地鐵",
+            "shape": "TramFront",
+            "ink": "rgb(101, 131, 67)",
+            "plate": "rgb(227, 237, 221)"
+          },
+          {
+            "name": "叫車",
+            "shape": "CarTaxiFront",
+            "ink": "rgb(149, 109, 63)",
+            "plate": "rgb(240, 228, 212)"
+          },
+          {
+            "name": "私家車",
+            "shape": "CarFront",
+            "ink": "rgb(95, 140, 154)",
+            "plate": "rgb(224, 237, 241)"
+          },
+          {
+            "name": "共享單車",
+            "shape": "Bike",
+            "ink": "rgb(101, 131, 67)",
+            "plate": "rgb(227, 237, 221)"
+          },
+          {
+            "name": "飛機",
+            "shape": "Plane",
+            "ink": "rgb(112, 125, 166)",
+            "plate": "rgb(229, 231, 242)"
+          },
+          {
+            "name": "巴士",
+            "shape": "BusFront",
+            "ink": "rgb(174, 105, 91)",
+            "plate": "rgb(244, 225, 220)"
+          },
+          {
+            "name": "火車",
+            "shape": "TrainFront",
+            "ink": "rgb(141, 96, 72)",
+            "plate": "rgb(238, 224, 216)"
+          },
+          {
+            "name": "加油",
+            "shape": "Fuel",
+            "ink": "rgb(149, 109, 63)",
+            "plate": "rgb(240, 228, 212)"
+          },
+          {
+            "name": "房租",
+            "shape": "KeyRound",
+            "ink": "rgb(149, 109, 63)",
+            "plate": "rgb(240, 228, 212)"
+          },
+          {
+            "name": "物業水電",
+            "shape": "HousePlug",
+            "ink": "rgb(95, 140, 154)",
+            "plate": "rgb(224, 237, 241)"
+          },
+          {
+            "name": "維修",
+            "shape": "Wrench",
+            "ink": "rgb(141, 96, 72)",
+            "plate": "rgb(238, 224, 216)"
+          },
+          {
+            "name": "快遞",
+            "shape": "Package",
+            "ink": "rgb(112, 125, 166)",
+            "plate": "rgb(229, 231, 242)"
+          },
+          {
+            "name": "理髮",
+            "shape": "Scissors",
+            "ink": "rgb(174, 105, 91)",
+            "plate": "rgb(244, 225, 220)"
+          },
+          {
+            "name": "網課",
+            "shape": "Laptop",
+            "ink": "rgb(95, 140, 154)",
+            "plate": "rgb(224, 237, 241)"
+          },
+          {
+            "name": "書籍",
+            "shape": "BookOpen",
+            "ink": "rgb(101, 131, 67)",
+            "plate": "rgb(227, 237, 221)"
+          },
+          {
+            "name": "培訓",
+            "shape": "GraduationCap",
+            "ink": "rgb(112, 125, 166)",
+            "plate": "rgb(229, 231, 242)"
+          },
+          {
+            "name": "送禮",
+            "shape": "Gift",
+            "ink": "rgb(174, 105, 91)",
+            "plate": "rgb(244, 225, 220)"
+          },
+          {
+            "name": "發紅包",
+            "shape": "MailOpen",
+            "ink": "rgb(174, 105, 91)",
+            "plate": "rgb(244, 225, 220)"
+          },
+          {
+            "name": "孝心",
+            "shape": "HeartHandshake",
+            "ink": "rgb(141, 96, 72)",
+            "plate": "rgb(238, 224, 216)"
+          },
+          {
+            "name": "請客",
+            "shape": "UtensilsCrossed",
+            "ink": "rgb(149, 109, 63)",
+            "plate": "rgb(240, 228, 212)"
+          },
+          {
+            "name": "親密付",
+            "shape": "HandCoins",
+            "ink": "rgb(101, 131, 67)",
+            "plate": "rgb(227, 237, 221)"
+          },
+          {
+            "name": "休閒",
+            "shape": "Martini",
+            "ink": "rgb(95, 140, 154)",
+            "plate": "rgb(224, 237, 241)"
+          },
+          {
+            "name": "電影",
+            "shape": "Clapperboard",
+            "ink": "rgb(112, 125, 166)",
+            "plate": "rgb(229, 231, 242)"
+          },
+          {
+            "name": "健身",
+            "shape": "Dumbbell",
+            "ink": "rgb(101, 131, 67)",
+            "plate": "rgb(227, 237, 221)"
+          },
+          {
+            "name": "約會",
+            "shape": "Heart",
+            "ink": "rgb(174, 105, 91)",
+            "plate": "rgb(244, 225, 220)"
+          },
+          {
+            "name": "遊戲",
+            "shape": "Gamepad2",
+            "ink": "rgb(112, 125, 166)",
+            "plate": "rgb(229, 231, 242)"
+          },
+          {
+            "name": "演唱會",
+            "shape": "MicVocal",
+            "ink": "rgb(141, 96, 72)",
+            "plate": "rgb(238, 224, 216)"
+          },
+          {
+            "name": "洗面乳",
+            "shape": "Droplets",
+            "ink": "rgb(95, 140, 154)",
+            "plate": "rgb(224, 237, 241)"
+          },
+          {
+            "name": "化妝品",
+            "shape": "SprayCan",
+            "ink": "rgb(174, 105, 91)",
+            "plate": "rgb(244, 225, 220)"
+          },
+          {
+            "name": "面膜",
+            "shape": "ScanFace",
+            "ink": "rgb(101, 131, 67)",
+            "plate": "rgb(227, 237, 221)"
+          },
+          {
+            "name": "景點門票",
+            "shape": "Tickets",
+            "ink": "rgb(149, 109, 63)",
+            "plate": "rgb(240, 228, 212)"
+          },
+          {
+            "name": "酒店",
+            "shape": "Hotel",
+            "ink": "rgb(95, 140, 154)",
+            "plate": "rgb(224, 237, 241)"
+          },
+          {
+            "name": "團費",
+            "shape": "UsersRound",
+            "ink": "rgb(112, 125, 166)",
+            "plate": "rgb(229, 231, 242)"
+          },
+          {
+            "name": "伴手禮",
+            "shape": "ShoppingBag",
+            "ink": "rgb(141, 96, 72)",
+            "plate": "rgb(238, 224, 216)"
+          },
+          {
+            "name": "藥品",
+            "shape": "Pill",
+            "ink": "rgb(174, 105, 91)",
+            "plate": "rgb(244, 225, 220)"
+          },
+          {
+            "name": "治療",
+            "shape": "Stethoscope",
+            "ink": "rgb(101, 131, 67)",
+            "plate": "rgb(227, 237, 221)"
+          },
+          {
+            "name": "就診",
+            "shape": "Hospital",
+            "ink": "rgb(95, 140, 154)",
+            "plate": "rgb(224, 237, 241)"
+          },
+          {
+            "name": "住院",
+            "shape": "Bed",
+            "ink": "rgb(112, 125, 166)",
+            "plate": "rgb(229, 231, 242)"
+          },
+          {
+            "name": "保健",
+            "shape": "ShieldPlus",
+            "ink": "rgb(101, 131, 67)",
+            "plate": "rgb(227, 237, 221)"
+          },
+          {
+            "name": "影片會員",
+            "shape": "TvMinimalPlay",
+            "ink": "rgb(112, 125, 166)",
+            "plate": "rgb(229, 231, 242)"
+          },
+          {
+            "name": "書籍會員",
+            "shape": "BookHeart",
+            "ink": "rgb(101, 131, 67)",
+            "plate": "rgb(227, 237, 221)"
+          },
+          {
+            "name": "購物會員",
+            "shape": "ShoppingBasket",
+            "ink": "rgb(174, 105, 91)",
+            "plate": "rgb(244, 225, 220)"
+          },
+          {
+            "name": "社交會員",
+            "shape": "MessagesSquare",
+            "ink": "rgb(149, 109, 63)",
+            "plate": "rgb(240, 228, 212)"
+          },
+          {
+            "name": "話費",
+            "shape": "Smartphone",
+            "ink": "rgb(95, 140, 154)",
+            "plate": "rgb(224, 237, 241)"
+          },
+          {
+            "name": "寬頻",
+            "shape": "Router",
+            "ink": "rgb(141, 96, 72)",
+            "plate": "rgb(238, 224, 216)"
+          },
+          {
+            "name": "尿不濕",
+            "shape": "Diaper",
+            "ink": "rgb(101, 131, 67)",
+            "plate": "rgb(227, 237, 221)"
+          },
+          {
+            "name": "玩具",
+            "shape": "Blocks",
+            "ink": "rgb(112, 125, 166)",
+            "plate": "rgb(229, 231, 242)"
+          },
+          {
+            "name": "奶瓶",
+            "shape": "BabyBottle",
+            "ink": "rgb(95, 140, 154)",
+            "plate": "rgb(224, 237, 241)"
+          },
+          {
+            "name": "奶粉",
+            "shape": "FormulaTin",
+            "ink": "rgb(149, 109, 63)",
+            "plate": "rgb(240, 228, 212)"
+          },
+          {
+            "name": "零食",
+            "shape": "Candy",
+            "ink": "rgb(174, 105, 91)",
+            "plate": "rgb(244, 225, 220)"
+          },
+          {
+            "name": "服裝",
+            "shape": "Shirt",
+            "ink": "rgb(174, 105, 91)",
+            "plate": "rgb(244, 225, 220)"
+          },
+          {
+            "name": "醫療",
+            "shape": "HeartPulse",
+            "ink": "rgb(174, 105, 91)",
+            "plate": "rgb(244, 225, 220)"
+          },
+          {
+            "name": "工具",
+            "shape": "Hammer",
+            "ink": "rgb(141, 96, 72)",
+            "plate": "rgb(238, 224, 216)"
+          },
+          {
+            "name": "護膚霜",
+            "shape": "CreamJar",
+            "ink": "rgb(101, 131, 67)",
+            "plate": "rgb(227, 237, 221)"
+          }
+        ]
+      },
+      {
+        "name": "sheet glyphs 餐飲",
+        "status": "PASS",
+        "evidence": [
+          "Soup",
+          "Amphora",
+          "Carrot",
+          "Candy",
+          "CupSoda",
+          "Coffee",
+          "Sandwich",
+          "Apple"
+        ]
+      },
+      {
+        "name": "sheet glyphs 購物",
+        "status": "PASS",
+        "evidence": [
+          "NotebookPen",
+          "Shirt",
+          "MonitorSmartphone",
+          "Handbag",
+          "CookingPot",
+          "Refrigerator",
+          "SanitaryPad",
+          "Gem",
+          "BedDouble",
+          "Bath"
+        ]
+      },
+      {
+        "name": "sheet glyphs 交通",
+        "status": "PASS",
+        "evidence": [
+          "TramFront",
+          "CarTaxiFront",
+          "CarFront",
+          "Bike",
+          "Plane",
+          "BusFront",
+          "TrainFront",
+          "Fuel"
+        ]
+      },
+      {
+        "name": "sheet glyphs 住宿",
+        "status": "PASS",
+        "evidence": [
+          "KeyRound",
+          "HousePlug",
+          "Wrench"
+        ]
+      },
+      {
+        "name": "sheet glyphs 日常",
+        "status": "PASS",
+        "evidence": [
+          "Package",
+          "Scissors"
+        ]
+      },
+      {
+        "name": "sheet glyphs 學習",
+        "status": "PASS",
+        "evidence": [
+          "Laptop",
+          "BookOpen",
+          "GraduationCap"
+        ]
+      },
+      {
+        "name": "sheet glyphs 人情",
+        "status": "PASS",
+        "evidence": [
+          "Gift",
+          "MailOpen",
+          "HeartHandshake",
+          "UtensilsCrossed",
+          "HandCoins"
+        ]
+      },
+      {
+        "name": "sheet glyphs 娛樂",
+        "status": "PASS",
+        "evidence": [
+          "Martini",
+          "Clapperboard",
+          "Dumbbell",
+          "Heart",
+          "Gamepad2",
+          "MicVocal"
+        ]
+      },
+      {
+        "name": "sheet glyphs 美妝",
+        "status": "PASS",
+        "evidence": [
+          "Droplets",
+          "SprayCan",
+          "ScanFace"
+        ]
+      },
+      {
+        "name": "sheet glyphs 旅遊",
+        "status": "PASS",
+        "evidence": [
+          "Tickets",
+          "Hotel",
+          "UsersRound",
+          "ShoppingBag"
+        ]
+      },
+      {
+        "name": "sheet glyphs 醫療",
+        "status": "PASS",
+        "evidence": [
+          "Pill",
+          "Stethoscope",
+          "Hospital",
+          "Bed",
+          "ShieldPlus"
+        ]
+      },
+      {
+        "name": "sheet glyphs 會員／通訊",
+        "status": "PASS",
+        "evidence": [
+          "TvMinimalPlay",
+          "BookHeart",
+          "ShoppingBasket",
+          "MessagesSquare",
+          "Smartphone",
+          "Router"
+        ]
+      },
+      {
+        "name": "sheet glyphs 寶寶",
+        "status": "PASS",
+        "evidence": [
+          "Diaper",
+          "Blocks",
+          "BabyBottle",
+          "FormulaTin",
+          "Candy",
+          "Shirt",
+          "HeartPulse",
+          "Hammer",
+          "CreamJar"
+        ]
+      },
+      {
+        "name": "rename retains coffee glyph in manager",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "rename and coffee glyph persist in sheet after reload",
+        "status": "PASS",
+        "evidence": true
+      }
+    ],
+    "exceptions": []
+  },
+  "regression": {
+    "results": [
+      {
+        "name": "food defaults and bottom-up sheet",
+        "status": "PASS",
+        "evidence": {
+          "animation": "hl-sheet-enter",
+          "box": {
+            "x": 9,
+            "y": 272.625,
+            "width": 372,
+            "height": 562.375,
+            "top": 272.625,
+            "right": 381,
+            "bottom": 835,
+            "left": 9
+          }
+        }
+      },
+      {
+        "name": "selection closes sheet with no inline subcategory dropdown",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "sheet traps keyboard focus",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "Escape dismisses sheet without losing draft",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "backdrop dismisses sheet",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "manager opens with grouped defaults and fixed add button",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "new subcategory appears in manager",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "new subcategory immediately appears in entry sheet",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "entry saved with custom subcategory and preserved amount",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "rename updates saved classification without changing total",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "archive hides option and retains history",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "custom major category saved",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "custom income category works in actual entry and summary",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "category settings persist across full refresh",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "second member shares category settings",
+        "status": "PASS",
+        "evidence": true
+      },
+      {
+        "name": "manager viewport 390",
+        "status": "PASS",
+        "evidence": {
+          "footerBottom": 835,
+          "height": 844
+        }
+      },
+      {
+        "name": "sheet scrolling and close target 390",
+        "status": "PASS",
+        "evidence": {
+          "sheet": {
+            "x": 9,
+            "y": 272.625,
+            "width": 372,
+            "height": 562.375,
+            "top": 272.625,
+            "right": 381,
+            "bottom": 835,
+            "left": 9
+          },
+          "scrollTop": 160
+        }
+      },
+      {
+        "name": "manager viewport 320",
+        "status": "PASS",
+        "evidence": {
+          "footerBottom": 559,
+          "height": 568
+        }
+      },
+      {
+        "name": "sheet scrolling and close target 320",
+        "status": "PASS",
+        "evidence": {
+          "sheet": {
+            "x": 9,
+            "y": 211.90625,
+            "width": 302,
+            "height": 347.09375,
+            "top": 211.90625,
+            "right": 311,
+            "bottom": 559,
+            "left": 9
+          },
+          "scrollTop": 375
+        }
+      }
+    ],
+    "exceptions": []
+  },
+  "sourceSha256": {
+    "features/household-ledger/categoryIcons.tsx": "a1a67cde2cef1884fa73049847904b8dc217daf440e28b53fdd6562edc7305d2",
+    "features/household-ledger/subcategoryIcons.ts": "a08bcd9f5ac24652b69d86a5070334e18d49d0509875436127c30fdfbd3233a5",
+    "features/household-ledger/SubcategorySheet.tsx": "a45cd6e1635eccf943c965f07882a8bc1c2f379e106566764240391768503259",
+    "features/household-ledger/CategoryManager.tsx": "733530a520eca6010d882e5ec556ff7dddcf87777c939d0d18fa208aa1f08bd1",
+    "features/household-ledger/household-ledger.css": "d3f4637ab436edbfdd3bd9cad529a8378fe05429f0314b1fa9f747b5a7c41458",
+    "features/household-ledger/types.ts": "7d07d21c98e64ee08adb0ca3ae071737397fda12852f5777b9af3b23bce5fee5",
+    "functions/api/household-ledger/_catalog.ts": "9ab4ee6305be3e3ab549b4a9309dba1283db7ee865fe704687bb151ea3d1c1e3",
+    "functions/api/household-ledger/categories.ts": "c97bce490e41babf9947a18f99981718d4965f1f7b7823a7eb53b0221848424e",
+    "tests/household-ledger.test.ts": "db173cd4e130df2afc24ad94ec3fd50ba9d055ea4d3072ad91421423fd06a6a4"
+  }
+}

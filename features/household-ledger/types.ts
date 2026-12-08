@@ -1,3 +1,4 @@
+import type { SubcategoryIconKey } from "./subcategoryIcons";
 export type LedgerKind = "EXPENSE" | "INCOME";
 export interface FxQuote {
   id: string;
@@ -37,6 +38,7 @@ export interface LedgerCategory {
   kind?: LedgerKind;
   archived?: boolean;
   archivedSubs?: string[];
+  subIcons?: Record<string, SubcategoryIconKey>;
 }
 export interface CategoryCatalog {
   version: number;

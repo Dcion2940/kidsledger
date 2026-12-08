@@ -660,3 +660,76 @@ test("legacy meal names remain on old records but are not offered for new entrie
   );
   assert.equal((await save([entry({ subcategory: "早餐" })])).status, 400);
 });
+
+test("all 72 default subcategories have semantic icons; legacy catalogs hydrate without writes", async () => {
+  const { categories } = await import("../features/household-ledger/types");
+  const { subcategoryIcons, subcategoryIconKey } =
+    await import("../features/household-ledger/subcategoryIcons");
+  assert.equal(
+    categories.reduce((n, c) => n + c.subs.length, 0),
+    72,
+  );
+  for (const c of categories) {
+    const shapes = c.subs.map((s) => {
+      const key = subcategoryIconKey(c, s);
+      assert.notEqual(key, "其他", c.name + ": " + s);
+      return subcategoryIcons[key][0];
+    });
+    assert.equal(
+      new Set(shapes).size,
+      c.subs.length,
+      "Distinct shapes within " + c.name,
+    );
+  }
+  database.db
+    .prepare(
+      "INSERT INTO household_ledger_categories (household_id,catalog_json,version,write_token,updated_by,updated_at) VALUES (?,?,4,'','fixture','fixture')",
+    )
+    .run("family", JSON.stringify(categories));
+  const loaded = await catalog();
+  assert.equal(
+    loaded.categories.find((c: any) => c.id === "food").subIcons["咖啡"],
+    "咖啡",
+  );
+  assert.equal(
+    database.db
+      .prepare(
+        "SELECT catalog_json FROM household_ledger_categories WHERE household_id='family'",
+      )
+      .get()!.catalog_json,
+    JSON.stringify(categories),
+  );
+});
+
+test("subcategory icons survive rename, archive, reload and a second member", async () => {
+  let result = await categoryChange(0, {
+    action: "renameSub",
+    id: "food",
+    sub: "咖啡",
+    name: "每日一杯",
+  });
+  assert.equal(result.status, 200);
+  let food = result.data.catalog.categories.find((c: any) => c.id === "food");
+  assert.equal(food.subIcons["每日一杯"], "咖啡");
+  assert.equal(food.subIcons["咖啡"], undefined);
+  await categoryChange(1, {
+    action: "archiveSub",
+    id: "food",
+    sub: "每日一杯",
+  });
+  await categoryChange(2, {
+    action: "restoreSub",
+    id: "food",
+    sub: "每日一杯",
+  });
+  result = await call(getCategories, "GET", undefined, { token: "bob" });
+  food = result.data.catalog.categories.find((c: any) => c.id === "food");
+  assert.equal(food.subIcons["每日一杯"], "咖啡");
+  await categoryChange(3, { action: "addSub", id: "food", name: "手沖咖啡" });
+  assert.equal(
+    (await catalog()).categories.find((c: any) => c.id === "food").subIcons[
+      "手沖咖啡"
+    ],
+    "咖啡",
+  );
+});

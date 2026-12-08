@@ -14,7 +14,7 @@ import {
   LedgerKind,
   isIncomeCategory,
 } from "./types";
-import { categoryIcon } from "./categoryIcons";
+import { categoryIcon, SubcategoryGlyph } from "./categoryIcons";
 type Editor = {
   action: "add" | "rename" | "addSub" | "renameSub";
   id?: string;
@@ -216,9 +216,7 @@ export default function CategoryManager({
                               setError("");
                             }}
                           >
-                            <span className="hl-icon">
-                              <Icon />
-                            </span>
+                            <SubcategoryGlyph category={category} name={sub} />
                             <span>
                               {sub}
                               {category.archivedSubs?.includes(sub)
