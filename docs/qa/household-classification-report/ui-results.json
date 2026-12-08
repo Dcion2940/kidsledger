@@ -1,0 +1,143 @@
+{
+  "results": [
+    {
+      "name": "compact initial header 390",
+      "status": "PASS",
+      "evidence": {
+        "headerHeight": 49,
+        "ledgerTop": 80,
+        "ledgerHeight": 576
+      }
+    },
+    {
+      "name": "initial bottom navigation 390",
+      "status": "PASS",
+      "evidence": {
+        "navBottom": 655,
+        "viewport": 664
+      }
+    },
+    {
+      "name": "compact initial header 320",
+      "status": "PASS",
+      "evidence": {
+        "headerHeight": 49,
+        "ledgerTop": 80,
+        "ledgerHeight": 480
+      }
+    },
+    {
+      "name": "initial bottom navigation 320",
+      "status": "PASS",
+      "evidence": {
+        "navBottom": 559,
+        "viewport": 568
+      }
+    },
+    {
+      "name": "compact initial header 1280",
+      "status": "PASS",
+      "evidence": {
+        "headerHeight": 41,
+        "ledgerTop": 72,
+        "ledgerHeight": 720
+      }
+    },
+    {
+      "name": "initial bottom navigation 1280",
+      "status": "PASS",
+      "evidence": {
+        "navBottom": 791,
+        "viewport": 800
+      }
+    },
+    {
+      "name": "confirmed family product choice overrides provider suggestion and is marked",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "physical ring tap opens major category bottom sheet",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "subcategory ring opens date-grouped exact ledger entries",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "individual entry opens and temporarily hides report sheet",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "entry back preserves selected subcategory context",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "subcategory back returns to major stats",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "rectangle category opens same small-category analysis",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "rectangle child shows exact date entries",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "minor report keyboard activation opens ledger detail directly",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "close restores chart and keyboard focus",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "income drill uses filtered income rows only",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "analysis sheet fits viewport 390",
+      "status": "PASS",
+      "evidence": {
+        "top": 115.453125,
+        "bottom": 655
+      }
+    },
+    {
+      "name": "analysis sheet fits viewport 320",
+      "status": "PASS",
+      "evidence": {
+        "top": 109.6875,
+        "bottom": 559
+      }
+    },
+    {
+      "name": "analysis sheet fits viewport 1280",
+      "status": "PASS",
+      "evidence": {
+        "top": 116.09375,
+        "bottom": 791
+      }
+    },
+    {
+      "name": "navigation remains after closing report analysis",
+      "status": "PASS",
+      "evidence": {
+        "navBottom": 791,
+        "viewport": 800
+      }
+    }
+  ],
+  "exceptions": []
+}

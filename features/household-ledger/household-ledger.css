@@ -1101,3 +1101,20 @@
 #household-ledger-runtime .hl-reconciliation > div { display: flex; justify-content: space-between; gap: 10px; }
 #household-ledger-runtime .hl-reconciliation ul { margin: 0; padding-left: 20px; line-height: 1.7; color: var(--hl-expense); }
 #household-ledger-runtime .hl-nav { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+
+#household-ledger-runtime { position: relative; }
+#household-ledger-runtime .hl-report-sheet { height: 94%; max-height: 94%; }
+#household-ledger-runtime .hl-report-body { min-height: 0; overflow-y: auto; padding: 0 16px 20px; }
+#household-ledger-runtime .hl-report-body h4 { margin: 12px 0; }
+#household-ledger-runtime .hl-chart [role="button"] { cursor: pointer; pointer-events: stroke; }
+#household-ledger-runtime .hl-chart [role="button"]:focus-visible { outline: 2px solid var(--hl-text); }
+#household-ledger-runtime .hl-report-bar { display: block; background: var(--hl-subtle); height: 5px; margin-top: 7px; border-radius: 5px; overflow: hidden; }
+#household-ledger-runtime .hl-report-bar > span { display: block; height: 100%; background: var(--hl-mint); }
+@media(max-width: 767px) {
+  #household-ledger-runtime .hl-head { padding: 14px 16px 18px; }
+  #household-ledger-runtime .hl-summary { margin-top: 14px; padding: 16px; }
+  #household-ledger-runtime .hl-stat { font-size: clamp(13px, 3.8vw, 16px); white-space: nowrap; overflow-wrap: normal; }
+}
+#household-ledger-runtime .hl-report-body .hl-row-note { display: block; }
+#household-ledger-runtime .hl-report-sheet > .hl-sheet-heading { display: grid; grid-template-columns: 36px minmax(0,1fr) 36px; gap: 8px; }
+#household-ledger-runtime .hl-report-sheet h3 { text-align: center; min-width: 0; overflow-wrap: anywhere; font-size: 16px; }

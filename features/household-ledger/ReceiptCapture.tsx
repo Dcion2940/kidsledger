@@ -85,7 +85,7 @@ export default function ReceiptCapture({
     if (review)
       update({
         items: review.items.map((r, i) =>
-          i === index ? { ...r, ...patch } : r,
+          i === index ? { ...r, ...patch, ...("category" in patch ? {classificationSource: undefined} : {}) } : r,
         ),
       });
   };
@@ -289,7 +289,7 @@ export default function ReceiptCapture({
         </div>
         <p className="hl-receipt-info">
           JPG、PNG、WebP，原圖 10 MB 內。按「送出圖片並辨識」才會將壓縮圖片交給
-          OpenAI 分析；本網站不保存原圖。辨識後先核對，再逐項入帳。
+          OpenAI 分析；本網站不保存原圖。辨識後先核對，再逐項入帳；成功儲存會記住商品分類，供家人下次沿用。
         </p>
         {image && (
           <img
@@ -332,14 +332,6 @@ export default function ReceiptCapture({
                 ))}
               </div>
             )}
-            <label>
-              店家
-              <input
-                maxLength={60}
-                value={review.merchant}
-                onChange={(e) => update({ merchant: e.target.value })}
-              />
-            </label>
             <div className="hl-two">
               <label>
                 消費日期
@@ -432,6 +424,7 @@ export default function ReceiptCapture({
                   {catalog.find((c) => c.id === r.category)?.name || "請選分類"}
                   {r.subcategory ? " · " + r.subcategory : ""} ▾
                 </button>
+                {r.classificationSource === "memory" && <p className="hl-receipt-info">沿用家人確認過的分類；仍可修改</p>}
                 {calculation && (
                   <p className="hl-receipt-allocation">
                     最終入帳 {review.currency}{" "}

@@ -3579,12 +3579,12 @@ const App: React.FC = () => {
       </aside>
 
       <main style={activeTab === 'HOUSEHOLD_LEDGER' ? {height: '100%', minWidth: 0} : undefined} className={`flex-1 h-screen overflow-x-hidden ${activeTab === 'HOUSEHOLD_LEDGER' ? 'flex flex-col overflow-y-hidden' : 'overflow-y-auto'}`}>
-        {HOUSEHOLD_STAGING_ONLY && <p className="shrink-0 bg-amber-100 text-amber-900 text-center text-xs py-2" role="status">家庭帳本測試站 · 資料與正式站分開 · 其他功能停用</p>}
-        <header className="sticky top-0 shrink-0 bg-white/70 backdrop-blur-xl border-b border-slate-200/50 p-4 z-20">
-          <div className="w-full px-4 md:px-6">
+        {HOUSEHOLD_STAGING_ONLY && <p className="shrink-0 bg-amber-100 text-amber-900 text-center text-[10px] py-1" role="status">家庭帳本測試站 · 獨立資料</p>}
+        <header className={`sticky top-0 shrink-0 bg-white/70 backdrop-blur-xl border-b border-slate-200/50 ${activeTab === 'HOUSEHOLD_LEDGER' ? 'p-1.5' : 'p-4'} z-20`}>
+          <div className={activeTab === 'HOUSEHOLD_LEDGER' ? "w-full px-1 md:px-6" : "w-full px-4 md:px-6"}>
             <div className="flex items-center justify-between gap-3">
               {activeTab === 'HOUSEHOLD_LEDGER' ? (
-                <div className="flex-1 text-teal-700 px-5 py-4"><p className="font-black">家庭共同帳本</p><p className="text-xs">全家生活收支 · 統一台幣</p></div>
+                <div className="flex-1 text-teal-700 px-2 py-1"><p className="font-black text-sm">家庭共用</p></div>
               ) : activeTab === 'FAMILY_CASH' ? (
                 <div className="flex-1 flex items-center bg-emerald-50 px-5 py-4 rounded-[1.5rem] border border-emerald-100 text-emerald-700">
                   <Wallet className="w-5 h-5 mr-3" />
@@ -3625,7 +3625,7 @@ const App: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden p-3 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition"
+                className={`lg:hidden ${activeTab === 'HOUSEHOLD_LEDGER' ? 'p-2' : 'p-3'} rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition`}
                 aria-label="開啟選單"
               >
                 <Menu className="w-5 h-5" />

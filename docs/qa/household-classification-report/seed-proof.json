@@ -1,0 +1,9 @@
+{
+  "entryCount": 10,
+  "entrySha256": "73434c32ed860a5e726305128209685079465d2e048d2838efe7cdc19bdabcce",
+  "database": "b709d7ef-45d0-4564-91b4-cf36a7030b8d",
+  "production": "1e29571b-e7d5-4acf-a3e5-1f52131bfb02",
+  "seededFromConfirmedEntries": 10,
+  "memoryChoiceCount": 10,
+  "financialRowsUnchanged": true
+}

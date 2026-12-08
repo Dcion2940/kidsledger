@@ -1,3 +1,4 @@
+import ReportDrilldown from "./ReportDrilldown";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Home,
@@ -208,7 +209,7 @@ export default function HouseholdLedgerPage({
   }
   useEffect(() => {
     contentRef.current?.scrollTo({ top: 0 });
-  }, [tab, !!draft, detail?.id, selected, managerOpen, receiptOpen]);
+  }, [tab, !!draft, detail?.id, managerOpen, receiptOpen]);
   const today = todayTaipei();
   let range: [string, string];
   if (period === "year") range = [year + "-01-01", year + "-12-31"];
@@ -279,6 +280,9 @@ export default function HouseholdLedgerPage({
     }, {}),
   ).sort((a, b) => b.value - a.value);
   const reportTotal = total(reportRows);
+  const reportScroll = useRef(0);
+  const openReport = (key: string) => { reportScroll.current = contentRef.current?.scrollTop || 0; setSelected(key); };
+  const closeReport = () => { setSelected(null); requestAnimationFrame(() => contentRef.current?.scrollTo({top:reportScroll.current})); };
   const selectTab = (next: Tab) => {
     if (mutationRef.current) return;
     quoteRequest.current++;
@@ -747,7 +751,7 @@ export default function HouseholdLedgerPage({
         <div
           className={"hl-runtime-scroll" + (managerOpen ? " hl-managing" : "")}
           ref={contentRef}
-          inert={!!sheetCategory}
+          inert={!!sheetCategory || (!!selected && !detail && !draft && !managerOpen)}
         >
           {error && (
             <div className="hl-runtime-error" role="alert">
@@ -1194,26 +1198,7 @@ export default function HouseholdLedgerPage({
                                 面積
                               </button>
                             </div>
-                            {selected ? (
-                              <>
-                                <button
-                                  className="hl-text-button"
-                                  onClick={() => setSelected(null)}
-                                >
-                                  ‹ 返回分類報表
-                                </button>
-                                {renderRows(
-                                  reportRows.filter(
-                                    (r) =>
-                                      (level === "major"
-                                        ? r.category
-                                        : r.category + "|" + r.subcategory) ===
-                                      selected,
-                                  ),
-                                )}
-                              </>
-                            ) : (
-                              <>
+                            <>
                                 {!groups.length ? (
                                   <p className="hl-empty">
                                     這個範圍沒有可統計的帳目
@@ -1241,7 +1226,7 @@ export default function HouseholdLedgerPage({
                                           " " +
                                           twd(cell.value)
                                         }
-                                        onClick={() => setSelected(cell.key)}
+                                        onClick={() => openReport(cell.key)}
                                       >
                                         {cell.width > 45 &&
                                           cell.height > 25 && (
@@ -1270,7 +1255,7 @@ export default function HouseholdLedgerPage({
                                     <svg
                                       className="hl-chart"
                                       viewBox="0 0 240 240"
-                                      role="img"
+                                      role="group"
                                       aria-label={
                                         "分類環形圖，總額 " + twd(reportTotal)
                                       }
@@ -1285,6 +1270,11 @@ export default function HouseholdLedgerPage({
                                         return (
                                           <circle
                                             key={g.key}
+                                            role="button"
+                                            tabIndex={0}
+                                            aria-label={`${g.label} ${twd(g.value)}，查看分類明細`}
+                                            onClick={() => openReport(g.key)}
+                                            onKeyDown={e => { if (e.key === "Enter" || e.key === " ") {e.preventDefault();openReport(g.key);} }}
                                             cx="120"
                                             cy="120"
                                             r="82"
@@ -1311,7 +1301,7 @@ export default function HouseholdLedgerPage({
                                   <button
                                     className="hl-row"
                                     key={g.key}
-                                    onClick={() => setSelected(g.key)}
+                                    onClick={() => openReport(g.key)}
                                   >
                                     <span className="hl-row-main">
                                       <span className="hl-row-name">
@@ -1334,7 +1324,6 @@ export default function HouseholdLedgerPage({
                                   </button>
                                 ))}
                               </>
-                            )}
                           </>
                         )}
                       </>
@@ -1345,6 +1334,7 @@ export default function HouseholdLedgerPage({
             </>
           )}
         </div>
+        {selected && <ReportDrilldown key={selected} selection={selected} level={level} chart={chart} catalog={categories} rows={reportRows.filter(r => (level === "major" ? r.category : r.category+"|"+r.subcategory) === selected)} hidden={!!detail || !!draft || managerOpen} onClose={closeReport} onEntry={r => setDetail(r)} />}
         {notice && (
           <p className="hl-notice" role="status">
             {notice}
@@ -1354,7 +1344,7 @@ export default function HouseholdLedgerPage({
           hidden={managerOpen}
           className="hl-nav"
           aria-label="家庭帳本分頁"
-          inert={!!sheetCategory || receiptModal}
+          inert={!!sheetCategory || receiptModal || (!!selected && !detail && !draft)}
         >
           {(
             [

@@ -59,6 +59,12 @@ export const onRequestPut: PagesFunction<LedgerEnv> = ({
         actor.household,
         catalog.version,
       ),
+      env.DB.prepare(`UPDATE household_ledger_item_choices SET
+        category=(SELECT category FROM household_ledger_entries WHERE household_id=? AND id=?),
+        subcategory=(SELECT subcategory FROM household_ledger_entries WHERE household_id=? AND id=?),
+        confirmed_at=? WHERE household_id=? AND entry_id=? AND EXISTS (
+          SELECT 1 FROM household_ledger_entries WHERE household_id=? AND id=? AND version=? AND updated_at=?
+        )`).bind(actor.household,id,actor.household,id,now,actor.household,id,actor.household,id,payload.version+1,now),
       advanceRevision(env, actor.household),
     ]);
     if (result.meta.changes !== 1)

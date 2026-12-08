@@ -79,3 +79,9 @@ WRANGLER_LOG_PATH=/private/tmp/kidsledger-wrangler.log wrangler d1 execute house
 ## 2026-12-08 影像記帳資料擴充
 
 追加 migration 0023：`household_ledger_receipts` 保存批次、圖片雜湊、核對資料、分配結果與操作者；`household_ledger_ai_usage` 保存家庭／成員／台北日期及辨識嘗試次數。已在本機及獨立 staging 套用；正式 DB 未套用，舊表不變。帶 receipt 的 POST entries 由伺服器重新核對金額、分類、匯率並與操作鍵、帳目、收據快照同批保存；詳見 [實際接入契約](household-ledger-receipts.md)。原圖不入 DB，同圖不同批次被唯一約束拒絕。
+
+## 2026-12-09 分類記憶資料擴充
+
+0024追加household_ledger_item_choices，按家庭與receipt來源entry記錄商品分類。與receipt批次同交易，成功編輯及分類更名同步更新；支出、金額、匯率與其他模組沒有連動。分類回填在伺服器完成，不將歷史選擇交給OpenAI。採用新版Functions前必須先套用0024，正式環境尚未套用或部署。
+
+staging migration前已完整SQL備份並本機還原校驗10筆；記憶建立只讀已確認快照與目前帳目，再插入新表，帳目雜湊前後一致。見[記憶與報表驗收](../qa/household-ledger-classification-report-review.md)。

@@ -1,0 +1,97 @@
+{
+  "results": [
+    {
+      "name": "runtime mounts and loads API data",
+      "status": "PASS"
+    },
+    {
+      "name": "manual expense saved and month total updated",
+      "status": "PASS"
+    },
+    {
+      "name": "JPY quote and TWD preview",
+      "status": "PASS"
+    },
+    {
+      "name": "combined TWD total",
+      "status": "PASS"
+    },
+    {
+      "name": "bottom navigation visible before and after scroll",
+      "status": "PASS"
+    },
+    {
+      "name": "reports retain rectangle chart and matching total",
+      "status": "PASS"
+    },
+    {
+      "name": "full refresh preserves both records",
+      "status": "PASS"
+    },
+    {
+      "name": "second member reads same persisted ledger",
+      "status": "PASS"
+    },
+    {
+      "name": "detail shows original amount, snapshot and actor",
+      "status": "PASS"
+    },
+    {
+      "name": "second member editing retains creator and records editor",
+      "status": "PASS"
+    },
+    {
+      "name": "layout 390 light",
+      "status": "PASS"
+    },
+    {
+      "name": "layout 320 dark",
+      "status": "PASS"
+    },
+    {
+      "name": "layout 1280 light",
+      "status": "PASS"
+    },
+    {
+      "name": "ledger API failure surfaced",
+      "status": "PASS"
+    },
+    {
+      "name": "legacy tab still accessible: 股票投資",
+      "status": "PASS"
+    },
+    {
+      "name": "legacy tab still accessible: 帳務總覽",
+      "status": "PASS"
+    },
+    {
+      "name": "legacy tab still accessible: 家庭現金",
+      "status": "PASS"
+    },
+    {
+      "name": "legacy tab still accessible: 家庭行事曆",
+      "status": "PASS"
+    },
+    {
+      "name": "settings still opens",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile menu contains all five features",
+      "status": "PASS"
+    },
+    {
+      "name": "remembered household tab preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "locking unmounts ledger data and pending state",
+      "status": "PASS"
+    },
+    {
+      "name": "logout clears ledger view and returns login",
+      "status": "PASS"
+    }
+  ],
+  "exceptions": []
+}

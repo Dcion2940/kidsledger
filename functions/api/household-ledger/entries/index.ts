@@ -12,6 +12,7 @@ import {
   advanceRevision,
 } from "../_shared";
 import { readCatalog } from "../_catalog";
+import { rememberReceipt } from "../_classification";
 
 export const onRequestGet: PagesFunction<LedgerEnv> = ({ request, env }) =>
   safe(async () => {
@@ -159,6 +160,7 @@ export const onRequestPost: PagesFunction<LedgerEnv> = ({ request, env }) =>
           now,
         ),
       );
+    if (payload.receipt) statements.push(...rememberReceipt(env.DB, actor.household, payload.receipt, ids, now));
     statements.push(advanceRevision(env, actor.household));
     try {
       await env.DB.batch(statements);

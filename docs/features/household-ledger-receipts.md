@@ -96,3 +96,11 @@ status: staging-live-smoke-verified-with-findings
 - 不需migration；discount保留在既有收據snapshot_json，帳目仍保存最終實付。未改OpenAI模型、key或用量限制。
 
 本輪以合成資料驗證，不把使用者的原始發票、會員號或照片metadata加入git；未再次將該私人發票送到provider。真實重新辨識與iPhone Safari仍需使用者複驗，詳見[修正檢查](../qa/household-ledger-mobile-receipt-fix-review.md)。
+
+## 2026-12-09 家庭商品分類記憶與不記店家
+
+使用者確認要記住核對後所選分類，並表示不需要店家。新辨識核對頁移除店家欄位，merchant不再擷取／前綴新備註；舊快照與備註保留。分類記憶按同家庭、正規化同名商品，與店家無關。
+
+追加0024的獨立item_choices表：成功保存收據才同交易記錄每項分類，之後成功改分類會更新；草稿／取消／失敗不學習。下一次辨識後在伺服器優先套用有效的已確認分類，UI顯示來源。家人共用最後確認結果，不把歷史帳目送給影像模型。停用分類不套用；佔位「消費總額」不學習；同時有互相衝突結果時留人工核對。保留品牌、包裝量與數字，不假裝相似品名皆是同商品。
+
+目前staging已備份並套0024，從已保存收據與目前帳目對應建立10筆記憶；原10筆帳目完整內容雜湊未變，沒有重新計算或改寫帳目。應用發布及真機結果以[最新驗收](../qa/household-ledger-classification-report-review.md)為準。

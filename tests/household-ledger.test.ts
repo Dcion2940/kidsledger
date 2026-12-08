@@ -1191,3 +1191,67 @@ test("AI item discounts and specific active subcategories survive normalization 
   assert.equal(suggestReceiptCategory("咖啡",defaultCatalog.map(c=>c.id==="food"?{...c,archivedSubs:["咖啡"]}:c)),null);
   assert.equal(suggestReceiptCategory("不明品項",defaultCatalog),null);
 });
+
+import { recalledChoices, classificationKey } from "../functions/api/household-ledger/_classification";
+const memoryReceipt = (patch: any = {}) => reviewReceipt({currency:"TWD",total:"100",adjustments:[],items:[{name:"同名商品 A",quantity:"1",amount:"100",category:"shopping",subcategory:"日常"}],...patch});
+test("receipt choices are learned only after confirmation and override AI across members and stores", async () => {
+  mockReceiptAI(rawReceipt({currency:"TWD",total:"100",adjustments:[],merchant:"不重要的店家",items:[{name:"同名商品 A",quantity:"1",amount:"100",category:"food",subcategory:"食材"}]}));
+  let parsed=await call(analyzeReceipt,"POST",{image:png});
+  assert.equal(parsed.data.draft.merchant,"");
+  assert.equal(database.db.prepare("SELECT count(*) n FROM household_ledger_item_choices").get()!.n,0);
+  const receipt=memoryReceipt(),key=crypto.randomUUID();
+  assert.equal((await call(create,"POST",{receipt,operationKey:key})).status,201);
+  assert.equal((await call(create,"POST",{receipt,operationKey:key})).status,200);
+  assert.equal(database.db.prepare("SELECT count(*) n FROM household_ledger_item_choices").get()!.n,1);
+  parsed=await call(analyzeReceipt,"POST",{image:png},{token:"bob"});
+  assert.equal(parsed.data.draft.items[0].category,"shopping");
+  assert.equal(parsed.data.draft.items[0].subcategory,"日常");
+  assert.equal(parsed.data.draft.items[0].classificationSource,"memory");
+  assert.equal((await recalledChoices(database as any,"another-family",["同名商品 A"],defaultCatalog)).size,0);
+  assert.equal((await recalledChoices(database as any,"family",["同名商品 B"],defaultCatalog)).size,0);
+  assert.equal(classificationKey("  同名商品   Ａ  "),classificationKey("同名商品 a"));
+});
+test("failed receipt batches and invalid choices never train category memory", async () => {
+  const receipt=memoryReceipt();
+  database.db.exec("CREATE TRIGGER memory_failure BEFORE INSERT ON household_ledger_item_choices BEGIN SELECT RAISE(ABORT,'fixture'); END");
+  assert.equal((await call(create,"POST",{receipt,operationKey:crypto.randomUUID()})).status,503);
+  for(const table of ["household_ledger_entries","household_ledger_item_choices","household_ledger_receipts","household_ledger_operations"])assert.equal(database.db.prepare("SELECT count(*) n FROM "+table).get()!.n,0);
+  database.db.exec("DROP TRIGGER memory_failure");
+  receipt.items[0].subcategory="不存在";
+  assert.equal((await call(create,"POST",{receipt,operationKey:crypto.randomUUID()})).status,400);
+  assert.equal(database.db.prepare("SELECT count(*) n FROM household_ledger_item_choices").get()!.n,0);
+});
+test("later confirmed edits replace memory; stale edits cannot teach a rejected classification", async () => {
+  const saved=await call(create,"POST",{receipt:memoryReceipt(),operationKey:crypto.randomUUID()});
+  const id=saved.data.entries[0].id;
+  database.db.exec("UPDATE household_ledger_item_choices SET confirmed_at='2000-01-01'");
+  assert.equal((await call(update,"PUT",{version:1,entry:entry({category:"food",subcategory:"零食"})},{id,token:"bob"})).status,200);
+  assert.equal((await recalledChoices(database as any,"family",["同名商品 A"],defaultCatalog)).get(classificationKey("同名商品 A"))?.subcategory,"零食");
+  assert.equal((await call(update,"PUT",{version:1,entry:entry({category:"food",subcategory:"咖啡"})},{id})).status,409);
+  assert.equal((await recalledChoices(database as any,"family",["同名商品 A"],defaultCatalog)).get(classificationKey("同名商品 A"))?.subcategory,"零食");
+});
+test("category memory follows subcategory rename, ignores archived targets and skips generic totals", async () => {
+  await call(create,"POST",{receipt:memoryReceipt(),operationKey:crypto.randomUUID()});
+  await categoryChange(0,{action:"renameSub",id:"shopping",sub:"日常",name:"生活用品"});
+  let choice=await recalledChoices(database as any,"family",["同名商品 A"],(await catalog()).categories);
+  assert.equal(choice.get(classificationKey("同名商品 A"))?.subcategory,"生活用品");
+  await categoryChange(1,{action:"archiveSub",id:"shopping",sub:"生活用品"});
+  assert.equal((await recalledChoices(database as any,"family",["同名商品 A"],(await catalog()).categories)).size,0);
+  const receipt=memoryReceipt({imageHash:"b".repeat(64),items:[{name:"消費總額",quantity:"",amount:"100",category:"food",subcategory:"三餐"}]});
+  assert.equal((await call(create,"POST",{receipt,operationKey:crypto.randomUUID()})).status,201);
+  assert.equal(database.db.prepare("SELECT count(*) n FROM household_ledger_item_choices").get()!.n,1);
+});
+test("ambiguous same-batch product choices are not arbitrarily recalled", async () => {
+  const receipt=memoryReceipt({total:"200",items:[{name:"相同商品",quantity:"",amount:"100",category:"food",subcategory:"食材"},{name:"相同商品",quantity:"",amount:"100",category:"food",subcategory:"零食"}]});
+  assert.equal((await call(create,"POST",{receipt,operationKey:crypto.randomUUID()})).status,201);
+  assert.equal((await recalledChoices(database as any,"family",["相同商品"],defaultCatalog)).size,0);
+});
+
+test("classification memory handles a full 100-item receipt with bounded lookup parameters", async () => {
+  const items=Array.from({length:100},(_,i)=>({name:"批次商品 "+i,quantity:"",amount:"1",category:"shopping",subcategory:"日常"}));
+  const receipt=memoryReceipt({total:"100",items});
+  assert.equal((await call(create,"POST",{receipt,operationKey:crypto.randomUUID()})).status,201);
+  const recalled=await recalledChoices(database as any,"family",items.map(i=>i.name),defaultCatalog);
+  assert.equal(recalled.size,100);
+  assert.equal(database.db.prepare("SELECT count(*) n FROM household_ledger_item_choices").get()!.n,100);
+});

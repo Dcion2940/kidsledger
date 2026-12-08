@@ -141,6 +141,8 @@ export const onRequestPut: PagesFunction<LedgerEnv> = ({ request, env }) =>
           token,
         ),
       );
+    if (op.action === "renameSub" && op.sub !== name)
+      statements.push(env.DB.prepare("UPDATE household_ledger_item_choices SET subcategory=? WHERE household_id=? AND category=? AND subcategory=? AND EXISTS (SELECT 1 FROM household_ledger_categories WHERE household_id=? AND write_token=?)").bind(name,actor.household,op.id!,op.sub!,actor.household,token));
     statements.push(
       env.DB.prepare(
         "INSERT INTO household_ledger_state (household_id,revision) SELECT ?,1 WHERE EXISTS (SELECT 1 FROM household_ledger_categories WHERE household_id=? AND write_token=?) ON CONFLICT(household_id) DO UPDATE SET revision=revision+1",
