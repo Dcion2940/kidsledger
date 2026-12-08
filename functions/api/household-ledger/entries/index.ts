@@ -10,6 +10,7 @@ import {
   safe,
   advanceRevision,
 } from "../_shared";
+import { readCatalog } from "../_catalog";
 
 export const onRequestGet: PagesFunction<LedgerEnv> = ({ request, env }) =>
   safe(async () => {
@@ -71,15 +72,24 @@ export const onRequestPost: PagesFunction<LedgerEnv> = ({ request, env }) =>
     };
     const prior = await replay();
     if (prior) return prior;
+    const catalog = await readCatalog(env.DB, actor.household);
     const entries = [];
     for (const entry of payload.entries)
-      entries.push(await normalizeEntry(entry, env));
+      entries.push(await normalizeEntry(entry, env, undefined, catalog));
     const now = new Date().toISOString(),
       ids = entries.map(() => crypto.randomUUID());
     const statements = [
       env.DB.prepare(
-        "INSERT INTO household_ledger_operations (household_id,operation_key,payload_hash,entry_ids,created_at) VALUES (?,?,?,?,?)",
-      ).bind(actor.household, key, hash, JSON.stringify(ids), now),
+        "INSERT INTO household_ledger_operations (household_id,operation_key,payload_hash,entry_ids,created_at) VALUES (?,?,CASE WHEN COALESCE((SELECT version FROM household_ledger_categories WHERE household_id=?),0)=? THEN ? ELSE NULL END,?,?)",
+      ).bind(
+        actor.household,
+        key,
+        actor.household,
+        catalog.version,
+        hash,
+        JSON.stringify(ids),
+        now,
+      ),
     ];
     entries.forEach((e, i) =>
       statements.push(
@@ -111,6 +121,10 @@ export const onRequestPost: PagesFunction<LedgerEnv> = ({ request, env }) =>
     } catch (error) {
       const committed = await replay();
       if (committed) return committed;
+      if (
+        (await readCatalog(env.DB, actor.household)).version !== catalog.version
+      )
+        throw new ApiError(409, "類別已更新，請重新讀取後選擇");
       throw error;
     }
     const stored = await env.DB.prepare(

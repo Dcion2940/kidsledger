@@ -4,10 +4,14 @@ export class SqliteD1 {
   db: DatabaseSync;
   constructor(path = ":memory:", initialize = true) {
     this.db = new DatabaseSync(path);
-    if (initialize)
+    if (initialize) {
       this.db.exec(
         readFileSync("migrations/0021_create_household_ledger.sql", "utf8"),
       );
+      this.db.exec(
+        readFileSync("migrations/0022_create_household_categories.sql", "utf8"),
+      );
+    }
   }
   prepare(sql: string) {
     const owner = this;

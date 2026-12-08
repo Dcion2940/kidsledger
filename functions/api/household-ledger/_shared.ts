@@ -2,7 +2,7 @@ import {
   EntryInput,
   FxQuote,
   LedgerEntry,
-  categories,
+  CategoryCatalog,
   isIncomeCategory,
 } from "../../../features/household-ledger/types";
 import {
@@ -12,6 +12,7 @@ import {
   todayTaipei,
   validDate,
 } from "../../../features/household-ledger/domain";
+import { readCatalog } from "./_catalog";
 
 export interface LedgerEnv {
   DB: D1Database;
@@ -150,14 +151,20 @@ export async function normalizeEntry(
   raw: EntryInput,
   env: LedgerEnv,
   existing?: LedgerEntry,
+  catalogSnapshot?: CategoryCatalog,
 ) {
   if (!raw || typeof raw !== "object" || !validDate(raw.date))
     throw new ApiError(400, "日期無效");
   if (raw.type !== "EXPENSE" && raw.type !== "INCOME")
     throw new ApiError(400, "收支類型無效");
+  const catalog =
+    catalogSnapshot ||
+    (await readCatalog(env.DB, String(env.HOUSEHOLD_LEDGER_ID || "family")));
+  const category = catalog.categories.find((c) => c.id === raw.category);
   if (
-    !categories.some((c) => c.id === raw.category) ||
-    isIncomeCategory(raw.category) !== (raw.type === "INCOME")
+    !category ||
+    isIncomeCategory(raw.category, catalog.categories) !==
+      (raw.type === "INCOME")
   )
     throw new ApiError(400, "分類無效");
   if (
@@ -167,6 +174,17 @@ export async function normalizeEntry(
     raw.memo.length > 200
   )
     throw new ApiError(400, "分類／備註格式錯誤");
+  const sameCategory =
+    existing?.category === raw.category && existing.type === raw.type;
+  if (category.archived && !sameCategory)
+    throw new ApiError(400, "類別已停用，請重新選擇");
+  if (
+    raw.subcategory &&
+    (!category.subs.includes(raw.subcategory) ||
+      category.archivedSubs?.includes(raw.subcategory)) &&
+    !(sameCategory && existing?.subcategory === raw.subcategory)
+  )
+    throw new ApiError(400, "小類不存在或已停用，請重新選擇");
   let originalMinor: number;
   try {
     originalMinor = parseOriginal(raw.originalAmount, raw.originalCurrency);

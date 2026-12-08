@@ -9,6 +9,7 @@ import {
   safe,
   advanceRevision,
 } from "../_shared";
+import { readCatalog } from "../_catalog";
 
 export const onRequestPut: PagesFunction<LedgerEnv> = ({
   request,
@@ -29,11 +30,17 @@ export const onRequestPut: PagesFunction<LedgerEnv> = ({
     if (!existing) throw new ApiError(404, "帳目已刪除或不存在");
     if (existing.version !== payload.version)
       throw new ApiError(409, "家人已修改這筆帳目，請重新讀取後核對");
-    const e = await normalizeEntry(payload.entry, env, entryFromRow(existing)),
+    const catalog = await readCatalog(env.DB, actor.household);
+    const e = await normalizeEntry(
+        payload.entry,
+        env,
+        entryFromRow(existing),
+        catalog,
+      ),
       now = new Date().toISOString();
     const [result] = await env.DB.batch([
       env.DB.prepare(
-        `UPDATE household_ledger_entries SET date=?,kind=?,category=?,subcategory=?,memo=?,original_currency=?,original_minor=?,twd_cents=?,fx_json=?,version=version+1,updated_by=?,updated_at=? WHERE household_id=? AND id=? AND version=?`,
+        `UPDATE household_ledger_entries SET date=?,kind=?,category=?,subcategory=?,memo=?,original_currency=?,original_minor=?,twd_cents=?,fx_json=?,version=version+1,updated_by=?,updated_at=? WHERE household_id=? AND id=? AND version=? AND COALESCE((SELECT version FROM household_ledger_categories WHERE household_id=?),0)=?`,
       ).bind(
         e.date,
         e.type,
@@ -49,6 +56,8 @@ export const onRequestPut: PagesFunction<LedgerEnv> = ({
         actor.household,
         id,
         payload.version,
+        actor.household,
+        catalog.version,
       ),
       advanceRevision(env, actor.household),
     ]);

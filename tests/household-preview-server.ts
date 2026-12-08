@@ -12,8 +12,16 @@ import {
   onRequestDelete as remove,
 } from "../functions/api/household-ledger/entries/[id]";
 import { onRequestGet as quote } from "../functions/api/household-ledger/fx";
+import {
+  onRequestGet as getCategories,
+  onRequestPut as changeCategories,
+} from "../functions/api/household-ledger/categories";
 mkdirSync("tmp/household-preview", { recursive: true });
-const database = new SqliteD1("tmp/household-preview/fixture.sqlite");
+const port = Number(process.env.HOUSEHOLD_PREVIEW_PORT || 8789);
+const database = new SqliteD1(
+  process.env.HOUSEHOLD_PREVIEW_DATABASE ||
+    "tmp/household-preview/fixture.sqlite",
+);
 const env = {
   DB: database,
   HOUSEHOLD_LEDGER_MEMBERS: "alice@example.test,bob@example.test",
@@ -50,7 +58,7 @@ globalThis.fetch = (async (input: any, options: any) => {
 
 createServer(async (req, res) => {
   try {
-    const url = new URL(req.url || "/", "http://127.0.0.1:8789");
+    const url = new URL(req.url || "/", "http://127.0.0.1:" + port);
     let response: Response;
     if (url.pathname === "/__fixture/state")
       response = Response.json({
@@ -79,15 +87,19 @@ createServer(async (req, res) => {
           body: bytes.length ? bytes : undefined,
         });
         const id = url.pathname.split("/")[4] || "";
-        const handler = url.pathname.endsWith("/fx")
-          ? quote
-          : req.method === "GET"
-            ? list
-            : req.method === "POST"
-              ? create
-              : req.method === "PUT"
-                ? update
-                : remove;
+        const handler = url.pathname.endsWith("/categories")
+          ? req.method === "GET"
+            ? getCategories
+            : changeCategories
+          : url.pathname.endsWith("/fx")
+            ? quote
+            : req.method === "GET"
+              ? list
+              : req.method === "POST"
+                ? create
+                : req.method === "PUT"
+                  ? update
+                  : remove;
         response = await (handler as any)({ request, env, params: { id } });
       }
     } else if (url.pathname.startsWith("/api/")) {
@@ -156,8 +168,8 @@ createServer(async (req, res) => {
     res.end("Fixture error");
     console.error(error);
   }
-}).listen(8789, "127.0.0.1", () =>
+}).listen(port, "127.0.0.1", () =>
   console.log(
-    "Local fixture preview: http://127.0.0.1:8789/__fixture/alice (mock Google + FX, persistent test SQLite)",
+    `Local fixture preview: http://127.0.0.1:${port}/__fixture/alice (mock Google + FX, persistent test SQLite)`,
   ),
 );

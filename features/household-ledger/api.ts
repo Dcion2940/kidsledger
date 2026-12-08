@@ -1,4 +1,10 @@
-import { EntryInput, FxQuote, LedgerEntry } from "./types";
+import {
+  EntryInput,
+  FxQuote,
+  LedgerEntry,
+  CategoryCatalog,
+  CategoryOperation,
+} from "./types";
 
 export class LedgerApiError extends Error {
   constructor(
@@ -34,6 +40,16 @@ export function createLedgerApi(
     return data;
   };
   return {
+    async categories(): Promise<CategoryCatalog> {
+      return (await request("categories")).catalog;
+    },
+    async changeCategory(
+      version: number,
+      operation: CategoryOperation,
+    ): Promise<CategoryCatalog> {
+      return (await request("categories", "PUT", { version, operation }))
+        .catalog;
+    },
     async load(): Promise<LedgerEntry[]> {
       for (let attempt = 0; attempt < 2; attempt++) {
         let offset: number | null = 0,

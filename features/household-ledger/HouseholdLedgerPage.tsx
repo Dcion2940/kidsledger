@@ -7,15 +7,18 @@ import {
   ChevronLeft,
   Camera,
   RefreshCw,
+  Settings,
 } from "lucide-react";
 import { createLedgerApi, LedgerApiError } from "./api";
 import {
   EntryInput,
   FxQuote,
   LedgerEntry,
-  categories,
-  categoryName,
-  isIncomeCategory,
+  categories as defaultCategories,
+  categoryName as getCategoryName,
+  isIncomeCategory as getIsIncomeCategory,
+  CategoryCatalog,
+  CategoryOperation,
 } from "./types";
 import {
   convertToTwd,
@@ -29,6 +32,9 @@ import {
   validDate,
 } from "./domain";
 import "./household-ledger.css";
+import SubcategorySheet from "./SubcategorySheet";
+import CategoryManager from "./CategoryManager";
+import { categoryIcon } from "./categoryIcons";
 
 type Tab = "home" | "bills" | "reports";
 type Draft = EntryInput & {
@@ -94,8 +100,15 @@ export default function HouseholdLedgerPage({
     [chart, setChart] = useState<"ring" | "area">("ring"),
     [reportType, setReportType] = useState("EXPENSE"),
     [selected, setSelected] = useState<string | null>(null);
-  const [customSubs, setCustomSubs] = useState<Record<string, string[]>>({}),
-    [newSub, setNewSub] = useState("");
+  const [catalog, setCatalog] = useState<CategoryCatalog>({
+    version: 0,
+    categories: defaultCategories,
+  });
+  const [managerOpen, setManagerOpen] = useState(false),
+    [sheetCategory, setSheetCategory] = useState<string | null>(null);
+  const categories = catalog.categories;
+  const categoryName = (id: string) => getCategoryName(id, categories);
+  const isIncomeCategory = (id: string) => getIsIncomeCategory(id, categories);
   const contentRef = useRef<HTMLDivElement>(null),
     mutationRef = useRef(false),
     quoteRequest = useRef(0),
@@ -103,18 +116,26 @@ export default function HouseholdLedgerPage({
     generation = useRef(0);
   const mounted = useRef(true),
     loadSequence = useRef(0);
+  const reloadPending = useRef(false);
   const report = (e: unknown) =>
     e instanceof Error ? e.message : "服務暫時不可用";
   async function load() {
-    if (loadRef.current) return;
+    if (loadRef.current) {
+      reloadPending.current = true;
+      return;
+    }
     loadRef.current = true;
     setLoading(true);
     const version = generation.current,
       sequence = ++loadSequence.current;
     try {
-      const entries = await api.load();
+      const [entries, nextCatalog] = await Promise.all([
+        api.load(),
+        api.categories(),
+      ]);
       if (mounted.current && version === generation.current) {
         setRows(entries);
+        setCatalog(nextCatalog);
         setLoaded(true);
         setError("");
       }
@@ -129,6 +150,10 @@ export default function HouseholdLedgerPage({
       if (sequence === loadSequence.current) {
         loadRef.current = false;
         if (mounted.current) setLoading(false);
+        if (reloadPending.current && mounted.current) {
+          reloadPending.current = false;
+          queueMicrotask(load);
+        }
       }
     }
   }
@@ -154,7 +179,7 @@ export default function HouseholdLedgerPage({
   }, [api]);
   useEffect(() => {
     contentRef.current?.scrollTo({ top: 0 });
-  }, [tab, !!draft, detail?.id, selected]);
+  }, [tab, !!draft, detail?.id, selected, managerOpen]);
   const today = todayTaipei();
   let range: [string, string];
   if (period === "year") range = [year + "-01-01", year + "-12-31"];
@@ -230,6 +255,8 @@ export default function HouseholdLedgerPage({
     quoteRequest.current++;
     setTab(next);
     setDraft(null);
+    setManagerOpen(false);
+    setSheetCategory(null);
     setQuote(null);
     setDetail(null);
     setConfirmDelete(false);
@@ -241,7 +268,7 @@ export default function HouseholdLedgerPage({
     quoteRequest.current++;
     setQuote(existing?.fx || null);
     setDetail(null);
-    setNewSub("");
+    setSheetCategory(null);
     setEntryError("");
     setConfirmDelete(false);
     setDraft(
@@ -260,8 +287,34 @@ export default function HouseholdLedgerPage({
             quoteId: existing.fx.id,
             operationKey: crypto.randomUUID(),
           }
-        : emptyDraft(),
+        : {
+            ...emptyDraft(),
+            category:
+              categories.find((c) => !c.archived && !isIncomeCategory(c.id))
+                ?.id || "",
+          },
     );
+  }
+  async function changeCategory(operation: CategoryOperation) {
+    const next = await api.changeCategory(catalog.version, operation);
+    generation.current++;
+    setCatalog(next);
+    if (operation.action === "renameSub")
+      setDraft((old) =>
+        old &&
+        old.category === operation.id &&
+        old.subcategory === operation.sub
+          ? { ...old, subcategory: operation.name!.trim() }
+          : old,
+      );
+    if (
+      draft?.id &&
+      operation.action === "renameSub" &&
+      draft.category === operation.id &&
+      draft.subcategory === operation.sub
+    )
+      setEntryError("小類已更新，請重新開啟這筆帳目核對後再修改");
+    await load();
   }
   function change(patch: Partial<Draft>) {
     if (mutationRef.current) return;
@@ -418,6 +471,16 @@ export default function HouseholdLedgerPage({
           aria-label="重新讀取帳本"
         >
           <RefreshCw size={18} />
+        </button>
+      )}
+      {!back && (
+        <button
+          className="hl-back"
+          aria-label="類別管理"
+          onClick={() => setManagerOpen(true)}
+          disabled={busy}
+        >
+          <Settings size={20} />
         </button>
       )}
     </header>
@@ -648,24 +711,15 @@ export default function HouseholdLedgerPage({
       converted = "—";
     }
   }
-  const subOptions = draft
-    ? [
-        ...new Set(
-          [
-            ...(categories.find((c) => c.id === draft.category)?.subs || []),
-            ...(customSubs[draft.category] || []),
-            ...rows
-              .filter((r) => r.category === draft.category)
-              .map((r) => r.subcategory),
-            draft.subcategory,
-          ].filter(Boolean),
-        ),
-      ]
-    : [];
+  const subCategory = categories.find((c) => c.id === sheetCategory);
   return (
     <div id="household-ledger-runtime">
       <section className="hl-product" aria-label="家庭共同帳本">
-        <div className="hl-runtime-scroll" ref={contentRef}>
+        <div
+          className={"hl-runtime-scroll" + (managerOpen ? " hl-managing" : "")}
+          ref={contentRef}
+          inert={!!sheetCategory}
+        >
           {error && (
             <div className="hl-runtime-error" role="alert">
               {error}{" "}
@@ -675,7 +729,17 @@ export default function HouseholdLedgerPage({
             </div>
           )}
           {!loaded && !error && <p className="hl-empty">正在讀取家庭帳本…</p>}
-          {!loaded ? null : draft ? (
+          {managerOpen ? (
+            <CategoryManager
+              catalog={catalog}
+              onClose={() => setManagerOpen(false)}
+              onSave={changeCategory}
+              onReload={async () => {
+                setCatalog(await api.categories());
+                await load();
+              }}
+            />
+          ) : !loaded ? null : draft ? (
             <>
               {head(draft.id ? "修改帳目" : "記一筆", () => {
                 quoteRequest.current++;
@@ -696,7 +760,12 @@ export default function HouseholdLedgerPage({
                         onClick={() =>
                           change({
                             type: v,
-                            category: v === "EXPENSE" ? "food" : "salary",
+                            category:
+                              categories.find(
+                                (c) =>
+                                  !c.archived &&
+                                  isIncomeCategory(c.id) === (v === "INCOME"),
+                              )?.id || "",
                             subcategory: "",
                           })
                         }
@@ -710,62 +779,48 @@ export default function HouseholdLedgerPage({
                   {categories
                     .filter(
                       (c) =>
+                        !c.archived &&
                         isIncomeCategory(c.id) === (draft.type === "INCOME"),
                     )
-                    .map((c) => (
-                      <button
-                        key={c.id}
-                        className="hl-category hl-runtime-category"
-                        aria-pressed={draft.category === c.id}
-                        onClick={() =>
-                          change({ category: c.id, subcategory: "" })
-                        }
-                      >
-                        {c.name}
-                      </button>
-                    ))}
+                    .map((c) => {
+                      const Icon = categoryIcon(c.id);
+                      return (
+                        <button
+                          key={c.id}
+                          className="hl-category hl-runtime-category"
+                          aria-pressed={draft.category === c.id}
+                          onClick={() => {
+                            if (c.id !== draft.category)
+                              change({ category: c.id, subcategory: "" });
+                            setSheetCategory(c.id);
+                          }}
+                        >
+                          <span className="hl-icon">
+                            <Icon />
+                          </span>
+                          {c.name}
+                        </button>
+                      );
+                    })}
+                  <button
+                    className="hl-category hl-runtime-category"
+                    onClick={() => setManagerOpen(true)}
+                  >
+                    <span className="hl-icon">
+                      <Settings />
+                    </span>
+                    設定
+                  </button>
                 </div>
+                <button
+                  className="hl-selected-category hl-selection-button"
+                  onClick={() => setSheetCategory(draft.category)}
+                  aria-label="選擇小類"
+                >
+                  目前分類：{categoryName(draft.category)}
+                  {draft.subcategory ? " · " + draft.subcategory : ""}
+                </button>
                 <div className="hl-entry-fields">
-                  <label>
-                    小類
-                    <select
-                      value={draft.subcategory}
-                      onChange={(e) => change({ subcategory: e.target.value })}
-                    >
-                      <option value="">不選小類</option>
-                      {subOptions.map((s) => (
-                        <option key={s}>{s}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <div className="hl-entry-line">
-                    <input
-                      value={newSub}
-                      maxLength={30}
-                      aria-label="新增小類名稱"
-                      placeholder="新增小類"
-                      onChange={(e) => setNewSub(e.target.value)}
-                    />
-                    <button
-                      className="hl-ghost"
-                      onClick={() => {
-                        const s = newSub.trim();
-                        if (s) {
-                          setCustomSubs((old) => ({
-                            ...old,
-                            [draft.category]: [
-                              ...(old[draft.category] || []),
-                              s,
-                            ],
-                          }));
-                          change({ subcategory: s });
-                          setNewSub("");
-                        }
-                      }}
-                    >
-                      新增
-                    </button>
-                  </div>
                   <label>
                     日期
                     <input
@@ -1228,7 +1283,12 @@ export default function HouseholdLedgerPage({
             {notice}
           </p>
         )}
-        <nav className="hl-nav" aria-label="家庭帳本分頁">
+        <nav
+          hidden={managerOpen}
+          className="hl-nav"
+          aria-label="家庭帳本分頁"
+          inert={!!sheetCategory}
+        >
           {(
             [
               ["home", "首頁", Home],
@@ -1249,6 +1309,23 @@ export default function HouseholdLedgerPage({
             </button>
           ))}
         </nav>
+        {!!subCategory && !!draft && (
+          <SubcategorySheet
+            category={subCategory}
+            selected={
+              draft.category === subCategory.id ? draft.subcategory : ""
+            }
+            onClose={() => setSheetCategory(null)}
+            onSelect={(name) => {
+              change({ category: subCategory.id, subcategory: name });
+              setSheetCategory(null);
+            }}
+            onManage={() => {
+              setSheetCategory(null);
+              setManagerOpen(true);
+            }}
+          />
+        )}
       </section>
     </div>
   );

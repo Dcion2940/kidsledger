@@ -13,6 +13,10 @@ import {
 } from "../functions/api/household-ledger/entries/[id]";
 import { onRequestGet as quote } from "../functions/api/household-ledger/fx";
 import {
+  onRequestGet as getCategories,
+  onRequestPut as changeCategories,
+} from "../functions/api/household-ledger/categories";
+import {
   convertToTwd,
   parseOriginal,
   treemap,
@@ -89,7 +93,7 @@ const entry = (patch: any = {}) => ({
   date: "2026-12-07",
   type: "EXPENSE",
   category: "food",
-  subcategory: "午餐",
+  subcategory: "三餐",
   memo: "fixture",
   originalCurrency: "TWD",
   originalAmount: "100",
@@ -165,6 +169,7 @@ test("a fresh DB connection and another member read the saved record (disk persi
   database = new SqliteD1(path);
   env.DB = database;
   await save();
+  await categoryChange(0, { action: "addSub", id: "food", name: "持久分類" });
   database.db.close();
   database = new SqliteD1(path, false);
   env.DB = database;
@@ -172,6 +177,11 @@ test("a fresh DB connection and another member read the saved record (disk persi
     (await call(list, "GET", undefined, { token: "bob" })).data.entries[0]
       .originalAmount,
     "100.00",
+  );
+  assert.ok(
+    (await catalog({ token: "bob" })).categories
+      .find((c: any) => c.id === "food")
+      .subs.includes("持久分類"),
   );
   database.db.close();
   database = new SqliteD1();
@@ -419,4 +429,234 @@ test("rectangle treemap retains exact areas, fits bounds and does not overlap", 
           1e-6,
       );
     }
+});
+
+const catalog = async (options = {}) =>
+  (await call(getCategories, "GET", undefined, options)).data.catalog;
+const categoryChange = (version: number, operation: any, options = {}) =>
+  call(changeCategories, "PUT", { version, operation }, options);
+
+test("reference defaults have 13 expense categories, 72 subcategories and no meal-time split", async () => {
+  const data = await catalog(),
+    expense = data.categories.filter(
+      (c: any) => !["salary", "bonus", "other-income"].includes(c.id),
+    );
+  assert.equal(expense.length, 13);
+  assert.equal(
+    expense.reduce((s: number, c: any) => s + c.subs.length, 0),
+    72,
+  );
+  assert.deepEqual(expense.find((c: any) => c.id === "food").subs, [
+    "三餐",
+    "柴米油鹽",
+    "食材",
+    "零食",
+    "飲料",
+    "咖啡",
+    "小吃",
+    "水果",
+  ]);
+  assert.equal(
+    (await call(getCategories, "GET", undefined, { token: "outsider" })).status,
+    403,
+  );
+  assert.equal(
+    (
+      await categoryChange(
+        0,
+        { action: "add", name: "unauthorized", kind: "EXPENSE" },
+        { token: "outsider" },
+      )
+    ).status,
+    403,
+  );
+});
+test("custom major and subcategories are household-shared; income kind and duplicate rules work", async () => {
+  let result = await categoryChange(0, {
+    action: "add",
+    name: "家庭工具",
+    kind: "EXPENSE",
+  });
+  assert.equal(result.status, 200);
+  const id = result.data.catalog.categories.at(-1).id;
+  result = await categoryChange(
+    1,
+    { action: "addSub", id, name: "耗材" },
+    { token: "bob" },
+  );
+  assert.equal(result.status, 200);
+  assert.equal(
+    (await catalog()).categories.find((c: any) => c.id === id).subs[0],
+    "耗材",
+  );
+  assert.equal(
+    (await save([entry({ category: id, subcategory: "耗材" })])).status,
+    201,
+  );
+  assert.equal(
+    (await categoryChange(2, { action: "addSub", id, name: "耗材" })).status,
+    409,
+  );
+  assert.equal(
+    (await categoryChange(2, { action: "addSub", id: "food", name: "耗材" }))
+      .status,
+    200,
+  );
+  result = await categoryChange(3, {
+    action: "add",
+    name: "租金收入",
+    kind: "INCOME",
+  });
+  const incomeId = result.data.catalog.categories.at(-1).id;
+  assert.equal(
+    (
+      await save([
+        entry({ type: "INCOME", category: incomeId, subcategory: "" }),
+      ])
+    ).status,
+    201,
+  );
+  assert.equal(
+    (await save([entry({ category: incomeId, subcategory: "" })])).status,
+    400,
+  );
+  assert.equal(
+    (await catalog({ environment: { ...env, HOUSEHOLD_LEDGER_ID: "other" } }))
+      .version,
+    0,
+  );
+});
+test("subcategory rename updates existing classification atomically without changing FX/money/creator", async () => {
+  const q = (await getQuote()).data.quote,
+    original = (
+      await save([
+        entry({
+          originalCurrency: "JPY",
+          originalAmount: "1000",
+          quoteId: q.id,
+        }),
+      ])
+    ).data.entries[0];
+  assert.equal(
+    (
+      await categoryChange(
+        0,
+        { action: "renameSub", id: "food", sub: "三餐", name: "外食" },
+        { token: "bob" },
+      )
+    ).status,
+    200,
+  );
+  const row = (await call(list, "GET")).data.entries[0];
+  assert.equal(row.subcategory, "外食");
+  assert.equal(row.version, 2);
+  assert.equal(row.twdCents, original.twdCents);
+  assert.deepEqual(row.fx, original.fx);
+  assert.equal(row.createdBy, original.createdBy);
+  assert.equal(row.updatedBy, "bob@example.test");
+  assert.equal(
+    (await call(update, "PUT", { version: 1, entry: entry() }, { id: row.id }))
+      .status,
+    409,
+  );
+});
+test("archive prevents new selection, preserves history/editing, and can be restored", async () => {
+  const row = (await save()).data.entries[0];
+  await categoryChange(0, { action: "archiveSub", id: "food", sub: "三餐" });
+  assert.equal((await save()).status, 400);
+  assert.equal((await call(list, "GET")).data.entries.length, 1);
+  assert.equal(
+    (
+      await call(
+        update,
+        "PUT",
+        { version: 1, entry: entry({ memo: "history" }) },
+        { id: row.id },
+      )
+    ).status,
+    200,
+  );
+  await categoryChange(1, { action: "restoreSub", id: "food", sub: "三餐" });
+  assert.equal((await save()).status, 201);
+  await categoryChange(2, { action: "archive", id: "food" });
+  assert.equal((await save()).status, 400);
+  await categoryChange(3, { action: "restore", id: "food" });
+  assert.equal((await save()).status, 201);
+});
+test("concurrent category changes reject the stale writer without changing entries twice", async () => {
+  await save();
+  const results = await Promise.all(
+    ["外食甲", "外食乙"].map((name) =>
+      categoryChange(0, { action: "renameSub", id: "food", sub: "三餐", name }),
+    ),
+  );
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+  const data = await catalog(),
+    row = (await call(list, "GET")).data.entries[0];
+  assert.equal(data.version, 1);
+  assert.equal(row.version, 2);
+  assert.ok(["外食甲", "外食乙"].includes(row.subcategory));
+});
+test("failed rename rolls back catalog and entries together", async () => {
+  await save();
+  database.db.exec(
+    "CREATE TRIGGER fail_category_rename BEFORE UPDATE ON household_ledger_entries BEGIN SELECT RAISE(ABORT,'fixture'); END",
+  );
+  assert.equal(
+    (
+      await categoryChange(0, {
+        action: "renameSub",
+        id: "food",
+        sub: "三餐",
+        name: "外食",
+      })
+    ).status,
+    503,
+  );
+  assert.equal((await catalog()).version, 0);
+  assert.equal((await call(list, "GET")).data.entries[0].subcategory, "三餐");
+});
+test("a category archived during entry save cannot slip through validation", async () => {
+  const originalBatch = database.batch.bind(database);
+  let intercept = true;
+  database.batch = async (statements: any[]) => {
+    if (
+      intercept &&
+      statements[0].sql.includes("INSERT INTO household_ledger_operations")
+    ) {
+      intercept = false;
+      await categoryChange(0, { action: "archive", id: "food" });
+    }
+    return originalBatch(statements);
+  };
+  assert.equal((await save()).status, 409);
+  assert.equal((await call(list, "GET")).data.entries.length, 0);
+});
+test("legacy meal names remain on old records but are not offered for new entries", async () => {
+  const row = (await save()).data.entries[0];
+  database.db
+    .prepare(
+      "UPDATE household_ledger_entries SET subcategory='早餐' WHERE id=?",
+    )
+    .run(row.id);
+  assert.ok(
+    (await catalog()).categories
+      .find((c: any) => c.id === "food")
+      .archivedSubs.includes("早餐"),
+  );
+  assert.equal(
+    (
+      await call(
+        update,
+        "PUT",
+        {
+          version: 1,
+          entry: entry({ subcategory: "早餐", memo: "old record" }),
+        },
+        { id: row.id },
+      )
+    ).status,
+    200,
+  );
+  assert.equal((await save([entry({ subcategory: "早餐" })])).status, 400);
 });

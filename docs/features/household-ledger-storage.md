@@ -27,8 +27,11 @@ status: local-verified
 | PUT `/api/household-ledger/entries/:id` | entry 及 version；條件更新避免多人靜默覆寫，衝突回 409；新增者保持，最後修改者取驗證身分。 |
 | DELETE `/api/household-ledger/entries/:id?version=N` | 版本不符或已刪除回 409；不誤刪別人的新版本。 |
 | GET `/api/household-ledger/fx?currency=JPY&date=YYYY-MM-DD` | 取得非未來消費日到台幣的匯率草稿；同幣別／日期快取一小時。 |
+| GET／PUT `/api/household-ledger/categories` | 全家共用類別設定、版本衝突處理、新增／改名／停用／恢復；見[分類契約](household-ledger-categories.md)。 |
 
 migration `0021_create_household_ledger.sql` 只新增 `household_ledger_entries`、`household_ledger_fx_quotes`、`household_ledger_operations`、`household_ledger_state` 及索引。沒有舊表讀寫。原有投資／價格／設定 API（含 QuantDinger 契約）未改。
+
+`0022_create_household_categories.sql` 追加 `household_ledger_categories`，保存家庭獨立分類設定；沒有修改已存在的 0021 migration。部署此版本前必須先套用 0022；目前只在本機套用。
 
 ## 匯率評估與保存
 
@@ -69,6 +72,6 @@ WRANGLER_LOG_PATH=/private/tmp/kidsledger-wrangler.log wrangler d1 execute house
 2. 遠端資料異動前完成備份／還原確認；分別在確認隔離的環境執行新增 migration，不能把本機通過當已上線。
 3. 設定伺服器 `HOUSEHOLD_LEDGER_MEMBERS` 及固定家庭 ID。兩個真實 email 已由使用者提供，準備於 git 忽略的私有 `.dev.vars.household-ledger`；此檔不會自動上傳到 Cloudflare。公開文件不複製名單。
 4. 用兩位真實成員及實體 iPhone 驗證登入、存取、跨裝置更新、鍵盤／安全區、儲存失敗與匯率來源；再做舊功能真實 smoke test。
-5. AI 影像解析、獨立匯出／還原及空分類自訂設定的長期管理仍未完成。現有自訂小類隨已儲存帳目共享，尚無獨立分類設定表。
+5. AI 影像解析及獨立匯出／還原仍未完成。類別設定已另以 0022 保存，新建空類別也可跨裝置共享；須隨帳目一起納入後續匯出／還原。
 
 技術參考：[D1 batch 交易語意](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch)、[Google OAuth access token](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow#callinganapi)。檢查結果見[本機驗證紀錄](../qa/household-ledger-storage-review.md)。
