@@ -1,0 +1,11 @@
+# Local acceptance only. This ID is deliberately unrelated to the production DB.
+name = "kidsledger-household-local"
+compatibility_date = "2026-03-26"
+pages_build_output_dir = "dist"
+[vars]
+HOUSEHOLD_LEDGER_MEMBERS = "alice@example.test,bob@example.test"
+HOUSEHOLD_LEDGER_ID = "local-test-family"
+[[d1_databases]]
+binding = "DB"
+database_name = "household-acceptance-only"
+database_id = "00000000-0000-0000-0000-000000000021"

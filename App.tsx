@@ -1,4 +1,7 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { APP_NAVIGATION } from './app/navigation';
+import { HouseholdLedgerBoundary } from './features/household-ledger/Boundary';
+const HouseholdLedgerPage = lazy(() => import('./features/household-ledger/HouseholdLedgerPage'));
 import { Transaction, Investment, Child, UserProfile, TransactionType, AppSettings, Price, FamilyCashRecord, FamilyCashType, CalendarConnectionStatus, CalendarMember, GoogleCalendarOption, CalendarEventSummary, CalendarEventDraft } from './types';
 import TransactionForm from './components/TransactionForm';
 import InvestmentRecord from './components/InvestmentRecord';
@@ -78,7 +81,7 @@ const normalizeChild = (child: Child): Child => {
 };
 
 const USER_STORAGE_KEY = 'kidsledger_user';
-const APP_TABS = ['DASHBOARD', 'INVESTMENTS', 'FAMILY_CASH', 'CALENDAR'] as const;
+const APP_TABS = APP_NAVIGATION.map(item => item.id);
 const DEFAULT_ACTIVE_TAB = 'CALENDAR';
 const DEFAULT_IDLE_LOCK_MINUTES = 10;
 const APP_LOCK_SESSION_KEY = 'kidsledger_app_lock_session';
@@ -3528,18 +3531,11 @@ const App: React.FC = () => {
         </div>
         
         <nav className="flex-1 p-6 space-y-3">
-          <button onClick={() => setActiveTab('DASHBOARD')} className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold transition-all ${activeTab === 'DASHBOARD' ? 'bg-blue-50 text-blue-600 shadow-sm' : 'text-slate-500 hover:bg-slate-50'}`}>
-            <BarChart3 className="w-6 h-6" /> 帳務總覽
-          </button>
-          <button onClick={() => setActiveTab('INVESTMENTS')} className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold transition-all ${activeTab === 'INVESTMENTS' ? 'bg-orange-50 text-orange-600 shadow-sm' : 'text-slate-500 hover:bg-slate-50'}`}>
-            <PiggyBank className="w-6 h-6" /> 股票投資
-          </button>
-          <button onClick={() => setActiveTab('FAMILY_CASH')} className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold transition-all ${activeTab === 'FAMILY_CASH' ? 'bg-emerald-50 text-emerald-600 shadow-sm' : 'text-slate-500 hover:bg-slate-50'}`}>
-            <Wallet className="w-6 h-6" /> 家庭現金
-          </button>
-          <button onClick={() => setActiveTab('CALENDAR')} className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold transition-all ${activeTab === 'CALENDAR' ? 'bg-violet-50 text-violet-600 shadow-sm' : 'text-slate-500 hover:bg-slate-50'}`}>
-            <CalendarDays className="w-6 h-6" /> 家庭行事曆
-          </button>
+          {APP_NAVIGATION.map(({id,label,icon:Icon,activeClass}) => (
+            <button key={id} onClick={() => setActiveTab(id)} className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold transition-all ${activeTab === id ? activeClass + ' shadow-sm' : 'text-slate-500 hover:bg-slate-50'}`}>
+              <Icon className="w-6 h-6" /> {label}
+            </button>
+          ))}
         </nav>
 
         <div className="p-6 mt-auto space-y-4 pb-8">
@@ -3565,11 +3561,13 @@ const App: React.FC = () => {
         </div>
       </aside>
 
-      <main className="flex-1 h-screen overflow-y-auto overflow-x-hidden">
-        <header className="sticky top-0 bg-white/70 backdrop-blur-xl border-b border-slate-200/50 p-4 z-20">
+      <main className={`flex-1 h-screen overflow-x-hidden ${activeTab === 'HOUSEHOLD_LEDGER' ? 'flex flex-col overflow-y-hidden' : 'overflow-y-auto'}`}>
+        <header className="sticky top-0 shrink-0 bg-white/70 backdrop-blur-xl border-b border-slate-200/50 p-4 z-20">
           <div className="w-full px-4 md:px-6">
             <div className="flex items-center justify-between gap-3">
-              {activeTab === 'FAMILY_CASH' ? (
+              {activeTab === 'HOUSEHOLD_LEDGER' ? (
+                <div className="flex-1 text-teal-700 px-5 py-4"><p className="font-black">家庭共同帳本</p><p className="text-xs">全家生活收支 · 統一台幣</p></div>
+              ) : activeTab === 'FAMILY_CASH' ? (
                 <div className="flex-1 flex items-center bg-emerald-50 px-5 py-4 rounded-[1.5rem] border border-emerald-100 text-emerald-700">
                   <Wallet className="w-5 h-5 mr-3" />
                   <div>
@@ -3616,6 +3614,7 @@ const App: React.FC = () => {
               </button>
 
               <div
+                style={activeTab === 'HOUSEHOLD_LEDGER' ? {display: 'none'} : undefined}
                 className={`hidden lg:flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border ${syncStatus === 'success' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : syncStatus === 'error' ? 'bg-rose-50 text-rose-600 border-rose-100' : 'bg-amber-50 text-amber-600 border-amber-100'}`}
                 title={syncError || ''}
               >
@@ -3624,7 +3623,7 @@ const App: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex justify-end mt-4 lg:hidden">
+            <div className="flex justify-end mt-4 lg:hidden" style={activeTab === 'HOUSEHOLD_LEDGER' ? {display: 'none'} : undefined}>
               <div
                 className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border ${syncStatus === 'success' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : syncStatus === 'error' ? 'bg-rose-50 text-rose-600 border-rose-100' : 'bg-amber-50 text-amber-600 border-amber-100'}`}
                 title={syncError || ''}
@@ -3636,14 +3635,16 @@ const App: React.FC = () => {
           </div>
         </header>
 
-        {syncError && (
+        {syncError && activeTab !== 'HOUSEHOLD_LEDGER' && (
           <div className="mx-6 md:mx-10 mt-4 bg-rose-50 border border-rose-200 rounded-2xl px-4 py-3 text-rose-700 text-sm font-bold">
             雲端同步失敗：{syncError}
           </div>
         )}
 
-        <div className="w-full px-4 sm:px-6 md:px-10 py-6 sm:py-10 pb-32 overflow-x-hidden">
-          {activeTab === 'DASHBOARD' ? (
+        <div className={activeTab === 'HOUSEHOLD_LEDGER' ? 'flex-1 min-h-0 w-full px-2 md:px-6 py-2' : 'w-full px-4 sm:px-6 md:px-10 py-6 sm:py-10 pb-32 overflow-x-hidden'}>
+          {activeTab === 'HOUSEHOLD_LEDGER' ? (
+            !isAppLocked && <HouseholdLedgerBoundary key={user.email}><Suspense fallback={<p>正在開啟家庭帳本…</p>}><HouseholdLedgerPage key={user.email} getAccessToken={async () => user.expiresAt && user.expiresAt > Date.now() + 60000 ? user.accessToken : refreshGoogleAccessToken('')} /></Suspense></HouseholdLedgerBoundary>
+          ) : activeTab === 'DASHBOARD' ? (
             <div className="space-y-10">
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                 <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-8 rounded-[2.5rem] text-white shadow-xl">
@@ -4829,42 +4830,11 @@ const App: React.FC = () => {
           </div>
 
           <div className="space-y-3">
-            <button
-              onClick={() => {
-                setActiveTab('DASHBOARD');
-                setMobileMenuOpen(false);
-              }}
-              className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold transition-all ${activeTab === 'DASHBOARD' ? 'bg-blue-50 text-blue-600' : 'text-slate-500 bg-slate-50'}`}
-            >
-              <BarChart3 className="w-5 h-5" /> 帳務總覽
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('INVESTMENTS');
-                setMobileMenuOpen(false);
-              }}
-              className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold transition-all ${activeTab === 'INVESTMENTS' ? 'bg-orange-50 text-orange-600' : 'text-slate-500 bg-slate-50'}`}
-            >
-              <PiggyBank className="w-5 h-5" /> 股票投資
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('FAMILY_CASH');
-                setMobileMenuOpen(false);
-              }}
-              className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold transition-all ${activeTab === 'FAMILY_CASH' ? 'bg-emerald-50 text-emerald-600' : 'text-slate-500 bg-slate-50'}`}
-            >
-              <Wallet className="w-5 h-5" /> 家庭現金
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('CALENDAR');
-                setMobileMenuOpen(false);
-              }}
-              className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold transition-all ${activeTab === 'CALENDAR' ? 'bg-violet-50 text-violet-600' : 'text-slate-500 bg-slate-50'}`}
-            >
-              <CalendarDays className="w-5 h-5" /> 家庭行事曆
-            </button>
+            {APP_NAVIGATION.map(({id,label,icon:Icon,activeClass}) => (
+              <button key={id} onClick={() => {setActiveTab(id);setMobileMenuOpen(false);}} className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold transition-all ${activeTab === id ? activeClass : 'text-slate-500 bg-slate-50'}`}>
+                <Icon className="w-5 h-5" /> {label}
+              </button>
+            ))}
           </div>
 
           <div className="mt-auto space-y-3">

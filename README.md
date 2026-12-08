@@ -17,12 +17,12 @@ KidsLedger is a shared family website built with React, Vite, Cloudflare Pages F
 
 - Current feature inventory and boundaries: [docs/feature-map.md](docs/feature-map.md)
 - Staged modularization plan: [docs/modularization-plan.md](docs/modularization-plan.md)
-- Planned independent household ledger: [docs/features/household-ledger.md](docs/features/household-ledger.md)
+- Independent household ledger: [docs/features/household-ledger.md](docs/features/household-ledger.md)
 - Authorized team workflow and role settings: [docs/team-workflow.md](docs/team-workflow.md)
 
 Secondbrain keeps one project cockpit, a feature map, and focused notes for features under active development. Engineering specifications stay in this repository. Adding a family feature does not require a new project by default.
 
-The household ledger has an [interactive prototype](docs/prototypes/household-ledger.html) and a [recording review](docs/features/household-ledger-reference-review.md). It is not integrated into the app or connected to a database. The documents above distinguish existing code from the target module structure.
+The household ledger has an [interactive prototype](docs/prototypes/household-ledger.html) and a [recording review](docs/features/household-ledger-reference-review.md). Its independent React module, authenticated CRUD API, additive D1 schema and historical FX snapshots are now implemented and locally checked. Remote schema, membership configuration, staging isolation and deployment are pending; receipt AI is still a prototype. See the [storage and FX contract](docs/features/household-ledger-storage.md) and [verification report](docs/qa/household-ledger-storage-review.md).
 
 ## Project Baseline
 
@@ -179,6 +179,10 @@ Optional runtime pieces:
   Required to encrypt the stored Google Calendar refresh token inside D1.
 - `OPENAI_API_KEY`
   Required for financial advice and calendar AI assistant features.
+- `HOUSEHOLD_LEDGER_MEMBERS`
+  Comma-separated verified Google member emails for the independent household ledger. Server-only; requests fail closed until configured. Do not put this in VITE variables.
+- `HOUSEHOLD_LEDGER_ID`
+  Stable server-only family scope; defaults to `family`. See the household storage contract before changing it.
 - `TELEGRAM_TOKEN_SECRET`
   Optional. If omitted, Telegram bot tokens will be encrypted with `GOOGLE_CALENDAR_TOKEN_SECRET`.
 - `TELEGRAM_JOB_SECRET`

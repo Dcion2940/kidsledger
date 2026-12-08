@@ -1,0 +1,127 @@
+import {
+  LedgerEnv,
+  ApiError,
+  authenticate,
+  body,
+  digest,
+  entryFromRow,
+  json,
+  normalizeEntry,
+  safe,
+  advanceRevision,
+} from "../_shared";
+
+export const onRequestGet: PagesFunction<LedgerEnv> = ({ request, env }) =>
+  safe(async () => {
+    const actor = await authenticate(request, env),
+      offsetText = new URL(request.url).searchParams.get("offset") || "0";
+    if (!/^\d{1,7}$/.test(offsetText)) throw new ApiError(400, "分頁參數錯誤");
+    const [revision, result] = await env.DB.batch([
+      env.DB.prepare(
+        "SELECT revision FROM household_ledger_state WHERE household_id = ?",
+      ).bind(actor.household),
+      env.DB.prepare(
+        "SELECT * FROM household_ledger_entries WHERE household_id = ? ORDER BY date DESC,id DESC LIMIT 500 OFFSET ?",
+      ).bind(actor.household, Number(offsetText)),
+    ]);
+    return json(200, {
+      ok: true,
+      revision: (revision.results[0] as { revision?: number })?.revision || 0,
+      entries: result.results.map(entryFromRow),
+      nextOffset:
+        result.results.length === 500 ? Number(offsetText) + 500 : null,
+    });
+  });
+
+export const onRequestPost: PagesFunction<LedgerEnv> = ({ request, env }) =>
+  safe(async () => {
+    const actor = await authenticate(request, env),
+      payload = await body(request);
+    if (
+      typeof payload.operationKey !== "string" ||
+      !/^[-\w]{8,80}$/.test(payload.operationKey) ||
+      !Array.isArray(payload.entries) ||
+      payload.entries.length < 1 ||
+      payload.entries.length > 100
+    )
+      throw new ApiError(400, "批次資料格式錯誤（每次 1–100 筆）");
+    const key = payload.operationKey,
+      hash = await digest(JSON.stringify(payload.entries));
+    const replay = async () => {
+      const prior = await env.DB.prepare(
+        "SELECT * FROM household_ledger_operations WHERE household_id = ? AND operation_key = ?",
+      )
+        .bind(actor.household, key)
+        .first<{ payload_hash: string; entry_ids: string }>();
+      if (!prior) return null;
+      if (prior.payload_hash !== hash)
+        throw new ApiError(409, "同一儲存編號已使用於不同資料，請重新開啟記帳");
+      const ids = JSON.parse(prior.entry_ids) as string[];
+      const entries = await env.DB.prepare(
+        "SELECT * FROM household_ledger_entries WHERE household_id = ? AND batch_id = ?",
+      )
+        .bind(actor.household, key)
+        .all();
+      return json(200, {
+        ok: true,
+        entries: entries.results.map(entryFromRow),
+        replayed: true,
+        savedCount: ids.length,
+      });
+    };
+    const prior = await replay();
+    if (prior) return prior;
+    const entries = [];
+    for (const entry of payload.entries)
+      entries.push(await normalizeEntry(entry, env));
+    const now = new Date().toISOString(),
+      ids = entries.map(() => crypto.randomUUID());
+    const statements = [
+      env.DB.prepare(
+        "INSERT INTO household_ledger_operations (household_id,operation_key,payload_hash,entry_ids,created_at) VALUES (?,?,?,?,?)",
+      ).bind(actor.household, key, hash, JSON.stringify(ids), now),
+    ];
+    entries.forEach((e, i) =>
+      statements.push(
+        env.DB.prepare(
+          `INSERT INTO household_ledger_entries (id,household_id,date,kind,category,subcategory,memo,original_currency,original_minor,twd_cents,fx_json,batch_id,version,created_by,updated_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?)`,
+        ).bind(
+          ids[i],
+          actor.household,
+          e.date,
+          e.type,
+          e.category,
+          e.subcategory,
+          e.memo,
+          e.originalCurrency,
+          e.originalMinor,
+          e.twdCents,
+          JSON.stringify(e.fx),
+          key,
+          actor.email,
+          actor.email,
+          now,
+          now,
+        ),
+      ),
+    );
+    statements.push(advanceRevision(env, actor.household));
+    try {
+      await env.DB.batch(statements);
+    } catch (error) {
+      const committed = await replay();
+      if (committed) return committed;
+      throw error;
+    }
+    const stored = await env.DB.prepare(
+      "SELECT * FROM household_ledger_entries WHERE household_id = ? AND batch_id = ?",
+    )
+      .bind(actor.household, key)
+      .all();
+    return json(201, {
+      ok: true,
+      entries: stored.results.map(entryFromRow),
+      replayed: false,
+      savedCount: ids.length,
+    });
+  });

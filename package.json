@@ -10,6 +10,8 @@
     "dev": "vite",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "npm run typecheck && npm run build",
+    "check:household-functions": "tsc -p tsconfig.household-functions.json",
+    "test:household": "node scripts/test-household-ledger.mjs",
     "build": "vite build",
     "build:pages": "npm run build",
     "build:gh": "VITE_BASE_PATH=/kidsledger/ vite build",
@@ -20,15 +22,18 @@
     "deploy:pages": "wrangler pages deploy dist --project-name kidsledger --branch main"
   },
   "dependencies": {
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
     "@google/genai": "^1.40.0",
     "lucide-react": "^0.563.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
     "recharts": "^3.7.0",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
     "@types/node": "^22.14.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.0.0",
     "gh-pages": "^6.3.0",
     "typescript": "~5.8.2",
