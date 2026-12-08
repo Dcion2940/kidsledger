@@ -2261,6 +2261,11 @@ const App: React.FC = () => {
       tokenClientRef.current = window.google.accounts.oauth2.initTokenClient({
         client_id: googleClientId,
         scope: 'https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile',
+        error_callback: () => {
+          const error = new Error('Google 登入視窗未開啟或已關閉，請按重新登入後再試');
+          pendingTokenRequestRef.current?.reject(error);
+          if (!isSilentAuthRef.current) setAuthError(error.message);
+        },
         callback: async (tokenResponse: any) => {
           const isSilentAuth = isSilentAuthRef.current;
 
@@ -2291,7 +2296,7 @@ const App: React.FC = () => {
       });
 
       const isExpired = !user?.expiresAt || user.expiresAt < Date.now() + 60_000;
-      if (isExpired) {
+      if (isExpired && activeTab !== 'HOUSEHOLD_LEDGER') {
         refreshGoogleAccessToken('').catch(() => {
           // 靜默刷新失敗時，保留現況，讓使用者在需要時手動重新登入。
         });
@@ -3656,7 +3661,10 @@ const App: React.FC = () => {
 
         <div className={activeTab === 'HOUSEHOLD_LEDGER' ? 'flex-1 min-h-0 w-full px-2 md:px-6 py-2' : 'w-full px-4 sm:px-6 md:px-10 py-6 sm:py-10 pb-32 overflow-x-hidden'}>
           {activeTab === 'HOUSEHOLD_LEDGER' ? (
-            !isAppLocked && <HouseholdLedgerBoundary key={user.email}><Suspense fallback={<p>正在開啟家庭帳本…</p>}><HouseholdLedgerPage key={user.email} getAccessToken={async () => user.expiresAt && user.expiresAt > Date.now() + 60000 ? user.accessToken : refreshGoogleAccessToken('')} /></Suspense></HouseholdLedgerBoundary>
+            !isAppLocked && <HouseholdLedgerBoundary key={user.email}><Suspense fallback={<p>正在開啟家庭帳本…</p>}><HouseholdLedgerPage key={user.email} sessionExpiresAt={user.expiresAt} onReconnect={async () => { await refreshGoogleAccessToken('consent'); }} getAccessToken={async () => {
+              if (!user.expiresAt || user.expiresAt <= Date.now() + 60000) throw new Error('Google 登入已過期，請按「重新登入 Google」');
+              return user.accessToken;
+            }} /></Suspense></HouseholdLedgerBoundary>
           ) : activeTab === 'DASHBOARD' ? (
             <div className="space-y-10">
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">

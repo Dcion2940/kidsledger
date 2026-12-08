@@ -57,9 +57,16 @@ const emptyDraft = (): Draft => ({
 });
 export default function HouseholdLedgerPage({
   getAccessToken,
+  onReconnect,
+  sessionExpiresAt,
 }: {
   getAccessToken: () => Promise<string>;
+  onReconnect?: () => Promise<void>;
+  sessionExpiresAt?: number;
 }) {
+  const seenSession = useRef(sessionExpiresAt);
+  const [reconnecting, setReconnecting] = useState(false);
+  const reconnectingRef = useRef(false);
   const tokenRef = useRef(getAccessToken);
   tokenRef.current = getAccessToken;
   const lifetime = useRef(new AbortController());
@@ -180,6 +187,25 @@ export default function HouseholdLedgerPage({
       window.removeEventListener("focus", focus);
     };
   }, [api]);
+  useEffect(() => {
+    if (seenSession.current !== sessionExpiresAt) {
+      seenSession.current = sessionExpiresAt;
+      void load();
+    }
+  }, [sessionExpiresAt]);
+  async function reconnect() {
+    if (!onReconnect || reconnectingRef.current) return;
+    reconnectingRef.current = true;
+    setReconnecting(true);
+    try {
+      await onReconnect();
+    } catch (e) {
+      if (mounted.current) setError(report(e));
+    } finally {
+      reconnectingRef.current = false;
+      if (mounted.current) setReconnecting(false);
+    }
+  }
   useEffect(() => {
     contentRef.current?.scrollTo({ top: 0 });
   }, [tab, !!draft, detail?.id, selected, managerOpen, receiptOpen]);
@@ -729,6 +755,14 @@ export default function HouseholdLedgerPage({
               <button onClick={() => load()} disabled={loading}>
                 重新讀取
               </button>
+              {onReconnect && (
+                <button
+                  onClick={() => void reconnect()}
+                  disabled={reconnecting}
+                >
+                  {reconnecting ? "等待 Google 登入…" : "重新登入 Google"}
+                </button>
+              )}
             </div>
           )}
           {!loaded && !error && <p className="hl-empty">正在讀取家庭帳本…</p>}

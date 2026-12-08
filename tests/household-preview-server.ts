@@ -192,7 +192,7 @@ createServer(async (req, res) => {
         let data: any = readFileSync(file);
         if (index && url.pathname.startsWith("/__fixture/")) {
           const who = url.pathname === "/__fixture/bob" ? "bob" : "alice";
-          const bootstrap = `<script>localStorage.setItem('kidsledger_user',JSON.stringify({name:'測試 ${who}',email:'${who}@example.test',picture:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E',accessToken:'${who}',expiresAt:Date.now()+86400000}));localStorage.setItem('kidsledger_last_active_tab_${who}@example.test','HOUSEHOLD_LEDGER');localStorage.setItem('kidsledger_device_app_lock_preferences_v1',JSON.stringify({'${who}@example.test':{requireAppUnlock:false}}));</script>`;
+          const bootstrap = `<script>localStorage.setItem('kidsledger_user',JSON.stringify({name:'測試 ${who}',email:'${who}@example.test',picture:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E',accessToken:'${who}',expiresAt:${url.pathname === "/__fixture/expired" ? "Date.now()-1000" : "Date.now()+86400000"}}));localStorage.setItem('kidsledger_last_active_tab_${who}@example.test','HOUSEHOLD_LEDGER');localStorage.setItem('kidsledger_device_app_lock_preferences_v1',JSON.stringify({'${who}@example.test':{requireAppUnlock:false}}));</script>`;
           data = data
             .toString()
             .replace("<head>", "<head>" + bootstrap)
