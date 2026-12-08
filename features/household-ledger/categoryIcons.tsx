@@ -99,8 +99,38 @@ const icons = {
   bonus: Gift,
   "other-income": Wallet,
 };
-export const categoryIcon = (id: string) =>
-  icons[id as keyof typeof icons] || Tag;
+const majorTones: Record<keyof typeof icons, string> = {
+  food: "sand",
+  shopping: "coral",
+  transport: "blue",
+  housing: "clay",
+  daily: "lavender",
+  learning: "mint",
+  social: "coral",
+  fun: "lavender",
+  beauty: "coral",
+  travel: "blue",
+  health: "mint",
+  subscription: "blue",
+  baby: "sand",
+  salary: "mint",
+  bonus: "sand",
+  "other-income": "lavender",
+};
+export function CategoryGlyph({ id }: { id: string }) {
+  const key = id as keyof typeof icons;
+  const Icon = Object.hasOwn(icons, id) ? icons[key] : Tag;
+  const tone = Object.hasOwn(majorTones, id) ? majorTones[key] : "lavender";
+  return (
+    <span
+      className={`hl-icon hl-soft-icon hl-major-icon hl-tone-${tone}`}
+      data-icon={Object.hasOwn(icons, id) ? id : "custom"}
+      aria-hidden="true"
+    >
+      <Icon strokeWidth={1.8} />
+    </span>
+  );
+}
 
 // All glyphs share native SVG geometry and the approved soft two-tone palette.
 function DetailGlyph({ kind }: { kind: string }) {

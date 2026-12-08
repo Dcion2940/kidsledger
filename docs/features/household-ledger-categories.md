@@ -65,3 +65,9 @@ status: local-verified
 - 純資料對照在 `features/household-ledger/subcategoryIcons.ts`，繪圖在 `categoryIcons.tsx`，配色在模組 CSS。既有 catalog 無圖示資料時讀取補齊，不改帳目或增加 SQL migration；正常分類保存時帶入 `subIcons`。
 - 小類改名移轉原圖示鍵，停用／恢復保留鍵。新增自訂小類依已知名稱／詞彙配圖，無法辨認則使用柔色標籤；本輪未加入手動圖示選擇器。
 - 本機檢查見[圖示檢查紀錄](../qa/household-ledger-icons-review.md)。原預覽帳目保留，未推送／部署或變更遠端資料。
+
+### 大類風格統一
+
+- 使用者確認小類效果後，要求大類也採 A。13 個預設支出大類、3 個收入大類與自訂大類的備用標籤，統一使用同套柔色底／線色、1.8 線寬及主形狀填色。
+- `CategoryGlyph` 共用於記一筆大類格、小類面板「不選小類」列與管理頁大類標題；大類按穩定 ID 配圖／色，不因改名改變。選中以同色外框標示，保留語意底色；設定／新增等操作圖示維持中性。
+- 僅前端顯示變更，不改分類資料、金額、匯率或 API；[大類圖示檢查](../qa/household-ledger-major-icons-review.md)通過，尚未部署。

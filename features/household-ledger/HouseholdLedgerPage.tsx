@@ -34,7 +34,7 @@ import {
 import "./household-ledger.css";
 import SubcategorySheet from "./SubcategorySheet";
 import CategoryManager from "./CategoryManager";
-import { categoryIcon } from "./categoryIcons";
+import { CategoryGlyph } from "./categoryIcons";
 
 type Tab = "home" | "bills" | "reports";
 type Draft = EntryInput & {
@@ -783,7 +783,6 @@ export default function HouseholdLedgerPage({
                         isIncomeCategory(c.id) === (draft.type === "INCOME"),
                     )
                     .map((c) => {
-                      const Icon = categoryIcon(c.id);
                       return (
                         <button
                           key={c.id}
@@ -795,9 +794,7 @@ export default function HouseholdLedgerPage({
                             setSheetCategory(c.id);
                           }}
                         >
-                          <span className="hl-icon">
-                            <Icon />
-                          </span>
+                          <CategoryGlyph id={c.id} />
                           {c.name}
                         </button>
                       );

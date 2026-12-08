@@ -1038,3 +1038,8 @@
 #household-ledger-runtime .hl-soft-icon svg > :first-child {
   fill: color-mix(in srgb, var(--hl-icon-ink) 17%, var(--hl-icon-plate));
 }
+
+#household-ledger-runtime .hl-category[aria-pressed="true"] .hl-major-icon {
+  background: var(--hl-icon-plate);
+  box-shadow: 0 0 0 2px var(--hl-icon-ink);
+}

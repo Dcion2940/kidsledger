@@ -1,0 +1,169 @@
+{
+  "results": [
+    {
+      "name": "13 expense majors use soft two-tone",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "3 income majors use soft two-tone",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "selected major retains its palette and visible outline 390",
+      "status": "PASS",
+      "evidence": {
+        "color": "rgb(149, 109, 63)",
+        "plate": "rgb(240, 228, 212)",
+        "ring": "rgb(149, 109, 63) 0px 0px 0px 2px"
+      }
+    },
+    {
+      "name": "sheet parent matches major palette 390",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "manager parent and all subcategories share soft style 390",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "selected major retains its palette and visible outline 320",
+      "status": "PASS",
+      "evidence": {
+        "color": "rgb(237, 198, 141)",
+        "plate": "rgb(74, 59, 43)",
+        "ring": "rgb(237, 198, 141) 0px 0px 0px 2px"
+      }
+    },
+    {
+      "name": "sheet parent matches major palette 320",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "manager parent and all subcategories share soft style 320",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "custom major has a safe matching soft fallback",
+      "status": "PASS",
+      "evidence": true
+    }
+  ],
+  "expense": [
+    {
+      "id": "food",
+      "color": "rgb(149, 109, 63)",
+      "background": "rgb(240, 228, 212)",
+      "stroke": "1.8"
+    },
+    {
+      "id": "shopping",
+      "color": "rgb(174, 105, 91)",
+      "background": "rgb(244, 225, 220)",
+      "stroke": "1.8"
+    },
+    {
+      "id": "transport",
+      "color": "rgb(95, 140, 154)",
+      "background": "rgb(224, 237, 241)",
+      "stroke": "1.8"
+    },
+    {
+      "id": "housing",
+      "color": "rgb(141, 96, 72)",
+      "background": "rgb(238, 224, 216)",
+      "stroke": "1.8"
+    },
+    {
+      "id": "daily",
+      "color": "rgb(112, 125, 166)",
+      "background": "rgb(229, 231, 242)",
+      "stroke": "1.8"
+    },
+    {
+      "id": "learning",
+      "color": "rgb(101, 131, 67)",
+      "background": "rgb(227, 237, 221)",
+      "stroke": "1.8"
+    },
+    {
+      "id": "social",
+      "color": "rgb(174, 105, 91)",
+      "background": "rgb(244, 225, 220)",
+      "stroke": "1.8"
+    },
+    {
+      "id": "fun",
+      "color": "rgb(112, 125, 166)",
+      "background": "rgb(229, 231, 242)",
+      "stroke": "1.8"
+    },
+    {
+      "id": "beauty",
+      "color": "rgb(174, 105, 91)",
+      "background": "rgb(244, 225, 220)",
+      "stroke": "1.8"
+    },
+    {
+      "id": "travel",
+      "color": "rgb(95, 140, 154)",
+      "background": "rgb(224, 237, 241)",
+      "stroke": "1.8"
+    },
+    {
+      "id": "health",
+      "color": "rgb(101, 131, 67)",
+      "background": "rgb(227, 237, 221)",
+      "stroke": "1.8"
+    },
+    {
+      "id": "subscription",
+      "color": "rgb(95, 140, 154)",
+      "background": "rgb(224, 237, 241)",
+      "stroke": "1.8"
+    },
+    {
+      "id": "baby",
+      "color": "rgb(149, 109, 63)",
+      "background": "rgb(240, 228, 212)",
+      "stroke": "1.8"
+    }
+  ],
+  "income": [
+    {
+      "id": "salary",
+      "color": "rgb(101, 131, 67)",
+      "background": "rgb(227, 237, 221)",
+      "stroke": "1.8"
+    },
+    {
+      "id": "bonus",
+      "color": "rgb(149, 109, 63)",
+      "background": "rgb(240, 228, 212)",
+      "stroke": "1.8"
+    },
+    {
+      "id": "other-income",
+      "color": "rgb(112, 125, 166)",
+      "background": "rgb(229, 231, 242)",
+      "stroke": "1.8"
+    }
+  ],
+  "exceptions": [],
+  "sourceSha256": {
+    "features/household-ledger/categoryIcons.tsx": "a7fcd7a5607a8471cba64de4eb6b40fa5d932c0b04f1e4cb59c8b2038b2cf06f",
+    "features/household-ledger/SubcategorySheet.tsx": "ee0d7f07f8e511717a7aaa9bee928e830a9a7ed3a514c78814435a3786f168c5",
+    "features/household-ledger/CategoryManager.tsx": "b053c9ca4fd11491fc5a033620a41f81a2cab1553e5eb9a743d0f7a149912449",
+    "features/household-ledger/HouseholdLedgerPage.tsx": "dce0b0e9e2d4d5c74d8f2c9ab8f5b6ee4f85595b5574ceb6c57b59eaeeb661ad",
+    "features/household-ledger/household-ledger.css": "7448e001595fb515a80d546c9049055799e83789b5da5a50c0609d5c017e4eae"
+  },
+  "previewEntries": {
+    "count": 2,
+    "sha256": "bdaa4837f7aa875a0e0baacc050bca24bdd76c437e1bd1638bdef6b86a57eb21"
+  }
+}

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { X, Settings, Plus, Check } from "lucide-react";
 import { LedgerCategory, activeSubs } from "./types";
-import { categoryIcon, SubcategoryGlyph } from "./categoryIcons";
+import { CategoryGlyph, SubcategoryGlyph } from "./categoryIcons";
 export default function SubcategorySheet({
   category,
   selected,
@@ -16,7 +16,6 @@ export default function SubcategorySheet({
   onManage: () => void;
 }) {
   const ref = useRef<HTMLElement>(null);
-  const Icon = categoryIcon(category.id);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement;
     ref.current?.querySelector<HTMLButtonElement>("button")?.focus();
@@ -76,9 +75,7 @@ export default function SubcategorySheet({
             aria-pressed={selected === ""}
             onClick={() => onSelect("")}
           >
-            <span className="hl-icon">
-              <Icon />
-            </span>
+            <CategoryGlyph id={category.id} />
             <span>{category.name}（不選小類）</span>
             {selected === "" && <Check className="hl-push" size={18} />}
           </button>

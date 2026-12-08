@@ -14,7 +14,7 @@ import {
   LedgerKind,
   isIncomeCategory,
 } from "./types";
-import { categoryIcon, SubcategoryGlyph } from "./categoryIcons";
+import { CategoryGlyph, SubcategoryGlyph } from "./categoryIcons";
 type Editor = {
   action: "add" | "rename" | "addSub" | "renameSub";
   id?: string;
@@ -140,8 +140,7 @@ export default function CategoryManager({
               (showArchived || !c.archived),
           )
           .map((category) => {
-            const Icon = categoryIcon(category.id),
-              closed = collapsed.includes(category.id);
+            const closed = collapsed.includes(category.id);
             return (
               <section className="hl-category-section" key={category.id}>
                 <div className="hl-between">
@@ -162,9 +161,7 @@ export default function CategoryManager({
                         transform: closed ? "rotate(-90deg)" : undefined,
                       }}
                     />
-                    <span className="hl-icon">
-                      <Icon />
-                    </span>
+                    <CategoryGlyph id={category.id} />
                     <span>
                       {category.name}
                       {category.archived ? "（已停用）" : ""}
