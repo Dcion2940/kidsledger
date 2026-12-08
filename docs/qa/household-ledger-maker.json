@@ -1,0 +1,301 @@
+{
+  "producer": "/root/prototype_maker",
+  "purpose": "producer self-check, not independent acceptance",
+  "sha256": "311145029aef71815440b2b6e8c65057771c4453aa823feb5dee668bf04b2a31",
+  "result": {
+    "passed": 12,
+    "total": 12,
+    "results": [
+      {
+        "name": "QA-01 maximum negative",
+        "min": "",
+        "max": "-1",
+        "accepted": false,
+        "pass": true,
+        "fields": [
+          {
+            "field": "min",
+            "value": "",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          },
+          {
+            "field": "max",
+            "value": "-1",
+            "valid": false,
+            "stepMismatch": false,
+            "rangeUnderflow": true,
+            "finite": true
+          }
+        ],
+        "formVisible": true,
+        "error": "請輸入大於或等於 0、最多兩位小數的有效金額",
+        "count": 0
+      },
+      {
+        "name": "QA-01 minimum sub-cent",
+        "min": "0.001",
+        "max": "",
+        "accepted": false,
+        "pass": true,
+        "fields": [
+          {
+            "field": "min",
+            "value": "0.001",
+            "valid": false,
+            "stepMismatch": true,
+            "rangeUnderflow": false,
+            "finite": true
+          },
+          {
+            "field": "max",
+            "value": "",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          }
+        ],
+        "formVisible": true,
+        "error": "請輸入大於或等於 0、最多兩位小數的有效金額",
+        "count": 0
+      },
+      {
+        "name": "maximum sub-cent",
+        "min": "",
+        "max": "1.234",
+        "accepted": false,
+        "pass": true,
+        "fields": [
+          {
+            "field": "min",
+            "value": "",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          },
+          {
+            "field": "max",
+            "value": "1.234",
+            "valid": false,
+            "stepMismatch": true,
+            "rangeUnderflow": false,
+            "finite": true
+          }
+        ],
+        "formVisible": true,
+        "error": "請輸入大於或等於 0、最多兩位小數的有效金額",
+        "count": 0
+      },
+      {
+        "name": "overflowing cent conversion",
+        "min": "",
+        "max": "1e308",
+        "accepted": false,
+        "pass": true,
+        "fields": [
+          {
+            "field": "min",
+            "value": "",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          },
+          {
+            "field": "max",
+            "value": "1e308",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          }
+        ],
+        "formVisible": true,
+        "error": "請輸入大於或等於 0、最多兩位小數的有效金額",
+        "count": 0
+      },
+      {
+        "name": "empty bounds",
+        "min": "",
+        "max": "",
+        "accepted": true,
+        "count": 11,
+        "pass": true,
+        "fields": [
+          {
+            "field": "min",
+            "value": "",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          },
+          {
+            "field": "max",
+            "value": "",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          }
+        ],
+        "formVisible": false,
+        "error": null
+      },
+      {
+        "name": "minimum zero",
+        "min": "0",
+        "max": "",
+        "accepted": true,
+        "count": 11,
+        "pass": true,
+        "fields": [
+          {
+            "field": "min",
+            "value": "0",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          },
+          {
+            "field": "max",
+            "value": "",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          }
+        ],
+        "formVisible": false,
+        "error": null
+      },
+      {
+        "name": "maximum zero",
+        "min": "",
+        "max": "0",
+        "accepted": true,
+        "count": 0,
+        "pass": true,
+        "fields": [
+          {
+            "field": "min",
+            "value": "",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          },
+          {
+            "field": "max",
+            "value": "0",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          }
+        ],
+        "formVisible": false,
+        "error": null
+      },
+      {
+        "name": "valid two-decimal range",
+        "min": "185.00",
+        "max": "320.00",
+        "accepted": true,
+        "count": 3,
+        "pass": true,
+        "fields": [
+          {
+            "field": "min",
+            "value": "185.00",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          },
+          {
+            "field": "max",
+            "value": "320.00",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          }
+        ],
+        "formVisible": false,
+        "error": null
+      },
+      {
+        "name": "decimal 0.29 remains valid",
+        "min": "0.29",
+        "max": "185.00",
+        "accepted": true,
+        "count": 3,
+        "pass": true,
+        "fields": [
+          {
+            "field": "min",
+            "value": "0.29",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          },
+          {
+            "field": "max",
+            "value": "185.00",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          }
+        ],
+        "formVisible": false,
+        "error": null
+      },
+      {
+        "name": "reversed valid bounds",
+        "min": "100",
+        "max": "50",
+        "accepted": false,
+        "reversed": true,
+        "pass": true,
+        "fields": [
+          {
+            "field": "min",
+            "value": "100",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          },
+          {
+            "field": "max",
+            "value": "50",
+            "valid": true,
+            "stepMismatch": false,
+            "rangeUnderflow": false,
+            "finite": true
+          }
+        ],
+        "formVisible": true,
+        "error": "最低金額不能高於最高金額",
+        "count": 0
+      },
+      {
+        "name": "clear restores complete month",
+        "pass": true
+      },
+      {
+        "name": "invalid attempt preserves previously applied range",
+        "pass": true
+      }
+    ]
+  },
+  "exceptions": []
+}

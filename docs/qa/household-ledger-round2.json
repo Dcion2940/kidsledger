@@ -1,0 +1,540 @@
+{
+  "phase": "round-2-with-resumed-independent-signoff",
+  "decision": "PASS within prototype scope",
+  "artifact": "docs/prototypes/household-ledger.html",
+  "sha256": "311145029aef71815440b2b6e8c65057771c4453aa823feb5dee668bf04b2a31",
+  "originalReviewer": "/root/acceptance_reviewer",
+  "resumedReviewer": "/root/acceptance_reviewer_resume",
+  "nativeAgentType": "acceptance_reviewer",
+  "required": {
+    "P01": "PASS",
+    "P02": "PASS",
+    "P03": "PASS",
+    "P04": "PASS",
+    "P05": "PASS",
+    "P06": "PASS",
+    "P07": "PASS",
+    "P08": "PASS",
+    "P09": "PASS",
+    "P10": "PASS",
+    "P11": "PASS",
+    "P12": "PASS"
+  },
+  "adoptedIndependentFunctional": [
+    {
+      "id": "P01",
+      "name": "示意限制、三分頁與無我的",
+      "status": "PASS",
+      "evidence": "互動預覽 · 範例資料 · 尚未連接家庭資料庫"
+    },
+    {
+      "id": "P02",
+      "name": "新增支出與三畫面總額",
+      "status": "PASS",
+      "evidence": {
+        "expectedExpense": 7047,
+        "billsCount": 12
+      }
+    },
+    {
+      "id": "P03",
+      "name": "零拒絕儲存",
+      "status": "PASS",
+      "evidence": "請輸入大於 0 的金額與有效日期"
+    },
+    {
+      "id": "P03",
+      "name": "負結果拒絕儲存",
+      "status": "PASS",
+      "evidence": "請輸入大於 0 的金額與有效日期"
+    },
+    {
+      "id": "P03",
+      "name": "未完成算式拒絕儲存",
+      "status": "PASS",
+      "evidence": "請輸入大於 0 的金額與有效日期"
+    },
+    {
+      "id": "P03",
+      "name": "空日期拒絕",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P03",
+      "name": "0.1+0.2精確",
+      "status": "PASS",
+      "evidence": "0.3"
+    },
+    {
+      "id": "P04",
+      "name": "三天以前帳目保留但不在首頁",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P04",
+      "name": "空白日期不補更早日期",
+      "status": "PASS",
+      "evidence": [
+        "12/8（週二）\n支 518\n餐飲 · 午餐\n全家午餐\n185\n日常 · 日用品\n家庭用品\n320\n餐飲 · 飲料\nQA正金額\n13",
+        "12/7（週一）\n支 0\n\n這天沒有帳目",
+        "12/6（週日）\n支 610\n購物 · 廚房用品\n補充廚房用品\n450\n餐飲 · 早餐\n早餐\n160"
+      ]
+    },
+    {
+      "id": "P05",
+      "name": "歷史月與年",
+      "status": "PASS",
+      "evidence": {
+        "yearCount": 12
+      }
+    },
+    {
+      "id": "P05",
+      "name": "跨年週一至週日",
+      "status": "PASS",
+      "evidence": "12/28 – 01/03"
+    },
+    {
+      "id": "P05",
+      "name": "單日自訂邊界",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P05",
+      "name": "反向日期範圍拒絕",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P05",
+      "name": "空期間 month",
+      "status": "PASS",
+      "evidence": "請選擇月份"
+    },
+    {
+      "id": "P05",
+      "name": "空期間 year",
+      "status": "PASS",
+      "evidence": "請輸入 2000 到 2100 的年份"
+    },
+    {
+      "id": "P05",
+      "name": "空期間 week",
+      "status": "PASS",
+      "evidence": "請選擇日期"
+    },
+    {
+      "id": "P05",
+      "name": "空期間 custom",
+      "status": "PASS",
+      "evidence": "請填寫開始與結束日期"
+    },
+    {
+      "id": "P06",
+      "name": "跨大類同名小類獨立",
+      "status": "PASS",
+      "evidence": [
+        "交通 · QA同名 0.0%\n3\n1 筆",
+        "餐飲 · QA同名 0.0%\n2\n1 筆"
+      ]
+    },
+    {
+      "id": "P08",
+      "name": "修改僅影響指定帳目",
+      "status": "PASS",
+      "evidence": {
+        "rows": 14
+      }
+    },
+    {
+      "id": "P08",
+      "name": "再記清空金額備註並保留日期分類",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P07",
+      "name": "收支分類關鍵字與金額篩選",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P07",
+      "name": "無結果空狀態",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P07",
+      "name": "反向金額拒絕",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P07",
+      "name": "負金額篩選必須拒絕",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P07",
+      "name": "小數分以下篩選應明確處理",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P09",
+      "name": "收入報表篩選與計算",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P09",
+      "name": "分類合計筆數與百分比",
+      "status": "PASS",
+      "evidence": {
+        "total": "支出\n\n6,319\n\n收入\n\n60,000\n\n結餘\n\n53,681",
+        "counts": [
+          1,
+          1,
+          1,
+          2,
+          6,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "P10",
+      "name": "矩形面積占比邊界與不重疊",
+      "status": "PASS",
+      "evidence": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 121.53821807247982,
+          "h": 180,
+          "share": 0.37980693147649947
+        },
+        {
+          "x": 121.53821807247982,
+          "y": 0,
+          "w": 85.07675265073587,
+          "h": 180,
+          "share": 0.2658648520335496
+        },
+        {
+          "x": 206.6149707232157,
+          "y": 0,
+          "w": 113.38502927678431,
+          "h": 72.27333631085305,
+          "share": 0.1422693464155721
+        },
+        {
+          "x": 206.6149707232157,
+          "y": 72.27333631085305,
+          "w": 69.13102158144237,
+          "h": 59.862797203026574,
+          "share": 0.07184681120430447
+        },
+        {
+          "x": 206.6149707232157,
+          "y": 132.13613351387963,
+          "w": 69.13102158144237,
+          "h": 47.86386648612037,
+          "share": 0.05744579838582054
+        },
+        {
+          "x": 275.74599230465805,
+          "y": 72.27333631085305,
+          "w": 44.25400769534194,
+          "h": 65.91306382509947,
+          "share": 0.05064092419686659
+        },
+        {
+          "x": 275.74599230465805,
+          "y": 138.1864001359525,
+          "w": 43.600007581617675,
+          "h": 41.813599864047475,
+          "share": 0.03165057762304162
+        },
+        {
+          "x": 319.3459998862757,
+          "y": 138.1864001359525,
+          "w": 0.6540001137242655,
+          "h": 41.813599864047475,
+          "share": 0.0004747586643456243
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "name": "單一分類面積",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "id": "P11",
+      "name": "圖形切換與下鑽不改總額",
+      "status": "PASS",
+      "evidence": true
+    }
+  ],
+  "adoptedIndependentEdge": [
+    {
+      "name": "P09 獨立以明細核算報表合計百分比",
+      "status": "PASS",
+      "evidence": {
+        "expense": 7034,
+        "income": 60000,
+        "actual": 7034,
+        "percents": 100
+      }
+    },
+    {
+      "name": "P10 空資料安全",
+      "status": "PASS"
+    },
+    {
+      "name": "P10 極小分類與大額分類安全",
+      "status": "PASS",
+      "evidence": {
+        "cells": 9,
+        "tinyLabel": "孩子 0.0%\n0.01\n1 筆"
+      }
+    }
+  ],
+  "adoptedIndependentVisual": [
+    {
+      "width": 390,
+      "scheme": "light",
+      "result": {
+        "results": [
+          {
+            "name": "home",
+            "width": 358,
+            "outside": []
+          },
+          {
+            "name": "bills",
+            "width": 358,
+            "outside": []
+          },
+          {
+            "name": "reports",
+            "width": 358,
+            "outside": []
+          },
+          {
+            "name": "treemap",
+            "width": 358,
+            "outside": []
+          },
+          {
+            "name": "entry",
+            "width": 358,
+            "outside": []
+          },
+          {
+            "name": "subcategory",
+            "width": 358,
+            "outside": []
+          },
+          {
+            "name": "filters",
+            "width": 358,
+            "outside": []
+          },
+          {
+            "name": "period",
+            "width": 358,
+            "outside": []
+          }
+        ],
+        "bodyBackground": "rgb(251, 250, 252)",
+        "textColor": "rgb(38, 52, 43)",
+        "darkMedia": false,
+        "colorScheme": "light dark"
+      }
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "result": {
+        "results": [
+          {
+            "name": "home",
+            "width": 288,
+            "outside": []
+          },
+          {
+            "name": "bills",
+            "width": 288,
+            "outside": []
+          },
+          {
+            "name": "reports",
+            "width": 288,
+            "outside": []
+          },
+          {
+            "name": "treemap",
+            "width": 288,
+            "outside": []
+          },
+          {
+            "name": "entry",
+            "width": 288,
+            "outside": []
+          },
+          {
+            "name": "subcategory",
+            "width": 288,
+            "outside": []
+          },
+          {
+            "name": "filters",
+            "width": 288,
+            "outside": []
+          },
+          {
+            "name": "period",
+            "width": 288,
+            "outside": []
+          }
+        ],
+        "bodyBackground": "rgb(23, 29, 26)",
+        "textColor": "rgb(236, 242, 237)",
+        "darkMedia": true,
+        "colorScheme": "light dark"
+      }
+    }
+  ],
+  "freshIndependentRegression": {
+    "results": [
+      {
+        "name": "QA-01 max=-1",
+        "status": "PASS",
+        "evidence": {
+          "before": {
+            "value": "-1",
+            "valid": false,
+            "rangeUnderflow": true,
+            "stepMismatch": false
+          },
+          "after": {
+            "formVisible": true,
+            "value": "-1",
+            "error": "請輸入大於或等於 0、最多兩位小數的有效金額"
+          },
+          "previousFilterCount": 3,
+          "previousExpense": 1025
+        }
+      },
+      {
+        "name": "QA-01 min=0.001",
+        "status": "PASS",
+        "evidence": {
+          "before": {
+            "value": "0.001",
+            "valid": false,
+            "rangeUnderflow": false,
+            "stepMismatch": true
+          },
+          "after": {
+            "formVisible": true,
+            "value": "0.001",
+            "error": "請輸入大於或等於 0、最多兩位小數的有效金額"
+          },
+          "previousFilterCount": 3,
+          "previousExpense": 1025
+        }
+      },
+      {
+        "name": "合法空白範圍",
+        "status": "PASS",
+        "evidence": {
+          "rows": 11
+        }
+      },
+      {
+        "name": "合法0至0範圍",
+        "status": "PASS"
+      },
+      {
+        "name": "合法精確邊界 0.29",
+        "status": "PASS",
+        "evidence": {
+          "input": "0.29",
+          "nativeValid": true,
+          "rows": 1
+        }
+      },
+      {
+        "name": "合法精確邊界 12.34",
+        "status": "PASS",
+        "evidence": {
+          "input": "12.34",
+          "nativeValid": true,
+          "rows": 1
+        }
+      },
+      {
+        "name": "反向區間拒絕且保留先前條件",
+        "status": "PASS"
+      },
+      {
+        "name": "清除後完整帳單與報表同步",
+        "status": "PASS",
+        "evidence": {
+          "expense": 7046.63,
+          "income": 60000
+        }
+      }
+    ],
+    "failures": []
+  },
+  "runtimeIntegrity": {
+    "result": {
+      "scriptMatches": true,
+      "styleMatches": true,
+      "url": "about:srcdoc"
+    },
+    "exceptions": [],
+    "network": [
+      "http://127.0.0.1:8770/",
+      "https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js"
+    ]
+  },
+  "evidenceManifest": {
+    "reviewer": "/root/acceptance_reviewer_resume",
+    "artifact": "/Users/milo/Downloads/kidsledger/docs/prototypes/household-ledger.html",
+    "artifact_sha256_start_and_end": "311145029aef71815440b2b6e8c65057771c4453aa823feb5dee668bf04b2a31",
+    "runtime_integrity": "inline script and style equal frozen file",
+    "fresh_tests": "regression-results.json: 8 PASS; integrity-results.json: scriptMatches/styleMatches true",
+    "adopted_provenance": "/root/acceptance_reviewer round2; copied without changes from /private/tmp/kidsledger-qa-round2",
+    "evidence_sha256": {
+      "integrity-results.json": "c0226d7496835114e4628c2e580ba4adf6b3c8ecd1a6054a16d33b3024c72b6e",
+      "adopted-round2-320-dark.png": "08abc2f85211c507098a71da50247ad411e062b98c0eec8deba18185465b2698",
+      "adopted-round2-edge.js": "5bb06aefa9753b63dfb9f79a7a768ab103a91273447a0c11936f618caabf9f9d",
+      "adopted-round2-functional-results.json": "e3f51297e1c307e6feba84a0e6a024501ce7a0faad26049b1568923e15ee2797",
+      "adopted-round2-edge-results.json": "b6923c1b92571254835fcd5fd43f9578ffec66b34efa68ff72e99ccc939f214b",
+      "adopted-round2-visual.js": "1be16bfd21d7754a3091a56bbcd90dbbfd2a57a6182dc4b251b06ffc1dc12319",
+      "regression.js": "2aba64ac5c867c810fdc902fa1979a7d0078bc1c8af561a89ffe2a520fa09916",
+      "adopted-round2-functional.js": "c3d69613f59b7284a6feb9f24bfa4d44998cc010d69bc4d47d308f33dddfb5b8",
+      "cdp.mjs": "a6b58593ba326faed46d7dadc6d655c1b07c99988be311c53d5cbc52deedeca4",
+      "adopted-round2-390-light.png": "20187f7e28bb14f069f1c3ca1fb6ce0f6e66b27f7b161f361d557230634f7d51",
+      "integrity.js": "663052e7c561d31ebfb9ab9fca0b27cb82b49afffa4f6a0505779b28f51f983e",
+      "regression-results.json": "f8ae0e38b0790919c7b998648ec3b9f23bf4fc04dcb068c580a85b89fb521718",
+      "adopted-round2-regression-results.json": "f8ae0e38b0790919c7b998648ec3b9f23bf4fc04dcb068c580a85b89fb521718",
+      "adopted-round2-visual-results.json": "007dd8fe3d05715df4cabaf3402618f596f790da797245c36ac03f4d898f3657"
+    }
+  },
+  "runtimeExceptions": [],
+  "excluded": "Production persistence, authorization/multiplayer, API/DB, staging isolation, export/restore, existing app regression, deploy and physical iPhone remain NOT TESTED."
+}

@@ -360,7 +360,19 @@
   function submitForm(formId) {
     const value=id=>root.querySelector('#'+id).value;
     if(formId==='hl-add-sub'){const name=value('hl-new-sub').trim();if(name&&!cat(state.subFor).subs.includes(name)){cat(state.subFor).subs.push(name);state.draft.subcategory=name;state.draft.category=state.subFor;state.subFor=null;render();}return;}
-    if(formId==='hl-filter-form'){const min=value('hl-filter-min'),max=value('hl-filter-max');if(min!==''&&max!==''&&Number(min)>Number(max)){root.querySelector('#hl-filter-error').textContent='最低金額不能高於最高金額';return;}state.filters={type:value('hl-filter-type'),category:value('hl-filter-category'),query:value('hl-filter-query').trim(),min,max};state.reportSelection=null;}
+    if(formId==='hl-filter-form'){
+      const amountInputs=['hl-filter-min','hl-filter-max'].map(id=>root.querySelector('#'+id));
+      const invalidAmount=amountInputs.some(input=>{
+        if(!input.validity.valid)return true;
+        if(input.value==='')return false;
+        const number=input.valueAsNumber;
+        return !Number.isFinite(number)||number<0||!/^(?:\d+|\d*\.\d{1,2})$/.test(input.value)||!Number.isSafeInteger(Math.round(number*100));
+      });
+      if(invalidAmount){root.querySelector('#hl-filter-error').textContent='請輸入大於或等於 0、最多兩位小數的有效金額';return;}
+      const min=value('hl-filter-min'),max=value('hl-filter-max');
+      if(min!==''&&max!==''&&Number(min)>Number(max)){root.querySelector('#hl-filter-error').textContent='最低金額不能高於最高金額';return;}
+      state.filters={type:value('hl-filter-type'),category:value('hl-filter-category'),query:value('hl-filter-query').trim(),min,max};state.reportSelection=null;
+    }
     if(formId==='hl-period-form'){
       const mode=value('hl-period-mode');
       const error=root.querySelector('#hl-period-error');
