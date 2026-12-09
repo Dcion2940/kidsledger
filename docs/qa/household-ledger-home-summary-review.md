@@ -1,7 +1,7 @@
 ---
 title: 首頁本月收支摘要卡樣式
 date: 2026-12-09
-status: locally-verified-awaiting-staging
+status: staging-deployed-awaiting-device-review
 ---
 
 # 首頁摘要卡
@@ -31,4 +31,6 @@ PM直接檢查，未新增獨立代理。使用獨立SQLite與headless Chrome觸
 
 ## 部署
 
-本機驗證完成，待本輪staging發布與線上版本核對；正式站不發布。新版iPhone可重開測試站檢視摘要卡、切換金額與記一筆，原有實照／第二成員真機及獨立匯出還原待辦延續。
+功能提交 `184fa70` 已僅發布staging deployment `e236760a-d6f0-4d90-a960-7af14c2d1ea8`，固定網址 https://staging.kidsledger.pages.dev。Functions打包成功；9項HTTP隔離PASS，入口 `/assets/index-B08cjxXe.js` 與已測build一致。正式canonical仍 `1e29571b-e7d5-4acf-a3e5-1f52131bfb02`，Preview獨立DB `b709d7ef-45d0-4564-91b4-cf36a7030b8d` 綁定不變；遠端17筆為查核現況，本輪未寫入或重算。沒有migration、推送、合併或正式發布。
+
+[線上證據](household-home-summary/online.json)。新版iPhone可重開測試站檢視摘要卡、切換金額與記一筆，原有實照／第二成員真機及獨立匯出還原待辦延續。
