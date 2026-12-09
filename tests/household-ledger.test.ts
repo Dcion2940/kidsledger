@@ -1303,3 +1303,35 @@ test("sign rule preserves fees, unknown signed adjustments, item coupons and gen
   receipt.total="344";receipt.adjustments=[];receipt.items[0].discount="7";assert.equal(receiptMoney(receipt).delta,0);
   assert.equal(receipt.items[0].discount,"7");
 });
+
+import {periodRange,spendingBuckets,dateDays} from "../features/household-ledger/periods";
+import {donutLayout,percentageLabel} from "../features/household-ledger/donutLayout";
+const periodSelection={period:"month" as const,month:"2026-12",year:"2026",week:"2026-12-09",start:"2026-12-01",end:"2026-12-09"};
+test("period picker ranges include real month ends, leap days, Monday weeks and validated custom ranges",()=>{
+  assert.deepEqual(periodRange({...periodSelection,month:"2024-02"}),["2024-02-01","2024-02-29"]);
+  assert.deepEqual(periodRange({...periodSelection,month:"2025-02"}),["2025-02-01","2025-02-28"]);
+  assert.deepEqual(periodRange({...periodSelection,period:"week",week:"2026-12-13"}),["2026-12-07","2026-12-13"]);
+  assert.deepEqual(periodRange({...periodSelection,period:"year"}),["2026-01-01","2026-12-31"]);
+  assert.deepEqual(periodRange({...periodSelection,period:"custom"}),["2026-12-01","2026-12-09"]);
+  assert.equal(periodRange({...periodSelection,period:"custom",start:"2026-12-10"}),null);
+  assert.equal(periodRange({...periodSelection,month:"2026-13"}),null);
+  assert.equal(dateDays("2024-02-28","2024-03-01"),3);
+});
+test("spending trend includes empty dates, keeps income separate and conserves totals across long ranges",()=>{
+  const rows=[{date:"2026-12-01",type:"EXPENSE",twdCents:35100},{date:"2026-12-01",type:"INCOME",twdCents:1000},{date:"2026-12-03",type:"EXPENSE",twdCents:700},{date:"2027-01-01",type:"EXPENSE",twdCents:999}] as any;
+  const daily=spendingBuckets(rows,"2026-12-01","2026-12-03");assert.equal(daily.unit,"day");assert.equal(daily.buckets.length,3);assert.equal(daily.buckets[1].expense,0);assert.equal(daily.buckets[0].income,1000);assert.equal(daily.buckets.reduce((s,b)=>s+b.expense,0),35800);
+  const monthly=spendingBuckets(rows,"2025-01-01","2027-12-31");assert.equal(monthly.unit,"month");assert.equal(monthly.buckets.length,36);assert.equal(monthly.buckets.reduce((s,b)=>s+b.expense,0),36799);
+  const yearly=spendingBuckets(rows,"1900-01-01","2100-12-31");assert.equal(yearly.unit,"year");assert.equal(yearly.buckets.length,201);assert.equal(yearly.buckets.reduce((s,b)=>s+b.expense,0),36799);
+});
+test("donut callouts are permanent, collision-free, in bounds and their leaders stay outside the ring",()=>{
+  for(const count of [1,4,13,30,100]){
+    const groups=Array.from({length:count},(_,i)=>({key:String(i),label:i%3===0?"長分類名稱與商品生活用品 "+i:"分類"+i,value:i+1})),layout=donutLayout(groups);
+    assert.equal(layout.labels.length,count);
+    for(const side of ["left","right"]){const labels=layout.labels.filter(l=>l.side===side).sort((a,b)=>a.top-b.top);let previous=0;for(const l of labels){assert.ok(l.top>=12&&l.top>=previous);assert.ok(l.top+l.height<=layout.height-12+.001);previous=l.top+l.height+7;}}
+    for(const l of layout.labels)for(let i=1;i<l.points.length;i++)for(let f=0;f<=1;f+=.1){const a=l.points[i-1],b=l.points[i],x=a[0]+(b[0]-a[0])*f-layout.cx,y=a[1]+(b[1]-a[1])*f-layout.cy;assert.ok(Math.hypot(x,y)>=99.99,'leader crossed the ring');}
+  }
+});
+test("donut labels match reference percent precision without hiding tiny positive categories",()=>{
+  assert.equal(percentageLabel(7482,10000),"74.82%");assert.equal(percentageLabel(270,10000),"2.7%");assert.equal(percentageLabel(1,100000),"<0.01%");
+  const empty=donutLayout([]);assert.equal(empty.total,0);assert.equal(empty.labels.length,0);assert.equal(empty.height,270);
+});

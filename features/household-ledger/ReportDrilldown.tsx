@@ -1,3 +1,5 @@
+import {percentageLabel} from "./donutLayout";
+import DonutChart from "./DonutChart";
 import React, { useEffect, useRef, useState } from "react";
 import { X, ChevronLeft } from "lucide-react";
 import { twd, treemap } from "./domain";
@@ -49,12 +51,8 @@ export default function ReportDrilldown({ rows, selection, level, chart, catalog
         <p className="hl-receipt-info">{title} · {rows.length} 筆 · {twd(total)}</p>
         {!showingEntries ? <>
           <h4>小類統計</h4>
-          {chart === "ring" ? <div className="hl-ring-wrap">
-            <svg className="hl-chart" viewBox="0 0 240 240" role="group" aria-label="小類環形圖">
-              {groups.map((g,i) => <circle key={g.key} cx="120" cy="120" r="82" fill="none" stroke={`color-mix(in srgb,var(--hl-mint) ${95-(i%5)*13}%,var(--hl-panel))`} strokeWidth="36" strokeDasharray={`${Math.max(0,g.value/total*515.22-2)} 515.22`} strokeDashoffset={-groups.slice(0,i).reduce((s,g)=>s+g.value,0)/total*515.22} transform="rotate(-90 120 120)" role="button" tabIndex={0} aria-label={`${g.label} ${twd(g.value)}，查看帳目明細`} onClick={() => openSub(g.key)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") {e.preventDefault();openSub(g.key);} }}><title>{g.label} {twd(g.value)}</title></circle>)}
-            </svg><div className="hl-ring-center">{title}</div>
-          </div> : <div className="hl-area-wrap" aria-label="小類矩形面積圖">{treemap(groups).map(cell => <button className="hl-area-cell" key={cell.key} aria-label={`${groups.find(g=>g.key===cell.key)?.label} ${twd(cell.value)}，查看帳目明細`} style={{left:cell.x/3.2+"%",top:cell.y/1.8+"%",width:cell.width/3.2+"%",height:cell.height/1.8+"%",background:"var(--hl-mint)",border:"2px solid var(--hl-paper)"}} onClick={() => openSub(cell.key)}>{cell.width>45 && cell.height>25 && groups.find(g=>g.key===cell.key)?.label}</button>)}</div>}
-          {groups.map(g => <button className="hl-row" key={g.key} onClick={() => openSub(g.key)}><span className="hl-row-main"><span className="hl-row-name">{g.label}</span><span className="hl-row-note">{(g.value/total*100).toFixed(1)}% · {g.count} 筆</span><span className="hl-report-bar"><span style={{width:g.value/total*100+"%"}} /></span></span><span className="hl-money">{twd(g.value)} ›</span></button>)}
+          {chart === "ring" ? <DonutChart groups={groups} title={title} label="小類環形圖" onSelect={openSub}/> : <div className="hl-area-wrap" aria-label="小類矩形面積圖">{treemap(groups).map(cell => <button className="hl-area-cell" key={cell.key} aria-label={`${groups.find(g=>g.key===cell.key)?.label} ${twd(cell.value)}，查看帳目明細`} style={{left:cell.x/3.2+"%",top:cell.y/1.8+"%",width:cell.width/3.2+"%",height:cell.height/1.8+"%",background:"var(--hl-mint)",border:"2px solid var(--hl-paper)"}} onClick={() => openSub(cell.key)}>{cell.width>45 && cell.height>25 && groups.find(g=>g.key===cell.key)?.label}</button>)}</div>}
+          {groups.map(g => <button className="hl-row" key={g.key} onClick={() => openSub(g.key)}><span className="hl-row-main"><span className="hl-row-name">{g.label}</span><span className="hl-row-note">{percentageLabel(g.value,total)} · {g.count} 筆</span><span className="hl-report-bar"><span style={{width:g.value/total*100+"%"}} /></span></span><span className="hl-money">{twd(g.value)} ›</span></button>)}
           {!groups.length && <p className="hl-empty">這個分類沒有帳目</p>}
           <button className="hl-ghost" onClick={() => setAll(true)}>查看全部帳目明細</button>
         </> : <>

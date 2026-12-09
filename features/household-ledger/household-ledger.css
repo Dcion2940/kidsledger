@@ -1118,3 +1118,34 @@
 #household-ledger-runtime .hl-report-body .hl-row-note { display: block; }
 #household-ledger-runtime .hl-report-sheet > .hl-sheet-heading { display: grid; grid-template-columns: 36px minmax(0,1fr) 36px; gap: 8px; }
 #household-ledger-runtime .hl-report-sheet h3 { text-align: center; min-width: 0; overflow-wrap: anywhere; font-size: 16px; }
+
+#household-ledger-runtime .hl-period-toolbar { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+#household-ledger-runtime .hl-period-button { min-height:40px; text-align:left; font-size:14px; font-weight:650; }
+#household-ledger-runtime .hl-period-sheet { max-height:94%; }
+#household-ledger-runtime .hl-period-tabs { display:flex; justify-content:space-around; gap:4px; padding:0 12px 10px; flex-shrink:0; }
+#household-ledger-runtime .hl-period-tabs .hl-chip { padding:8px; }
+#household-ledger-runtime .hl-period-body { overflow-y:auto; min-height:0; padding:8px 16px; }
+#household-ledger-runtime .hl-period-year { display:flex; justify-content:space-between; align-items:center; padding:4px 0 10px; }
+#household-ledger-runtime .hl-month-grid,#household-ledger-runtime .hl-year-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px 6px; padding:12px 0 22px; }
+#household-ledger-runtime .hl-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; text-align:center; }
+#household-ledger-runtime .hl-calendar-grid > span { font-size:12px; padding:5px; color:var(--hl-secondary); }
+#household-ledger-runtime .hl-calendar-grid > button { min-height:36px; border-radius:18px; font-size:13px; }
+#household-ledger-runtime .hl-calendar-grid .hl-in-range { background:var(--hl-mint-soft); color:var(--hl-mint-ink); }
+#household-ledger-runtime .hl-calendar-grid .hl-outside-month { opacity:.5; }
+#household-ledger-runtime .hl-period-actions { display:flex; justify-content:flex-end; gap:12px; padding:12px 16px 4px; flex-shrink:0; }
+#household-ledger-runtime .hl-period-endpoints button { padding:10px; text-align:left; }
+#household-ledger-runtime .hl-period-endpoints button[aria-pressed=true] { outline:2px solid var(--hl-mint-ink); }
+#household-ledger-runtime .hl-period-endpoints span,#household-ledger-runtime .hl-period-endpoints strong { display:block; font-size:12px; }
+#household-ledger-runtime .hl-trend-totals button { text-align:left; font-size:12px; padding:5px 0; opacity:.6; }
+#household-ledger-runtime .hl-trend-totals button[aria-pressed=true] { opacity:1; }
+#household-ledger-runtime .hl-trend-totals strong { display:block; font-size:16px; }
+#household-ledger-runtime .hl-trend-readout { font-size:12px; min-height:22px; margin-top:7px; }
+#household-ledger-runtime .hl-trend-interactive { touch-action:pan-y; user-select:none; }
+#household-ledger-runtime .hl-trend-interactive svg { display:block; width:100%; height:145px; }
+#household-ledger-runtime .hl-trend-interactive:focus-visible { outline:2px solid var(--hl-mint-ink); }
+#household-ledger-runtime .hl-trend-footer { font-size:11px; padding-top:10px; color:var(--hl-secondary); flex-wrap:wrap; }
+#household-ledger-runtime .hl-labeled-ring { max-width:540px; margin:8px auto 14px; }
+#household-ledger-runtime .hl-labeled-ring .hl-ring-center { font-size:13px; text-align:center; padding:5px; overflow-wrap:anywhere; }
+#household-ledger-runtime .hl-ring-callout { cursor:pointer; }
+#household-ledger-runtime .hl-month-grid button[aria-pressed=true],#household-ledger-runtime .hl-year-grid button[aria-pressed=true] { background:var(--hl-mint); color:var(--hl-text); }
+#household-ledger-runtime .hl-period-sheet > .hl-sheet-heading { background:var(--hl-mint-soft); border-radius:24px 24px 0 0; margin-bottom:10px; }

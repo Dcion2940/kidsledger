@@ -1,0 +1,129 @@
+{
+  "results": [
+    {
+      "name": "bills start with period selector and expense trend total",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "year navigation stages a different month without applying it",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "date cancel leaves original period and totals unchanged",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "confirm switches to selected year and month only",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "year selection includes all dates in that year",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "week selection uses Monday through Sunday and exact records",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "custom period is inclusive and applied as a single selection",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "inverted custom range cannot be confirmed",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "real touch drag reads the selected day expense",
+      "status": "PASS",
+      "evidence": "2026年12月03日　支出 NT$ 7,482"
+    },
+    {
+      "name": "touching an empty day shows zero without hiding period bills",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "keyboard Home selects first real calendar day",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "keyboard End can reach final month day even when empty",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "income chart uses only the selected day income",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "ring shows every category and percent before any click",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "labeled arc retains category drill-down and child callouts",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "visible child label opens the exact date-grouped entries",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "center toggle changes to minor grouping and keeps visible callouts",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "callout layout and fixed navigation 390",
+      "status": "PASS",
+      "evidence": {
+        "navBottom": 655,
+        "viewport": 664
+      }
+    },
+    {
+      "name": "date sheet keeps confirmation inside screen 390",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "callout layout and fixed navigation 320",
+      "status": "PASS",
+      "evidence": {
+        "navBottom": 559,
+        "viewport": 568
+      }
+    },
+    {
+      "name": "date sheet keeps confirmation inside screen 320",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "callout layout and fixed navigation 1280",
+      "status": "PASS",
+      "evidence": {
+        "navBottom": 791,
+        "viewport": 800
+      }
+    },
+    {
+      "name": "date sheet keeps confirmation inside screen 1280",
+      "status": "PASS",
+      "evidence": true
+    }
+  ],
+  "exceptions": []
+}

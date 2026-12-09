@@ -1,3 +1,8 @@
+import {percentageLabel} from "./donutLayout";
+import DateRangeSheet from "./DateRangeSheet";
+import DailySpendingTrend from "./DailySpendingTrend";
+import DonutChart from "./DonutChart";
+import {periodRange,periodLabel,type PeriodSelection} from "./periods";
 import ReportDrilldown from "./ReportDrilldown";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -114,6 +119,7 @@ export default function HouseholdLedgerPage({
     categories: defaultCategories,
   });
   const [receiptOpen, setReceiptOpen] = useState(false);
+  const [periodOpen,setPeriodOpen] = useState(false),[filtersOpen,setFiltersOpen] = useState(false);
   const [receiptModal, setReceiptModal] = useState(false);
   const [managerOpen, setManagerOpen] = useState(false),
     [sheetCategory, setSheetCategory] = useState<string | null>(null);
@@ -211,16 +217,9 @@ export default function HouseholdLedgerPage({
     contentRef.current?.scrollTo({ top: 0 });
   }, [tab, !!draft, detail?.id, managerOpen, receiptOpen]);
   const today = todayTaipei();
-  let range: [string, string];
-  if (period === "year") range = [year + "-01-01", year + "-12-31"];
-  else if (period === "week" && validDate(week)) {
-    const first = shiftDate(
-      week,
-      -((new Date(week + "T00:00:00Z").getUTCDay() + 6) % 7),
-    );
-    range = [first, shiftDate(first, 6)];
-  } else if (period === "custom") range = [start, end];
-  else range = [month + "-01", month + "-31"];
+  const periodSelection: PeriodSelection = {period,month,year,week,start,end};
+  const range=periodRange(periodSelection)||["",""];
+  const applyPeriod=(s:PeriodSelection)=>{setPeriod(s.period);setMonth(s.month);setYear(s.year);setWeek(s.week);setStart(s.start);setEnd(s.end);setPeriodOpen(false);setSelected(null);};
   const validFilterAmount = (v: string) =>
     v === "" ||
     (/^\d+(?:\.\d{1,2})?$/.test(v) &&
@@ -229,7 +228,7 @@ export default function HouseholdLedgerPage({
     !validDate(range[0]) ||
     (period === "custom" && (!validDate(end) || start > end)) ||
     (period === "month" && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) ||
-    (period === "year" && !/^(19|20)\d{2}$/.test(year)) ||
+    (period === "year" && !/^(?:(19|20)\d{2}|2100)$/.test(year)) ||
     (period === "week" && !validDate(week))
       ? "請填寫有效且順序正確的日期範圍"
       : !validFilterAmount(min) ||
@@ -575,68 +574,9 @@ export default function HouseholdLedgerPage({
       <p className="hl-empty">這個範圍沒有帳目</p>
     );
   const filters = (
-    <details className="hl-panel">
-      <summary>期間與篩選</summary>
-      <div className="hl-form-page hl-filter-fields">
-        <label>
-          期間
-          <select
-            value={period}
-            onChange={(e) => setPeriod(e.target.value as typeof period)}
-          >
-            <option value="month">月</option>
-            <option value="year">年</option>
-            <option value="week">週（週一起）</option>
-            <option value="custom">自訂</option>
-          </select>
-        </label>
-        {period === "month" ? (
-          <label>
-            月份
-            <input
-              type="month"
-              value={month}
-              onChange={(e) => setMonth(e.target.value)}
-            />
-          </label>
-        ) : period === "year" ? (
-          <label>
-            年份
-            <input
-              value={year}
-              inputMode="numeric"
-              onChange={(e) => setYear(e.target.value)}
-            />
-          </label>
-        ) : period === "week" ? (
-          <label>
-            該週日期
-            <input
-              type="date"
-              value={week}
-              onChange={(e) => setWeek(e.target.value)}
-            />
-          </label>
-        ) : (
-          <div className="hl-two">
-            <label>
-              開始
-              <input
-                type="date"
-                value={start}
-                onChange={(e) => setStart(e.target.value)}
-              />
-            </label>
-            <label>
-              結束
-              <input
-                type="date"
-                value={end}
-                onChange={(e) => setEnd(e.target.value)}
-              />
-            </label>
-          </div>
-        )}
+    <>
+      <div className="hl-period-toolbar"><button className="hl-period-button" aria-label="開啟日期範圍選擇" onClick={()=>setPeriodOpen(true)}>{periodLabel(periodSelection)} ▾</button><button className="hl-chip" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>篩選</button></div>
+      {filtersOpen && <section className="hl-panel" aria-label="帳目篩選"><div className="hl-form-page hl-filter-fields">
         <div className="hl-two">
           <label>
             收支
@@ -699,8 +639,8 @@ export default function HouseholdLedgerPage({
         >
           清除篩選
         </button>
-      </div>
-    </details>
+      </div></section>}
+    </>
   );
   const keypad = (k: string) => {
     if (k === "儲存" || k === "再記") {
@@ -751,7 +691,7 @@ export default function HouseholdLedgerPage({
         <div
           className={"hl-runtime-scroll" + (managerOpen ? " hl-managing" : "")}
           ref={contentRef}
-          inert={!!sheetCategory || (!!selected && !detail && !draft && !managerOpen)}
+          inert={periodOpen || !!sheetCategory || (!!selected && !detail && !draft && !managerOpen)}
         >
           {error && (
             <div className="hl-runtime-error" role="alert">
@@ -1133,7 +1073,7 @@ export default function HouseholdLedgerPage({
                       </p>
                     ) : (
                       <>
-                        <div className="hl-panel">{summary(list)}</div>
+                        {tab === "bills" ? <DailySpendingTrend rows={list} start={range[0]} end={range[1]}/> : <div className="hl-panel">{summary(list)}</div>}
                         {tab === "bills" ? (
                           <>
                             <div className="hl-between">
@@ -1251,51 +1191,7 @@ export default function HouseholdLedgerPage({
                                     ))}
                                   </div>
                                 ) : (
-                                  <div className="hl-ring-wrap">
-                                    <svg
-                                      className="hl-chart"
-                                      viewBox="0 0 240 240"
-                                      role="group"
-                                      aria-label={
-                                        "分類環形圖，總額 " + twd(reportTotal)
-                                      }
-                                    >
-                                      {groups.map((g, i) => {
-                                        const offset =
-                                          (groups
-                                            .slice(0, i)
-                                            .reduce((s, v) => s + v.value, 0) /
-                                            reportTotal) *
-                                          515.22;
-                                        return (
-                                          <circle
-                                            key={g.key}
-                                            role="button"
-                                            tabIndex={0}
-                                            aria-label={`${g.label} ${twd(g.value)}，查看分類明細`}
-                                            onClick={() => openReport(g.key)}
-                                            onKeyDown={e => { if (e.key === "Enter" || e.key === " ") {e.preventDefault();openReport(g.key);} }}
-                                            cx="120"
-                                            cy="120"
-                                            r="82"
-                                            fill="none"
-                                            stroke={`color-mix(in srgb,var(--hl-mint) ${95 - (i % 5) * 13}%,var(--hl-panel))`}
-                                            strokeWidth="36"
-                                            strokeDasharray={`${Math.max(0, (g.value / reportTotal) * 515.22 - 2)} 515.22`}
-                                            strokeDashoffset={-offset}
-                                            transform="rotate(-90 120 120)"
-                                          >
-                                            <title>
-                                              {g.label} {twd(g.value)}
-                                            </title>
-                                          </circle>
-                                        );
-                                      })}
-                                    </svg>
-                                    <div className="hl-ring-center">
-                                      {twd(reportTotal)}
-                                    </div>
-                                  </div>
+                                  <DonutChart groups={groups} title={(reportType==='EXPENSE'?'支出':'收入')+(level==='major'?'大類':'小類')} label={"分類環形圖，總額 "+twd(reportTotal)} onSelect={openReport} onCenter={()=>setLevel(level==='major'?'minor':'major')}/>
                                 )}
                                 {groups.map((g) => (
                                   <button
@@ -1311,11 +1207,7 @@ export default function HouseholdLedgerPage({
                                         className="hl-row-note"
                                         style={{ display: "block" }}
                                       >
-                                        {(
-                                          (g.value / reportTotal) *
-                                          100
-                                        ).toFixed(1)}
-                                        % · {g.count} 筆
+                                        {percentageLabel(g.value,reportTotal)} · {g.count} 筆
                                       </span>
                                     </span>
                                     <span className="hl-money">
@@ -1334,6 +1226,7 @@ export default function HouseholdLedgerPage({
             </>
           )}
         </div>
+        {periodOpen && <DateRangeSheet value={periodSelection} onApply={applyPeriod} onClose={()=>setPeriodOpen(false)}/>}
         {selected && <ReportDrilldown key={selected} selection={selected} level={level} chart={chart} catalog={categories} rows={reportRows.filter(r => (level === "major" ? r.category : r.category+"|"+r.subcategory) === selected)} hidden={!!detail || !!draft || managerOpen} onClose={closeReport} onEntry={r => setDetail(r)} />}
         {notice && (
           <p className="hl-notice" role="status">
@@ -1344,7 +1237,7 @@ export default function HouseholdLedgerPage({
           hidden={managerOpen}
           className="hl-nav"
           aria-label="家庭帳本分頁"
-          inert={!!sheetCategory || receiptModal || (!!selected && !detail && !draft)}
+          inert={periodOpen || !!sheetCategory || receiptModal || (!!selected && !detail && !draft)}
         >
           {(
             [
