@@ -122,3 +122,8 @@ status: production-deployed-new-photo-not-tested
 
 
 2026-12-09本輪部署確認：RMB／照片補充／語音功能已上staging `dcf56f6`／`06fdf306`，9項線上隔離與資產比對通過；正式runtime仍6c90c73／8c382bbc，沒有migration或遠端帳目異動。真實語音、照片與手機仍待複驗。[本輪驗證](../qa/household-ledger-voice-context-review.md)。
+
+
+## 2026-12-10 語音自動分類補正
+
+使用者確認語音可進行但漏分類，並明確指定只選既有類別，不讓AI新增分類。語音輸出依目前有效大小類配對約束；明確口述花費可自動推論，不必說分類名稱。缺漏補常見語意，家人已確認記憶優先，未知用途待人工確認；成功更正保存後沿用。無migration／自動catalog寫入。63項資料/API及分類記憶UI通過，真實新版模型與實體手機待重試，先更新staging。[驗證與限制](../qa/household-ledger-voice-classification-review.md)。

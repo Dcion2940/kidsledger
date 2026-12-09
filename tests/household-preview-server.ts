@@ -94,7 +94,8 @@ globalThis.fetch = (async (input: any, options: any) => {
     });
     if (supplied.expenseText) Object.assign(result, {
       currency: "TWD", total: null, adjustments: [],
-      items: [{name:"午餐",quantity:"",amount:"120",category:"food",subcategory:"三餐"},{name:"咖啡",quantity:"",amount:"60",category:"food",subcategory:"咖啡"}],
+      // Deliberately missing model labels: UI must exercise server automatic classification.
+      items: [{name:"午餐",quantity:"",amount:"120",category:null,subcategory:null},{name:"咖啡",quantity:"",amount:"60",category:null,subcategory:null}],
     });
     return Response.json({
       status: "completed",

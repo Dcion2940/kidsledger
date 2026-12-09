@@ -449,6 +449,7 @@ export default function ReceiptCapture({
                   {catalog.find((c) => c.id === r.category)?.name || "請選分類"}
                   {r.subcategory ? " · " + r.subcategory : ""} ▾
                 </button>
+                {r.classificationSource === "automatic" && <p className="hl-receipt-info">已自動分類；可點選修改</p>}
                 {r.classificationSource === "memory" && <p className="hl-receipt-info">沿用家人確認過的分類；仍可修改</p>}
                 {calculation && (
                   <p className="hl-receipt-allocation">

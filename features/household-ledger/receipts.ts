@@ -13,7 +13,7 @@ export interface ReceiptItem {
   amount: string;
   /** Positive item-specific discount; omitted in older saved reviews. */
   discount?: string;
-  classificationSource?: "memory";
+  classificationSource?: "memory" | "automatic";
   category: string;
   subcategory: string;
 }

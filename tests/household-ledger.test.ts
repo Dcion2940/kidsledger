@@ -1422,3 +1422,58 @@ test("speech session preserves final transcript, reports errors and ignores all 
   lateResult({results:[[{transcript:"晚到文字"}]]});lateError({error:"network"});lateEnd();
   assert.equal(aborts,1);assert.equal(texts.length,1);assert.equal(errors.length,1);assert.equal(ends,2);
 });
+
+import {classifyVoiceItem} from "../features/household-ledger/voiceClassification";
+test("spoken expenses automatically recover missing classifications instead of requiring spoken category names",async()=>{
+  const names=["午餐","咖啡","搭計程車","加油","看診掛號","衛生紙","牛肉麵","嬰兒奶粉"];
+  const expected=[["food","三餐"],["food","咖啡"],["transport","叫車"],["transport","加油"],["health","就診"],["shopping","日常"],["food","三餐"],["baby","奶粉"]];
+  const raw=rawReceipt({currency:"TWD",total:null,adjustments:[],items:names.map(name=>({name,quantity:"",amount:"100",category:null,subcategory:null}))});
+  mockReceiptAI(raw);const result=await call(analyzeReceipt,"POST",{text:"午餐咖啡搭計程車加油看診衛生紙牛肉麵嬰兒奶粉，各100元"});
+  assert.equal(result.status,200);assert.deepEqual(result.data.draft.items.map((i:any)=>[i.category,i.subcategory]),expected);
+  assert.ok(result.data.draft.items.every((i:any)=>i.classificationSource==="automatic"));
+  assert.equal(result.data.draft.total,"800.00");assert.equal(database.db.prepare("SELECT count(*) n FROM household_ledger_entries").get()!.n,0);
+  assert.equal(database.db.prepare("SELECT count(*) n FROM household_ledger_categories").get()!.n,0); // No categories created by AI.
+  const saved=await call(create,"POST",{receipt:result.data.draft,operationKey:crypto.randomUUID()});
+  assert.equal(saved.status,201);assert.deepEqual(names.map(name=>{const row=saved.data.entries.find((i:any)=>i.memo===name);return [row.category,row.subcategory];}),expected);
+  assert.equal(database.db.prepare("SELECT count(*) n FROM household_ledger_item_choices").get()!.n,8);
+});
+test("voice strict schema includes only active expense category/subcategory pairs and custom family names",async()=>{
+  await categoryChange(0,{action:"archiveSub",id:"food",sub:"零食"});
+  const custom=await categoryChange(1,{action:"add",kind:"EXPENSE",name:"寵物"});
+  const pet=custom.data.catalog.categories.at(-1).id;
+  await categoryChange(2,{action:"addSub",id:pet,name:"飼料"});
+  const requests=mockReceiptAI(spokenRaw());await call(analyzeReceipt,"POST",{text:"午餐120"});
+  const branches=requests[0].text.format.schema.properties.items.items.anyOf;
+  const food=branches.find((b:any)=>b.properties.category.enum?.[0]==="food");
+  assert.ok(food.properties.subcategory.enum.includes("三餐"));assert.ok(!food.properties.subcategory.enum.includes("零食"));
+  assert.deepEqual(branches.find((b:any)=>b.properties.category.enum?.[0]===pet).properties.subcategory.enum,["飼料",null]);
+  assert.ok(!branches.some((b:any)=>["salary","bonus","other-income"].includes(b.properties.category.enum?.[0])));
+  assert.match(requests[0].input[0].content,/不需要使用者說出分類名稱/);
+});
+test("voice accepts unambiguous display names and valid AI semantics, never cross-pairs or arbitrary unknown guesses",()=>{
+  assert.deepEqual(classifyVoiceItem("午餐"," 餐飲 ","三餐",defaultCatalog),{category:"food",subcategory:"三餐"});
+  assert.deepEqual(classifyVoiceItem("護理咖啡飲品","health","保健",defaultCatalog),{category:"health",subcategory:"保健"});
+  assert.deepEqual(classifyVoiceItem("黑咖啡",null,"咖啡",defaultCatalog),{category:"food",subcategory:"咖啡"});
+  assert.deepEqual(classifyVoiceItem("某筆消費",null,null,defaultCatalog),{category:"",subcategory:""});
+  assert.deepEqual(classifyVoiceItem("午餐和搭車",null,null,defaultCatalog),{category:"",subcategory:""});
+  const archived=defaultCatalog.map(c=>c.id==="food"?{...c,archivedSubs:["三餐","咖啡"]}:c);
+  assert.deepEqual(classifyVoiceItem("午餐",null,null,archived),{category:"",subcategory:""});
+  assert.deepEqual(classifyVoiceItem("咖啡",null,null,archived),{category:"",subcategory:""});
+  const custom=[...defaultCatalog,{id:"custom-pet",name:"寵物",subs:["飼料"]}];
+  assert.deepEqual(classifyVoiceItem("寵物午餐","寵物","飼料",custom),{category:"custom-pet",subcategory:"飼料"});
+});
+test("voice uses confirmed family classification across members and keeps unknown items explicitly pending",async()=>{
+  await call(create,"POST",{receipt:memoryReceipt({items:[{name:"午餐",quantity:"",amount:"100",category:"social",subcategory:"請客"}]}),operationKey:crypto.randomUUID()});
+  mockReceiptAI(rawReceipt({currency:"TWD",total:null,adjustments:[],items:[{name:"午餐",quantity:"",amount:"120",category:null,subcategory:null},{name:"某筆消費",quantity:"",amount:"60",category:null,subcategory:null}]}));
+  const result=await call(analyzeReceipt,"POST",{text:"午餐120元和某筆消費60元"},{token:"bob"});
+  const [meal,unknown]=result.data.draft.items;assert.equal(meal.category,"social");assert.equal(meal.subcategory,"請客");assert.equal(meal.classificationSource,"memory");
+  assert.equal(unknown.category,"");assert.ok(result.data.warnings.some((w:string)=>w.includes("某筆消費")&&w.includes("分類")));
+  assert.equal((await call(create,"POST",{receipt:result.data.draft,operationKey:crypto.randomUUID()})).status,400);
+});
+test("voice fallback completes a remembered major-only choice without erasing the automatic subcategory",async()=>{
+  await call(create,"POST",{receipt:memoryReceipt({items:[{name:"午餐",quantity:"",amount:"100",category:"food",subcategory:""}]}),operationKey:crypto.randomUUID()});
+  mockReceiptAI(rawReceipt({currency:"TWD",total:"120",adjustments:[],items:[{name:"午餐",quantity:"",amount:"120",category:null,subcategory:null}]}));
+  const result=await call(analyzeReceipt,"POST",{text:"午餐120元"});
+  assert.equal(result.data.draft.items[0].subcategory,"三餐");
+  assert.equal(result.data.draft.items[0].classificationSource,"automatic");
+});

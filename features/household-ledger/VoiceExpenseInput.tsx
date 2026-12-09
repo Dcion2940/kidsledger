@@ -42,6 +42,6 @@ export default function VoiceExpenseInput({text, onText, disabled, onActiveChang
     <label>花費內容（可修改或直接輸入）
       <textarea rows={5} maxLength={2000} value={text} disabled={disabled || active} onChange={e => onText(e.target.value)} placeholder="例如：今天午餐120元、咖啡60元。昨天的支出請分開記。"/>
     </label>
-    <p className="hl-receipt-info">語音由瀏覽器辨識，可能使用瀏覽器提供者的服務；本站不保存錄音。先確認文字，按「交給 AI 整理」才送出文字產生草稿。每個品項各記一筆，核對後才入帳。</p>
+    <p className="hl-receipt-info">語音由瀏覽器辨識，可能使用瀏覽器提供者的服務；本站不保存錄音。先確認文字，按「交給 AI 整理」才送出文字產生草稿。AI 會自動建議每個品項的大類與小類，並沿用家人確認過的分類；仍可修改，核對後才入帳。</p>
   </section>;
 }
