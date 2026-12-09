@@ -1,0 +1,80 @@
+{
+  "results": [
+    {
+      "name": "home summary uses dollars including negative balance",
+      "status": "PASS",
+      "evidence": "本月支出（元）\n2026年12月\n$ 10,000.00\n\n本月收入\n$ 500.00\n\n月結餘\n$ -9,500.00\n\n 記一筆"
+    },
+    {
+      "name": "home entry amounts use signed dollar prefix",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "single detail amount uses dollar",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "bill totals trend balance and rows share dollar prefix",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "zero day displays dollar zero",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "report two totals rankings and accessible arcs use dollars",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "report child center total and rankings use dollars",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "report grouped dates and entry amounts use dollars",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "rectangle chart accessible amounts use dollars",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "filtered zero report income still has dollar prefix",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "TWD receipt reconciliation prefixes every monetary value with dollar",
+      "status": "PASS",
+      "evidence": "金額核對\n商品實付合計\n$ 351.00\n整單調整\n$ -7.00\n目前合計\n$ 344.00\n單據實付總額\n$ 344.00\n金額已對上\n$ 0.00\n儲存前還需要\n尚未勾選「我已核對」"
+    },
+    {
+      "name": "TWD item allocation and saved-total preview use dollars",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "foreign originals and rate stay explicit while converted total uses dollar",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "home dollar amount fits beside eye 390",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "home dollar amount fits beside eye 320",
+      "status": "PASS",
+      "evidence": true
+    }
+  ],
+  "exceptions": []
+}

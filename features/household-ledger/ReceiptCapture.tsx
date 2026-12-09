@@ -10,6 +10,7 @@ import { convertToTwd, originalText, twd } from "./domain";
 import { prepareReceiptImage } from "./receiptImage";
 import { CategoryGlyph } from "./categoryIcons";
 import SubcategorySheet from "./SubcategorySheet";
+const receiptAmount = (minor: number, currency: string) => currency === "TWD" ? twd(minor, 2) : `${currency} ${originalText(minor, currency)}`;
 export default function ReceiptCapture({
   api,
   catalog,
@@ -422,7 +423,7 @@ export default function ReceiptCapture({
                   商品折扣（填正數，無折扣留空）
                   <input inputMode="decimal" placeholder="例如 40" value={r.discount || ""} onChange={e => item(i, {discount: e.target.value})} />
                 </label>
-                {line && <p className="hl-receipt-allocation">商品實付 {review.currency} <strong>{originalText(line.net, review.currency)}</strong>{line.discount > 0 && `（原額 ${originalText(line.gross, review.currency)} − 商品折扣 ${originalText(line.discount, review.currency)}）`}</p>}
+                {line && <p className="hl-receipt-allocation">商品實付 <strong>{receiptAmount(line.net, review.currency)}</strong>{line.discount > 0 && `（原額 ${receiptAmount(line.gross, review.currency)} − 商品折扣 ${receiptAmount(line.discount, review.currency)}）`}</p>}
                 <button
                   className="hl-selected-category hl-selection-button"
                   onClick={() => setPicker(i)}
@@ -433,13 +434,12 @@ export default function ReceiptCapture({
                 {r.classificationSource === "memory" && <p className="hl-receipt-info">沿用家人確認過的分類；仍可修改</p>}
                 {calculation && (
                   <p className="hl-receipt-allocation">
-                    最終入帳 {review.currency}{" "}
-                    {originalText(calculation.amounts[i], review.currency)}
+                    最終入帳 {receiptAmount(calculation.amounts[i], review.currency)}
                     （分配{" "}
                     {calculation.amounts[i] - calculation.bases[i] >= 0
                       ? "+"
                       : ""}
-                    {originalText(
+                    {receiptAmount(
                       calculation.amounts[i] - calculation.bases[i],
                       review.currency,
                     )}
@@ -548,8 +548,7 @@ export default function ReceiptCapture({
             )}
             {calculation && converted && (
               <p className="hl-receipt-status">
-                {review.items.length} 筆 · 原幣合計 {review.currency}{" "}
-                {originalText(calculation.total, review.currency)} ·
+                {review.items.length} 筆 · 原幣合計 {receiptAmount(calculation.total, review.currency)} ·
                 台幣入帳合計 {twd(converted.reduce((s, n) => s + n, 0))}
                 {roundingDelta !== 0 && (
                   <span className="hl-receipt-rounding">
@@ -569,11 +568,11 @@ export default function ReceiptCapture({
             <section className="hl-reconciliation" aria-label="金額核對" aria-live="polite">
               <strong>金額核對</strong>
               {balance ? <>
-                <div><span>商品實付合計</span><span>{review.currency} {originalText(balance.subtotal, review.currency)}</span></div>
-                <div><span>整單調整</span><span>{review.currency} {originalText(balance.adjustment, review.currency)}</span></div>
-                <div><span>目前合計</span><strong>{review.currency} {originalText(balance.combined, review.currency)}</strong></div>
-                <div><span>單據實付總額</span><span>{review.currency} {originalText(balance.total, review.currency)}</span></div>
-                <div className={balance.delta ? "hl-error" : "hl-receipt-status"}><strong>{balance.delta === 0 ? "金額已對上" : balance.delta > 0 ? "目前多算" : "目前少算"}</strong><strong>{review.currency} {originalText(Math.abs(balance.delta), review.currency)}</strong></div>
+                <div><span>商品實付合計</span><span>{receiptAmount(balance.subtotal, review.currency)}</span></div>
+                <div><span>整單調整</span><span>{receiptAmount(balance.adjustment, review.currency)}</span></div>
+                <div><span>目前合計</span><strong>{receiptAmount(balance.combined, review.currency)}</strong></div>
+                <div><span>單據實付總額</span><span>{receiptAmount(balance.total, review.currency)}</span></div>
+                <div className={balance.delta ? "hl-error" : "hl-receipt-status"}><strong>{balance.delta === 0 ? "金額已對上" : balance.delta > 0 ? "目前多算" : "目前少算"}</strong><strong>{receiptAmount(Math.abs(balance.delta), review.currency)}</strong></div>
                 {balance.delta !== 0 && <p>請檢查漏掉的商品折扣、重複品項或單據總額；系統不會自動補造差額。</p>}
               </> : <p>請補齊有效的品項金額、商品折扣及單據總額後計算差額。</p>}
               {blockers.length > 0 && <><strong>儲存前還需要</strong><ul>{blockers.map(message => <li key={message}>{message}</li>)}</ul></>}

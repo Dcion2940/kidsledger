@@ -74,9 +74,9 @@ export function convertToTwd(
     throw new Error("換算台幣金額超出範圍或低於 0.01 元");
   return Number(rounded);
 }
-export const twd = (cents: number) =>
-  "NT$ " +
-  new Intl.NumberFormat("zh-TW", { maximumFractionDigits: 2 }).format(
+export const twd = (cents: number, minimumFractionDigits = 0) =>
+  "$ " +
+  new Intl.NumberFormat("zh-TW", { minimumFractionDigits, maximumFractionDigits: 2 }).format(
     cents / 100,
   );
 export const total = (rows: LedgerEntry[], type?: LedgerKind) =>

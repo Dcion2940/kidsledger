@@ -1,9 +1,9 @@
 import React, {useState} from "react";
 import {ArrowRightLeft, Eye, EyeOff, Plus} from "lucide-react";
-import {total} from "./domain";
+import {total, twd} from "./domain";
 import type {LedgerEntry} from "./types";
 
-const amount = (cents: number) => "NT$ " + new Intl.NumberFormat("zh-TW", {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(cents / 100);
+const amount = (cents: number) => twd(cents, 2);
 
 export default function HomeSummary({rows, month, onAdd}: {rows: LedgerEntry[]; month: string; onAdd: () => void}) {
   const [hidden, setHidden] = useState(false), [mode, setMode] = useState<"EXPENSE" | "INCOME">("EXPENSE");

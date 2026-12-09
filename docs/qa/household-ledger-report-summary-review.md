@@ -26,3 +26,13 @@ PM直接檢查；隔離SQLite與headless Chrome、模擬Google／匯率。11項�
 功能提交 `15dda06` 已僅部署staging `7b51ed40-87d9-46a3-80ba-243453eccd8f`，網址 https://staging.kidsledger.pages.dev。Functions打包成功，9項HTTP隔離PASS，入口 `/assets/index-CNfPco1b.js` 與已測build一致。正式canonical仍 `1e29571b-e7d5-4acf-a3e5-1f52131bfb02`，Preview獨立DB binding不變；查核時17筆帳目為現況讀取，本輪無migration、遠端寫入、重算、推送、合併或正式發布。
 
 [線上證據](household-report-summary/online.json)。iPhone新版、實照／第二成員真機及獨立匯出還原待辦延續。
+
+## 2026-12-09 最新規則：所有台幣金額統一 $
+
+使用者更新上節「報表省略前綴」：首頁／帳單／報表所有金額前面統一 `$`，不用NT。這是台幣展示規則，保存幣別、換算與精度不變，報表仍無結餘。
+
+`domain.twd`統一輸出`$ `；首頁摘要沿用固定2位小數，其他位置沿用最多2位。`reportAmount`直接引用同一formatter，避免報表再次分歧。單筆明細、記一筆台幣換算、圖表aria說明與下鑽一起更新；拍照核對的TWD商品實付、折扣、分配、原額／總額、調整、差額及入帳預覽亦統一。外幣原額／匯率保留JPY等明確幣別；幣別輸入與API仍使用TWD，不把資料改成美元。來源單據的NT$辨識同義字保留，不是可見金額前綴。
+
+15項隔離本機UI PASS：首頁含負結餘、正負帳目列、單筆、帳單合計／零日／日均、報表兩欄及0收入、環形／矩形圖說明、排名與下鑽，TWD單據351−7=344與差額0，JPY原幣／匯率仍明確而台幣結果用$；390／320暗色首頁金額不蓋眼睛。51資料/API及型別／staging build PASS，未新增鏡像單元測試、未重跑舊23項UI全流程。畫面與資料皆合成、未呼叫真實AI或遠端寫入；實體iPhone NOT TESTED。
+
+[15項結果](household-report-summary/dollar-ui-results.json) · [首頁390](household-report-summary/dollar-home-390.png) · [首頁320暗色](household-report-summary/dollar-home-320.png) · [報表390](household-report-summary/dollar-reports-390.png)。本機完成，待本輪staging部署核對。
