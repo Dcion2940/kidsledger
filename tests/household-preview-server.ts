@@ -84,6 +84,10 @@ globalThis.fetch = (async (input: any, options: any) => {
         {name:"合成衛生紙",quantity:"1",amount:"349",discount:"70",category:"shopping",subcategory:"日常"},
       ],
     });
+    if (receiptScenario === "allowance") Object.assign(result, {
+      currency: null, total: "344", adjustments: [{label:"折讓",amount:"7"}],
+      items: [{name:"合成品項",quantity:"1",amount:"351",category:"food",subcategory:"食材"}],
+    });
     return Response.json({
       status: "completed",
       output: [

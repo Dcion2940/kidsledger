@@ -33,6 +33,7 @@ export interface ReceiptAnalysis {
   draft: ReceiptReview;
   warnings: string[];
   simulated?: boolean;
+  currencyDefaulted?: boolean;
 }
 export function signedMinor(value: string, currency: string): number {
   if (
@@ -154,7 +155,7 @@ export function receiptMoney(review: ReceiptReview) {
   const adjustment = review.adjustments.reduce((sum, a) => {
     if (!a || typeof a.label !== "string" || a.label.length > 60 || typeof a.amount !== "string") throw new Error("請核對整單調整金額");
     // An unused adjustment row never blocks the receipt.
-    return sum + (a.amount.trim() ? signedMinor(a.amount, review.currency) : 0);
+    return sum + (a.amount.trim() ? signedMinor(normalizeAdjustmentAmount(a.label,a.amount), review.currency) : 0);
   }, 0);
   if (![subtotal, adjustment, subtotal + adjustment].every(Number.isSafeInteger)) throw new Error("單據合計金額過大");
   return { total, bases, subtotal, adjustment, combined: subtotal + adjustment, delta: subtotal + adjustment - total };
@@ -174,4 +175,23 @@ export function suggestReceiptCategory(name: string, catalog: LedgerCategory[]) 
     if (pattern.test(name) && parent && activeSubs(parent).includes(subcategory)) return { category: id, subcategory };
   }
   return null;
+}
+
+/** User policy: absent currency (including an unqualified $) defaults to TWD. */
+export function receiptCurrency(value: unknown) {
+  const code = typeof value === "string" ? value.trim().toUpperCase() : "";
+  if (!code || code === "$") return { currency: "TWD", currencyDefaulted: true };
+  if (["NT$", "NTD", "台幣", "新台幣"].includes(code)) return { currency: "TWD", currencyDefaulted: false };
+  return { currency: /^[A-Z]{3}$/.test(code) ? code : "", currencyDefaulted: false };
+}
+/** A named reduction is always deducted; never invent an amount from the reconciliation gap. */
+export function normalizeAdjustmentAmount(label: string, value: string) {
+  const text = value.trim();
+  const reduction = /折讓|折让|折扣|折價|折价|優惠|优惠|減免|减免|滿減|满减|\b(discount|coupon|rebate|savings?)\b/i.test(label);
+  const reversal = /取消|撤銷|撤销|沖回|冲回|補回|补回|\b(reversal|reversed|cancelled|canceled)\b/i.test(label);
+  if (reduction && !reversal && /^-?\d+(?:\.\d+)?$/.test(text)) {
+    const absolute = text.replace(/^-/, "");
+    return /^0+(?:\.0+)?$/.test(absolute) ? "0" : "-" + absolute;
+  }
+  return value;
 }

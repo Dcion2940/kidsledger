@@ -1,4 +1,4 @@
-import { receiptEntries } from "../../../../features/household-ledger/receipts";
+import { receiptEntries, normalizeAdjustmentAmount } from "../../../../features/household-ledger/receipts";
 import {
   LedgerEnv,
   ApiError,
@@ -49,6 +49,10 @@ export const onRequestPost: PagesFunction<LedgerEnv> = ({ request, env }) =>
           payload.entries.length > 100))
     )
       throw new ApiError(400, "批次資料格式錯誤（每次 1–100 筆）");
+    if (payload.receipt && Array.isArray(payload.receipt.adjustments))
+      payload.receipt.adjustments = payload.receipt.adjustments.map((a: any) =>
+        a && typeof a.label === "string" && typeof a.amount === "string" ? {...a,amount:normalizeAdjustmentAmount(a.label,a.amount)} : a,
+      );
     const key = payload.operationKey,
       hash = await digest(
         JSON.stringify(

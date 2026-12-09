@@ -1,0 +1,65 @@
+{
+  "results": [
+    {
+      "name": "missing currency defaults to TWD with visible explanation and no FX requirement",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "AI positive allowance becomes negative seven and reconciles 351 to 344",
+      "status": "PASS",
+      "evidence": "金額核對\n商品實付合計\nTWD 351.00\n整單調整\nTWD -7.00\n目前合計\nTWD 344.00\n單據實付總額\nTWD 344.00\n金額已對上\nTWD 0.00\n儲存前還需要\n尚未勾選「我已核對」"
+    },
+    {
+      "name": "typing a positive reduction amount also normalizes immediately",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "positive shipping fee is preserved and genuine 14 gap is still visible",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "changing the label to allowance corrects the operation without changing the total",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "manual foreign currency clears default message and requires a quote",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "allowance review and bottom navigation fit 390",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "allowance review and bottom navigation fit 320",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "confirmed allowance saves only 344 TWD and persists after reload",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "344 persists after full reload",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "report total equals corrected receipt amount",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "explicit detected JPY retains foreign workflow",
+      "status": "PASS",
+      "evidence": true
+    }
+  ],
+  "exceptions": []
+}

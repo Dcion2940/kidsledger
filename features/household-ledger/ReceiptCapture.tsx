@@ -5,7 +5,7 @@ import type { createLedgerApi } from "./api";
 import type { LedgerCategory, LedgerEntry, FxQuote } from "./types";
 import { isIncomeCategory } from "./types";
 import type { ReceiptReview } from "./receipts";
-import { receiptEntries, receiptMoney, receiptItemAmount } from "./receipts";
+import { receiptEntries, receiptMoney, receiptItemAmount, normalizeAdjustmentAmount } from "./receipts";
 import { convertToTwd, originalText, twd } from "./domain";
 import { prepareReceiptImage } from "./receiptImage";
 import { CategoryGlyph } from "./categoryIcons";
@@ -30,7 +30,8 @@ export default function ReceiptCapture({
   const [image, setImage] = useState(""),
     [review, setReview] = useState<ReceiptReview | null>(null),
     [warnings, setWarnings] = useState<string[]>([]),
-    [simulated, setSimulated] = useState(false);
+    [simulated, setSimulated] = useState(false),
+    [currencyDefaulted, setCurrencyDefaulted] = useState(false);
   const [busy, setBusy] = useState(""),
     [error, setError] = useState(""),
     [checked, setChecked] = useState(false),
@@ -70,6 +71,8 @@ export default function ReceiptCapture({
   const failure = (e: unknown) =>
     e instanceof Error ? e.message : "請稍後再試";
   const update = (patch: Partial<ReceiptReview>) => {
+    if (patch.adjustments) patch = {...patch, adjustments: patch.adjustments.map(a => ({...a, amount: normalizeAdjustmentAmount(a.label,a.amount)}))};
+    if ("currency" in patch) setCurrencyDefaulted(false);
     setReview((r) => (r ? { ...r, ...patch } : r));
     setChecked(false);
     setError("");
@@ -100,6 +103,7 @@ export default function ReceiptCapture({
     setWarnings([]);
     setImage("");
     setSimulated(false);
+    setCurrencyDefaulted(false);
     const seq = ++sequence.current;
     try {
       const data = await prepareReceiptImage(file);
@@ -126,6 +130,7 @@ export default function ReceiptCapture({
         setReview(result.draft);
         setWarnings(result.warnings);
         setSimulated(!!result.simulated);
+        setCurrencyDefaulted(!!result.currencyDefaulted);
         setChecked(false);
         setQuote(null);
       }
@@ -353,6 +358,7 @@ export default function ReceiptCapture({
                 />
               </label>
             </div>
+            {currencyDefaulted && <p className="hl-receipt-info">未標示明確幣別，已預設為台幣（TWD），可修改。</p>}
             <label>
               單據實付總額（原幣）
               <input
@@ -464,6 +470,7 @@ export default function ReceiptCapture({
               補一個品項
             </button>
             <h4>整單調整（僅限未歸屬商品的優惠／稅費／運費）</h4>
+            <p className="hl-receipt-info">折讓、折扣、折價券等減免會自動轉為負數；稅費、運費等加收則保留正數。</p>
             {review.adjustments.map((a, i) => (
               <div className="hl-receipt-adjustment" key={i}>
                 <label>
@@ -484,7 +491,7 @@ export default function ReceiptCapture({
                   調整金額
                   <input
                     inputMode="text"
-                    placeholder="折扣填負數，例如 -40"
+                    placeholder="減免自動轉負數，例如 -7"
                     value={a.amount}
                     onChange={(e) =>
                       update({

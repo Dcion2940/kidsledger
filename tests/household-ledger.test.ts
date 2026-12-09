@@ -740,6 +740,8 @@ import {
   allocateReceipt,
   receiptEntries,
   receiptMoney,
+  receiptCurrency,
+  normalizeAdjustmentAmount,
   suggestReceiptCategory,
 } from "../features/household-ledger/receipts";
 import { categories as defaultCatalog } from "../features/household-ledger/types";
@@ -909,7 +911,7 @@ test("receipt AI uses current expense-only catalog, strict image schema, no prov
     1,
   );
 });
-test("uncertain AI fields stay blank, invalid classifications cannot become entries, and total-only stays one item", async () => {
+test("uncertain non-currency fields stay blank, invalid classifications cannot become entries, and total-only stays one item", async () => {
   mockReceiptAI(
     rawReceipt({
       date: "2026-02-30",
@@ -927,7 +929,8 @@ test("uncertain AI fields stay blank, invalid classifications cannot become entr
   );
   let result = await call(analyzeReceipt, "POST", { image: png });
   assert.equal(result.data.draft.date, "");
-  assert.equal(result.data.draft.currency, "");
+  assert.equal(result.data.draft.currency, "TWD");
+  assert.equal(result.data.currencyDefaulted, true);
   assert.equal(result.data.draft.items[0].category, "");
   assert.equal(result.data.draft.items[0].subcategory, "");
   assert.throws(() => receiptEntries(result.data.draft, defaultCatalog));
@@ -1254,4 +1257,49 @@ test("classification memory handles a full 100-item receipt with bounded lookup 
   const recalled=await recalledChoices(database as any,"family",items.map(i=>i.name),defaultCatalog);
   assert.equal(recalled.size,100);
   assert.equal(database.db.prepare("SELECT count(*) n FROM household_ledger_item_choices").get()!.n,100);
+});
+
+test("missing currency uses user TWD default while explicit foreign and invalid detected values stay distinct", () => {
+  for(const value of [undefined,null,"","   ","$"])assert.deepEqual(receiptCurrency(value),{currency:"TWD",currencyDefaulted:true});
+  for(const value of ["USD","JPY","EUR","CNY"," usd "])assert.deepEqual(receiptCurrency(value),{currency:value.trim().toUpperCase(),currencyDefaulted:false});
+  assert.deepEqual(receiptCurrency("NT$"),{currency:"TWD",currencyDefaulted:false});
+  assert.deepEqual(receiptCurrency("¥"),{currency:"",currencyDefaulted:false});
+});
+test("allowance is always deducted even when AI returns positive seven, without requiring a currency", async () => {
+  mockReceiptAI(rawReceipt({currency:null,total:"344",items:[{name:"合成品項",quantity:"1",amount:"351",category:"food",subcategory:"食材"}],adjustments:[{label:"折讓",amount:"7"}]}));
+  const parsed=await call(analyzeReceipt,"POST",{image:png});
+  assert.equal(parsed.status,200);
+  assert.equal(parsed.data.draft.currency,"TWD");
+  assert.equal(parsed.data.currencyDefaulted,true);
+  assert.equal(parsed.data.draft.adjustments[0].amount,"-7");
+  assert.equal(receiptMoney(parsed.data.draft).delta,0);
+  assert.equal(receiptEntries(parsed.data.draft,defaultCatalog).entries[0].originalAmount,"344.00");
+});
+test("front/server reconciliation and saved audit use the same named-reduction sign and replay", async () => {
+  const receipt=memoryReceipt({total:"344",items:[{name:"合成351元品項",quantity:"",amount:"351",category:"food",subcategory:"食材"}],adjustments:[{label:"折讓",amount:"7"}]});
+  assert.equal(receiptMoney(receipt).adjustment,-700);
+  assert.equal(receiptMoney(receipt).delta,0);
+  const key=crypto.randomUUID(),saved=await call(create,"POST",{receipt,operationKey:key});
+  assert.equal(saved.status,201);
+  assert.equal(saved.data.entries[0].twdCents,34400);
+  const snapshot=JSON.parse(database.db.prepare("SELECT snapshot_json FROM household_ledger_receipts").get()!.snapshot_json as string);
+  assert.equal(snapshot.review.adjustments[0].amount,"-7");
+  assert.equal((await call(create,"POST",{receipt,operationKey:key})).status,200);
+  receipt.adjustments[0].amount="-7";
+  assert.equal((await call(create,"POST",{receipt,operationKey:key})).status,200);
+  assert.equal(database.db.prepare("SELECT count(*) n FROM household_ledger_entries").get()!.n,1);
+});
+test("sign rule preserves fees, unknown signed adjustments, item coupons and genuine mismatches", () => {
+  for(const label of ["折讓","折让","整單折扣","折價券","滿減","discount","Coupon","店家優惠"]){
+    assert.equal(normalizeAdjustmentAmount(label,"7"),"-7");
+    assert.equal(normalizeAdjustmentAmount(label,"-7"),"-7");
+    assert.equal(normalizeAdjustmentAmount(label,"0"),"0");
+  }
+  for(const label of ["稅費","運費","調整","取消折扣"])assert.equal(normalizeAdjustmentAmount(label,"7"),"7");
+  const receipt=memoryReceipt({total:"358",items:[{name:"合成品項",quantity:"",amount:"351",category:"food",subcategory:"食材"}],adjustments:[{label:"運費",amount:"7"}]});
+  assert.equal(receiptMoney(receipt).delta,0);
+  receipt.total="344";receipt.adjustments[0].label="調整";assert.equal(receiptMoney(receipt).delta,1400);
+  receipt.adjustments[0].label="折讓";receipt.total="350";assert.equal(receiptMoney(receipt).delta,-600);
+  receipt.total="344";receipt.adjustments=[];receipt.items[0].discount="7";assert.equal(receiptMoney(receipt).delta,0);
+  assert.equal(receipt.items[0].discount,"7");
 });

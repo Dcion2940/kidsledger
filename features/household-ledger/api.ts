@@ -57,6 +57,7 @@ export function createLedgerApi(
         draft: result.draft,
         warnings: result.warnings,
         simulated: result.simulated,
+        currencyDefaulted: result.currencyDefaulted,
       };
     },
     async saveReceipt(
