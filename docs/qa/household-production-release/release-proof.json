@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-09",
+  "status": "production-deployed-authenticated-ui-pending",
+  "runtime": {
+    "date": "2026-12-09",
+    "url": "https://kidsledger.pages.dev",
+    "deployment": "8c382bbc-a80d-47fd-a131-dfb9398cf70b",
+    "environment": "production",
+    "branch": "main",
+    "commit": "6c90c73",
+    "entryAsset": "/assets/index-ZvNtFdAY.js",
+    "entryAssetSha256": "33e387f90f6739d83601490f12e8e540ea21ebf0aedca51ff9335f8c18b035bf",
+    "fullNormalBuild": true,
+    "productionDatabase": "d6398891-6dc1-454d-b7d5-6e049fcd5aba",
+    "previewDatabase": "b709d7ef-45d0-4564-91b4-cf36a7030b8d",
+    "householdId": "family",
+    "memberSecretConfigured": true,
+    "openAiSecretPreserved": true,
+    "stagingFlagDisabled": true,
+    "results": [
+      {
+        "path": "/",
+        "method": "GET",
+        "status": 200,
+        "expected": 200,
+        "pass": true
+      },
+      {
+        "path": "/api/children",
+        "method": "GET",
+        "status": 200,
+        "expected": 200,
+        "pass": true
+      },
+      {
+        "path": "/api/settings",
+        "method": "GET",
+        "status": 200,
+        "expected": 200,
+        "pass": true
+      },
+      {
+        "path": "/api/household-ledger/entries",
+        "method": "GET",
+        "status": 401,
+        "expected": 401,
+        "pass": true
+      },
+      {
+        "path": "/api/household-ledger/categories",
+        "method": "GET",
+        "status": 401,
+        "expected": 401,
+        "pass": true
+      },
+      {
+        "path": "/api/household-ledger/receipts/parse",
+        "method": "POST",
+        "status": 401,
+        "expected": 401,
+        "pass": true
+      },
+      {
+        "path": "/api/verify-app-lock-key",
+        "method": "POST",
+        "status": 400,
+        "expected": 400,
+        "pass": true
+      }
+    ]
+  },
+  "transfer": {
+    "retainedEntries": 15,
+    "excludedSyntheticEntries": 2,
+    "allImportedFieldsExact": true,
+    "originalLegacyBusinessDataUnchanged": true,
+    "normalLegacyRefreshMetadata": {
+      "app_settings": [
+        "updated_at",
+        "usd_twd_reference_updated_at"
+      ],
+      "calendar_connections": [
+        "access_token_encrypted",
+        "scope",
+        "token_expires_at",
+        "updated_at"
+      ]
+    },
+    "legacyOAuthScopesUnchanged": true,
+    "previewAll8TablesUnchanged": true,
+    "householdId": "family",
+    "tableCounts": {
+      "household_ledger_state": 1,
+      "household_ledger_fx_quotes": 0,
+      "household_ledger_operations": 3,
+      "household_ledger_entries": 15,
+      "household_ledger_categories": 1,
+      "household_ledger_receipts": 2,
+      "household_ledger_ai_usage": 2,
+      "household_ledger_item_choices": 15
+    },
+    "restoredBackupIntegrity": "ok"
+  },
+  "configuration": {
+    "householdId": "family",
+    "memberSecretConfigured": true,
+    "existingProductionConfigurationPreserved": true,
+    "previewConfigurationUnchanged": true,
+    "canonicalUnchanged": true,
+    "cloudflareConfigurationHashInvalidated": true
+  },
+  "backupBefore": {
+    "production": {
+      "bytes": 126371,
+      "sha256": "d2fda252bfd2fb151362b92da5f86c4d235694e5a345f5fb318e17442ab2c3b9",
+      "integrity": "ok",
+      "tables": 14
+    },
+    "staging": {
+      "bytes": 37218,
+      "sha256": "eaa8a84e2eff945bb0d6e94acad6d16880478843d8a671d46c6e42fb6bfdbc55",
+      "integrity": "ok",
+      "tables": 22
+    }
+  },
+  "backupAfter": {
+    "bytes": 151032,
+    "sha256": "41866ece2a4ed748ce99a39142b2627cd69c64e923e383f386a64d60e6e215ed",
+    "integrity": "ok",
+    "tables": 22,
+    "householdEntries": 15,
+    "newTablesIncluded": true
+  },
+  "productionNavigationObserved": [
+    "帳務總覽",
+    "股票投資",
+    "家庭現金",
+    "家庭行事曆",
+    "家庭帳本"
+  ],
+  "browserState": "Existing Google session present; app lock requires human authentication. Passkey interaction did not yet unlock. No authenticated household UI read/write claim.",
+  "secondActualAccount": "NOT TESTED; user explicitly authorized production release while this remains pending",
+  "productionNewPhotoAi": "NOT TESTED; no new paid inference performed during release",
+  "gitPushOrMerge": false,
+  "priceOrCalendarWorkersRedeployed": false,
+  "privateFinancialRowsCommitted": false,
+  "previousProductionDeployment": "1e29571b-e7d5-4acf-a3e5-1f52131bfb02"
+}

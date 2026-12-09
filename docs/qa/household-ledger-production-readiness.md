@@ -1,12 +1,14 @@
 ---
 title: 家庭帳本正式上線準備與真實帳目搬移演練
 date: 2026-12-09
-status: prepared-not-deployed
+status: preparation-complete-production-released
 ---
 
 # 本輪授權與結果
 
 使用者同意保留真實帳目；本輪完成可核對的發布準備，尚未執行正式設定變更、schema／資料寫入或Pages發布。[執行順序與回復](../features/household-ledger-production-release.md)。
+
+後續狀態：使用者另明確指示正式發布，production8c382bbc／runtime6c90c73已生效並搬入核對的15筆；下表保留準備階段紀錄，不把後來發布混作先前已執行。最新結果及登入後UI／第二帳號待驗見[正式發布驗收](household-ledger-production-release-review.md)。
 
 | 檢查 | 實際結果 |
 | --- | --- |

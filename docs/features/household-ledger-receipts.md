@@ -3,12 +3,12 @@ title: 家庭帳本拍照與截圖記帳
 date: 2026-12-08
 type: feature-spec
 tags: [kidsledger, household-ledger, receipt-capture]
-status: staging-live-smoke-verified-with-findings
+status: production-deployed-new-photo-not-tested
 ---
 
 # 拍照／截圖記帳
 
-目前狀態：2026-12-08 已接入實際 React、影像解析 API 與原子整批保存，完成模擬本機檢查並發布至獨立 staging。真實 Google 成員讀取及線上隔離查核通過；一張合成單據已完成真實 OpenAI 辨識、人工分類修正、匯率入帳及刷新／報表核對；分類與模型提醒留有品質發現。實單、第二帳號及 iPhone 尚未驗收，正式站未部署。下方原型與接入前契約保留歷史，以文末「實際接入」為最新實作範圍。
+目前狀態：2026-12-09正式發布6c90c73／8c382bbc，影像API、逐項核對、折扣及分類記憶已接正式配置，沿用原OPENAI secret；2份真實收據及15筆分類記憶隨帳目保留。既有staging實照回饋與修正仍有效，但正式發布期間沒有送出新照片或產生AI推論費用，正式新照片／第二帳號及登入後UI仍待確認。見[正式發布驗收](../qa/household-ledger-production-release-review.md)；下方原型／接入前契約保留歷史。
 
 2026-12-09：手機回饋的導覽／商品折扣／差額核對修正已部署staging `9b9dd73`（f454238e）。37項資料/API、19項UI、23項原流程、9項線上隔離通過；新版實照與iPhone仍待複驗，見[本輪修正紀錄](../qa/household-ledger-mobile-receipt-fix-review.md)。
 

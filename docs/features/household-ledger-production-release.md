@@ -1,6 +1,6 @@
 # 家庭帳本正式發布方案
 
-2026-12-09，使用者已確認新版目前可用，並同意保留真實帳目。授權目前涵蓋發布準備與搬移核對；正式設定／schema／資料寫入及Pages發布仍待最後確認。本文件不是已上線宣告。
+2026-12-09，使用者已確認新版目前可用、同意保留真實帳目，並明確指示「可以，請正式發布」。正式設定、schema、資料搬移及Pages production發布已完成，deployment8c382bbc／runtime6c90c73；第二帳號仍未測，這台Chrome的解鎖後帳本UI確認也待本人驗證。實際結果見[正式發布驗收](../qa/household-ledger-production-release-review.md)。
 
 ## 固定邊界
 
@@ -20,9 +20,9 @@
 
 私有工作目錄`tmp/release-readiness-20261209/`已git忽略，目錄0700、備份／SQLite／含名單檔案0600；`candidate-reviewed/review.html`供使用者核對，SQL及真實明細不入git。安全驗證摘要見[上線前驗收](../qa/household-ledger-production-readiness.md)。
 
-## 正式執行順序（尚未執行）
+## 正式執行流程
 
-1. 取得正式發布及本次資料清單的最後確認，完成第二帳號確認；重新核對canonical deployment、DB binding及正式新帳本表仍不存在。
+1. 取得正式發布及資料保留的最後確認，明確記錄未測項。本次使用者在第二帳號尚未測的情況下仍明確指示發布，故依新授權執行，未測狀態不改為PASS；重新核對canonical deployment、DB binding及新表建立前不存在。
 2. 若兩邊自本次備份後有任何變更，重新匯出備份／還原／產生候選，不使用過期manifest；正式寫入前再取備份與Time Travel點，保留目前正式deployment ID。不得在來源繼續變動時直接沿用舊清單。
 3. 僅設定私有payload中的家庭ID與兩成員secret；再讀回確認其他設定及secret存在狀態未變。已存在的OPENAI／app-lock／Calendar等設定保持原樣。
 4. 只把`candidate-reviewed/schema.sql`及`data.sql`匯入正式DB，先驗schema、再驗目標新表為空、再匯資料。SQL內不放BEGIN／COMMIT，不假稱REST／CLI匯入等於本機交易；若任何一步失敗就停止，不用OR REPLACE／IGNORE掩蓋部分寫入，也不先公開新版UI。

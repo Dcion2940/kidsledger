@@ -4,7 +4,7 @@ type: feature-spec
 date: 2026-12-07
 updated: 2026-12-09
 tags: [kidsledger, household-ledger]
-status: staging-partially-verified
+status: production-deployed-authenticated-ui-pending
 ---
 
 # 家庭共同記帳
@@ -25,7 +25,7 @@ status: staging-partially-verified
 - 2026-12-08 正式實作確認：所有授權成員可修改共同帳目，保留新增與最後修改者。使用者已提供兩位成員的 Google email，名單保存在私有設定／專案筆記，不寫入前端或公開文件。
 - AI 辨識到外幣時統一換算台幣，保留原幣金額、採用匯率與來源；沿用現有 Frankfurter 來源，按消費日期查詢並保存快照，歷史帳目不隨新匯率重算。
 
-狀態：保留依錄影建立的[互動原型](../prototypes/household-ledger.html)及[對照紀錄](household-ledger-reference-review.md)。獨立 React 模組、手動保存 API、家庭授權、D1 migration 與匯率快照已實作並完成本機檢查，詳見[保存契約](household-ledger-storage.md)。已發布至獨立 staging 並只在測試 DB 套用 0021–0023；真實 Google 讀取與線上 API 隔離查核通過。AI 影像端點與逐項核對／分配完成模擬本機檢查；一張合成日圓單據已完成真實辨識、人工修正分類、折扣分配、匯率入帳與重讀／報表核對。分類建議和模型提醒仍有品質缺點；真實單據、兩帳號與 iPhone 尚未驗收，正式站未部署／migration。見 [staging 驗收](../qa/household-ledger-staging-review.md)。
+狀態：2026-12-09已正式發布至原網站，production deployment8c382bbc、runtime6c90c73。正常版保留原四功能，新增家庭帳本入口；正式DB已套0021–0024並保留15筆真實帳目、收據與分類記憶，排除2筆合成QA，Preview保持隔離。正式資產／API／資料核對及完整備份還原通過；目前Chrome停在既有App Lock，登入後帳本UI與第二真實帳號、新照片辨識仍待驗，不宣稱整體實機驗收完成。見[正式發布驗收](../qa/household-ledger-production-release-review.md)，下方保留歷史階段紀錄。
 
 ## 技術邊界
 
@@ -120,3 +120,8 @@ status: staging-partially-verified
 ## 2026-12-09 正式發布準備：保留真實帳目
 
 使用者確認目前可用並同意保留真實帳目。已完成兩環境完整備份／本機還原、保留15筆且排除2筆已知合成帳的搬移演練；收據、分類記憶與稽核同保留，只重映射家庭ID，舊14表內容雜湊不變。7離線搬移測試、51資料/API、正常建置／Functions及23正常網站回歸通過；正式環境未設定、未migration、未搬資料或部署。第二實際帳號及最後發布批准仍待確認，見[正式發布方案](household-ledger-production-release.md)及[準備驗收](../qa/household-ledger-production-readiness.md)。
+
+
+## 2026-12-09 正式發布
+
+使用者明確指示正式發布，production8c382bbc／runtime6c90c73已生效，正式家庭ID為family、名單與原OPENAI配置就緒；0021–0024及15筆真實帳目、2收據、15記憶已完成逐欄比對，Preview資料不變。正常登入時舊匯率／Calendar token刷新metadata另列，原金融資料、Calendar身分與權限不變。發布後22表完整備份及還原通過；Chrome確認新入口，但既有App Lock尚需本人解鎖，第二帳號未測。[最新驗收與限制](../qa/household-ledger-production-release-review.md)。

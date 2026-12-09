@@ -3,12 +3,12 @@ title: 家庭帳本保存、授權與外幣契約
 date: 2026-12-08
 type: implementation-reference
 tags: [kidsledger, household-ledger, fx]
-status: staging-partially-verified
+status: production-deployed-authenticated-ui-pending
 ---
 
 # 手動保存與匯率快照
 
-獨立 React 畫面、CRUD、D1 migration、家庭授權、匯率快照與 AI 核對流程已實作並完成本機檢查，現已發布至獨立 staging；0021–0023 僅在測試 DB 套用。真實 Google 讀取與線上隔離查核通過，一張合成單據的真實AI／匯率入帳／重讀通過；實單品質、第二帳號與跨裝置尚未驗收，正式站未部署。見 [staging 契約](household-ledger-staging.md)。
+獨立React、CRUD、家庭授權、匯率快照與AI核對已實作；2026-12-09正式發布6c90c73／8c382bbc，正式DB已套0021–0024，搬入15筆真實帳目及相關收據／分類記憶，與舊模組資料分開。原始欄位除家庭ID外均保留，完整SQL備份／還原通過。正式登入後帳本UI仍待本人解除App Lock，第二帳號及新實照尚未實測；見[正式發布驗收](../qa/household-ledger-production-release-review.md)。下方接入前與staging階段的紀錄保留作歷史，以本段為目前發布狀態。
 
 ## 邊界及身分
 
@@ -85,3 +85,8 @@ WRANGLER_LOG_PATH=/private/tmp/kidsledger-wrangler.log wrangler d1 execute house
 0024追加household_ledger_item_choices，按家庭與receipt來源entry記錄商品分類。與receipt批次同交易，成功編輯及分類更名同步更新；支出、金額、匯率與其他模組沒有連動。分類回填在伺服器完成，不將歷史選擇交給OpenAI。採用新版Functions前必須先套用0024，正式環境尚未套用或部署。
 
 staging migration前已完整SQL備份並本機還原校驗10筆；記憶建立只讀已確認快照與目前帳目，再插入新表，帳目雜湊前後一致。見[記憶與報表驗收](../qa/household-ledger-classification-report-review.md)。
+
+
+## 2026-12-09 正式保存啟用
+
+正式0021–0024新表及family範圍已啟用，15筆真實帳目、2收據、15分類記憶搬入後逐欄驗證，2筆已知QA排除。原AI用量及已刪帳operation tombstone保留，沒有復活已刪帳或重算匯率。公開UI隱藏的操作者／時間／完整FX快照仍在後台；最新部署與待驗以正式發布驗收為準。
