@@ -1,7 +1,7 @@
 ---
 title: 日期面板、每日收支游標與環形圖常駐標籤
 date: 2026-12-09
-status: locally-verified-awaiting-staging
+status: staging-deployed-awaiting-device-review
 ---
 
 # 依據與範圍
@@ -33,4 +33,6 @@ status: locally-verified-awaiting-staging
 
 ## 部署與待驗事項
 
-本機驗證完成，尚待本輪staging發布／線上版本核對。正式站不發布；不執行migration或遠端帳目寫入。新版iPhone仍需確認日期面板、拖動與標籤可讀性；真實新照片、第二成員真機、獨立匯出還原等既有待辦不在本輪宣稱完成。
+已提交功能版 `24282ac`，僅發布staging deployment `40e3c352-1869-4b98-9845-7709214c74ed`，固定網址 https://staging.kidsledger.pages.dev。Functions打包成功，9項HTTP隔離PASS；線上入口 `/assets/index-BwXw93Jn.js` 與已測build一致。正式canonical仍 `1e29571b-e7d5-4acf-a3e5-1f52131bfb02`，Preview獨立DB仍 `b709d7ef-45d0-4564-91b4-cf36a7030b8d`。本輪無migration、遠端帳目寫入或既有帳目重算；查核時測試帳本17筆，此數字是現況讀取，不能當成本輪新增或全資料雜湊不變的證據。沒有推送、合併或正式發布。
+
+[線上證據](household-date-chart/online.json)。新版iPhone仍需確認日期面板、拖動與標籤可讀性；真實新照片、第二成員真機、獨立匯出還原等既有待辦不在本輪宣稱完成。

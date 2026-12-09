@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-09",
+  "alias": "https://staging.kidsledger.pages.dev",
+  "deployment": "40e3c352-1869-4b98-9845-7709214c74ed",
+  "commit": "24282ac",
+  "environment": "preview",
+  "productionUnchanged": true,
+  "productionDeployment": "1e29571b-e7d5-4acf-a3e5-1f52131bfb02",
+  "previewDatabase": "b709d7ef-45d0-4564-91b4-cf36a7030b8d",
+  "previewOpenAiConfigured": true,
+  "results": [
+    {
+      "path": "/",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "path": "/api/children",
+      "method": "GET",
+      "status": 403,
+      "expected": 403,
+      "pass": true
+    },
+    {
+      "path": "/api/calendar/events",
+      "method": "GET",
+      "status": 403,
+      "expected": 403,
+      "pass": true
+    },
+    {
+      "path": "/api/calendar/rollover/process-due",
+      "method": "POST",
+      "status": 403,
+      "expected": 403,
+      "pass": true
+    },
+    {
+      "path": "/api/telegram/process-due",
+      "method": "POST",
+      "status": 403,
+      "expected": 403,
+      "pass": true
+    },
+    {
+      "path": "/api/prices/sync",
+      "method": "POST",
+      "status": 403,
+      "expected": 403,
+      "pass": true
+    },
+    {
+      "path": "/api/household-ledger/entries",
+      "method": "GET",
+      "status": 401,
+      "expected": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/household-ledger/receipts/parse",
+      "method": "POST",
+      "status": 401,
+      "expected": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/verify-app-lock-key",
+      "method": "POST",
+      "status": 400,
+      "expected": 400,
+      "pass": true
+    }
+  ],
+  "currentCounts": [
+    {
+      "name": "entries",
+      "n": 17
+    },
+    {
+      "name": "calendar_connections",
+      "n": 0
+    },
+    {
+      "name": "transactions",
+      "n": 0
+    },
+    {
+      "name": "settings_notifications",
+      "n": 0
+    }
+  ]
+}
