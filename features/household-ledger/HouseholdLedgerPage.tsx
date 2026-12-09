@@ -4,6 +4,7 @@ import DailySpendingTrend from "./DailySpendingTrend";
 import DonutChart from "./DonutChart";
 import {periodRange,periodLabel,type PeriodSelection} from "./periods";
 import ReportDrilldown from "./ReportDrilldown";
+import HomeSummary from "./HomeSummary";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Home,
@@ -482,8 +483,8 @@ export default function HouseholdLedgerPage({
       if (mounted.current) setBusy(false);
     }
   }
-  const head = (title: string, back?: () => void) => (
-    <header className="hl-form-head">
+  const head = (title: string, back?: () => void, homeSummary = false) => (
+    <header className={"hl-form-head" + (homeSummary ? " hl-home-heading" : "")}>
       {back && (
         <button
           className="hl-back"
@@ -1022,22 +1023,13 @@ export default function HouseholdLedgerPage({
             <>
               {head(
                 tab === "home" ? "家庭帳本" : tab === "bills" ? "帳單" : "報表",
+                undefined,
+                tab === "home",
               )}
-              <div className="hl-content">
+              <div className={"hl-content" + (tab === "home" ? " hl-home-content" : "")}>
                 {tab === "home" ? (
                   <>
-                    <section className="hl-panel">
-                      <p className="hl-label">
-                        {today.slice(0, 7)} 本月 · 統一台幣
-                      </p>
-                      {summary(monthRows)}
-                      <button
-                        className="hl-primary hl-wide"
-                        onClick={() => begin()}
-                      >
-                        <Plus size={16} /> 記一筆
-                      </button>
-                    </section>
+                    <HomeSummary rows={monthRows} month={today.slice(0,7)} onAdd={() => begin()}/>
                     {[0, -1, -2].map((offset) => {
                       const date = shiftDate(today, offset),
                         items = rows.filter((r) => r.date === date);

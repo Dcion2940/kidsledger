@@ -1,0 +1,108 @@
+{
+  "results": [
+    {
+      "name": "home card uses current month expense, income and balance",
+      "status": "PASS",
+      "evidence": "本月支出（元）\n2026年12月\nNT$ 10,000.00\n\n本月收入\nNT$ 500.00\n\n月結餘\nNT$ -9,500.00\n\n 記一筆"
+    },
+    {
+      "name": "home retains exactly today, yesterday and day before",
+      "status": "PASS",
+      "evidence": [
+        "2026-12-09（今天）\n支 NT$ 0",
+        "2026-12-08（昨天）\n支 NT$ 0",
+        "2026-12-07（前天）\n支 NT$ 214"
+      ]
+    },
+    {
+      "name": "eye masks all three summary amounts",
+      "status": "PASS",
+      "evidence": "本月支出（元）\n2026年12月\n••••••\n\n本月收入\n••••••\n\n月結餘\n••••••\n\n 記一筆"
+    },
+    {
+      "name": "eye restores exact amounts",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "summary switch displays income and preserves balance",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "card readability and fixed navigation 390",
+      "status": "PASS",
+      "evidence": {
+        "card": {
+          "x": 25,
+          "y": 159,
+          "width": 340,
+          "height": 258.5,
+          "top": 159,
+          "right": 365,
+          "bottom": 417.5,
+          "left": 25
+        },
+        "amountFont": "30.2846px",
+        "navBottom": 655
+      }
+    },
+    {
+      "name": "card readability and fixed navigation 320",
+      "status": "PASS",
+      "evidence": {
+        "card": {
+          "x": 25,
+          "y": 159,
+          "width": 270,
+          "height": 274,
+          "top": 159,
+          "right": 295,
+          "bottom": 433,
+          "left": 25
+        },
+        "amountFont": "22.8923px",
+        "navBottom": 559
+      }
+    },
+    {
+      "name": "card readability and fixed navigation 1280",
+      "status": "PASS",
+      "evidence": {
+        "card": {
+          "x": 385,
+          "y": 151,
+          "width": 766,
+          "height": 258.5,
+          "top": 151,
+          "right": 1151,
+          "bottom": 409.5,
+          "left": 385
+        },
+        "amountFont": "42px",
+        "navBottom": 791
+      }
+    },
+    {
+      "name": "prominent add button opens existing manual and AI entry",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "bill date and trend features remain accessible",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "report callouts remain visible",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "rectangle toggle remains accessible",
+      "status": "PASS",
+      "evidence": true
+    }
+  ],
+  "exceptions": []
+}

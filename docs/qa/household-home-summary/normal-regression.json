@@ -1,0 +1,144 @@
+{
+  "results": [
+    {
+      "name": "runtime mounts and loads API data",
+      "status": "PASS",
+      "evidence": "家庭帳本\n本月支出（元）\n2026年12月\nNT$ 0.00\n\n本月收入\nNT$ 0.00\n\n月結餘\nNT$ 0.00\n\n 記一筆\n2026-12-09（今天）\n支 NT$ 0\n\n這天沒有帳目\n\n2026-12-08（昨天）\n支 NT$ 0\n\n這天沒有帳目\n\n2026-12-07（前天）\n支 NT$ 0\n\n這天沒有帳目\n\n首頁\n帳單\n報表"
+    },
+    {
+      "name": "manual expense saved and month total updated",
+      "status": "PASS",
+      "evidence": "家庭帳本\n本月支出（元）\n2026年12月\nNT$ 100.50\n\n本月收入\nNT$ 0.00\n\n月結餘\nNT$ -100.50\n\n 記一筆\n2026-12-09（今天）\n支 NT$ 100.5\n餐飲\n2026-12-09 · QA手動支出\n−NT$ 100.5\n2026-12-08（昨天）\n支 NT$ 0\n\n這天沒有帳目\n\n2026-12-07（前天）\n支 NT$ 0\n\n這天沒有帳目\n\n帳目已保存\n\n首頁\n帳單\n報表"
+    },
+    {
+      "name": "JPY quote and TWD preview",
+      "status": "PASS",
+      "evidence": "記一筆\n拍照／截圖記帳\n支出\n收入\n餐飲\n購物\n交通\n住宿\n日常\n學習\n人情\n娛樂\n美妝\n旅遊\n醫療\n會員／通訊\n寶寶\n設定\n目前分類：交通\n日期\n備註\n原幣幣別\n原幣金額\n重新取得匯率\n\n1 JPY = 0.20529 TWD\n匯率日期：2026-12-09 · Frankfurter\n取得：2026-12-09T01:37:51.586Z\n保存後不隨匯率更新變動\n\n換算台幣\nNT$ 205.29\n\n儲存\n首頁\n帳單\n報表"
+    },
+    {
+      "name": "combined TWD total",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "bottom navigation visible before and after scroll",
+      "status": "PASS",
+      "evidence": {
+        "nav": {
+          "x": 9,
+          "y": 765,
+          "width": 372,
+          "height": 70,
+          "top": 765,
+          "right": 381,
+          "bottom": 835,
+          "left": 9
+        },
+        "height": 844
+      }
+    },
+    {
+      "name": "reports retain rectangle chart and matching total",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "full refresh preserves both records",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "second member reads same persisted ledger",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "detail shows original amount, snapshot and actor",
+      "status": "PASS",
+      "evidence": "帳目明細\n\nNT$ 205.29\n\n日期\n2026-12-09\n分類\n交通\n備註\nQA外幣支出\n原幣\nJPY 1000\n換算匯率\n1 JPY = 0.20529 TWD\n匯率日期／來源\n2026-12-09 / Frankfurter\n取得時間\n2026-12-09T01:37:51.586Z\n新增者\nalice@example.test\n最後修改\nalice@example.test · 2026-12-09T01:37:51.692Z\n刪除\n修改\n首頁\n帳單\n報表"
+    },
+    {
+      "name": "second member editing retains creator and records editor",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "layout 390 light",
+      "status": "PASS",
+      "evidence": {
+        "navBottom": 835,
+        "innerHeight": 844,
+        "scheme": "light"
+      }
+    },
+    {
+      "name": "layout 320 dark",
+      "status": "PASS",
+      "evidence": {
+        "navBottom": 559,
+        "innerHeight": 568,
+        "scheme": "dark"
+      }
+    },
+    {
+      "name": "layout 1280 light",
+      "status": "PASS",
+      "evidence": {
+        "navBottom": 791,
+        "innerHeight": 800,
+        "scheme": "light"
+      }
+    },
+    {
+      "name": "ledger API failure surfaced",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "legacy tab still accessible: 股票投資",
+      "status": "PASS",
+      "evidence": "測試人物\n雲端同步正常\n測試人物 的股票投資\n\n支援台股與美股，主卡以台幣顯示整體損益\n\n目前可用資金\n\n0\n\n已實現損益（台幣）\n\n+0\n\n美股原幣：+USD 0.00\n\n未實現損益（台幣）\n\n+0\n\n美股原幣：+USD 0.00\n\n新增成交紀錄\n日期\n市場\n台股\n美股\n股票代碼\n股票名稱\n股數\n成交單價（TWD）\n手續費（TWD）\n成交總額（含手續費）\n動作\n買入\n賣出\n新增\n持倉總覽\n持倉總覽\n歷史成交\n標的\t持有股數\t平均成本\t台幣成本\t現價\t台幣市值\t未實現損益（台幣）\t報酬率\t操作\n尚無持倉（或尚未有買入紀錄）"
+    },
+    {
+      "name": "legacy tab still accessible: 帳務總覽",
+      "status": "PASS",
+      "evidence": "測試人物\n雲端同步正常\n\n可用餘額\n\n$0\n\n累積收入\n\n$0\n\n累積支出\n\n$0\n\n股票總市值\n\n$0\nAI 導師建議\n\n讓 AI 幫你看看這個月的表現！點擊右側按鈕開始分析。\n\n獲取建議\n記一筆新帳目\n收支日期\n交易類型\n💰 收入\n💸 支出\n金額\n項目說明\n記帳\n帳目流水歷史\n尚無記帳紀錄\n資產分布（現值）\n\n看現在這些資產值多少\n\n可用餘額\n0.0%\n股市中資金\n0.0%"
+    },
+    {
+      "name": "legacy tab still accessible: 家庭現金",
+      "status": "PASS",
+      "evidence": "家庭現金\n\n管理全家持有的現金總額\n\n雲端同步正常\n\n目前家庭現金\n\n$0\n新增家庭現金紀錄\n日期\n類型\n存入\n取出\n金額\n新增\n家庭現金流水\n尚無家庭現金紀錄"
+    },
+    {
+      "name": "legacy tab still accessible: 家庭行事曆",
+      "status": "PASS",
+      "evidence": "家庭行事曆\n\nGoogle Calendar 連線與家庭成員同步設定\n\n雲端同步正常\n\nGOOGLE CALENDAR\n\n先完成家庭行事曆連線\n\n第一次使用只要完成 Google Calendar 授權並指定一個家庭共用 calendar，之後就會直接進入月曆畫面。\n\n連接 Google Calendar\n\n連線狀態\n\n尚未連接\n\n先完成 OAuth 後，這裡會顯示你綁定的 Google 帳號。\n\n午夜自動順延\n\n0\n\n顯示本月已啟用自動順延的事件數量，適合追蹤待辦型活動。\n\n月曆預覽\n\n2026 年 12 月\n上月\n今天\n下月\n先完成家庭 calendar 綁定，這裡就會顯示 Google Calendar 的月曆事件。\n\n當日事件\n\n2026-12-09\n\n點月曆日期可查看當天事件，點事件可直接編輯或刪除。\n\n這一天目前沒有事件\n\nAI 助手\n\n用中文描述行事曆操作\n語音輸入\n讓 AI"
+    },
+    {
+      "name": "settings still opens",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "mobile menu contains all five features",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "remembered household tab preserved",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "locking unmounts ledger data and pending state",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "logout clears ledger view and returns login",
+      "status": "PASS",
+      "evidence": true
+    }
+  ],
+  "exceptions": []
+}

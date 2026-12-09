@@ -1,0 +1,13 @@
+{
+  "results": [
+    {
+      "name": "large synthetic month amount remains readable at 320",
+      "status": "PASS",
+      "evidence": {
+        "amount": "NT$ 1,234,575,856.12",
+        "font": "16px"
+      }
+    }
+  ],
+  "exceptions": []
+}
