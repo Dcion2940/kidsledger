@@ -1,7 +1,7 @@
 ---
 title: 未標幣別預設TWD與折讓負號修正
 date: 2026-12-09
-status: local-verified-awaiting-staging
+status: staging-deployed-awaiting-original-image
 ---
 
 # 回報與確認規則
@@ -29,3 +29,10 @@ status: local-verified-awaiting-staging
 | 原始發票實照與iPhone新版 | NOT TESTED | 原始PNG缺檔；現有圖片是錯誤畫面的證據，不能當作新版實際OCR已成功 |
 
 [12項UI結果](household-allowance-fix/ui-results.json) · [合成修正畫面](household-allowance-fix/review-390.png)。本輪PM直接檢查，不是新增獨立代理驗收。線上部署與版本核對完成後追加。
+
+## 實際發布與線上查核
+
+- 修正commit347f692，staging deployment `6b0a1447-b8d8-4c82-9a87-9244db9802e4`，固定網址 https://staging.kidsledger.pages.dev。
+- 最後9項HTTP隔離PASS；入口資產index-C76LqTf1.js與已測build一致。未登入帳本／parse401，legacy與外部副作用路由403。
+- 正式canonical仍1e29571b，Preview維持獨立DB b709d7ef；本輪無migration、遠端帳目寫入、既有帳目重算或正式發布。
+- [線上證據](household-allowance-fix/online.json)。原始PNG缺檔，未驗真實新照片OCR；使用者可重開測試站重新辨識，核對TWD／折讓−7／合計344／差額0。

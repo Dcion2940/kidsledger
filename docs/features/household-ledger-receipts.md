@@ -111,4 +111,4 @@ status: staging-live-smoke-verified-with-findings
 
 「折讓7」即使模型輸出正7，依減項名稱轉−7；相同共用規則用於解析、核對頁輸入、前後端計算與保存快照／批次hash。351−7=344，不再誤算358而多14；未知調整與稅／運費加收保留正負，品項discount仍用正數減免。不以總額差額補造折扣。既有帳目不重算，無migration。
 
-47項資料/API、12項合成UI、型別／staging build／整包Functions通過；指定原始PNG不存在，未冒稱完成實照OCR。部署與限制見[折讓修正驗收](../qa/household-ledger-allowance-review.md)。
+47項資料/API、12項合成UI、型別／staging build／整包Functions及9項線上隔離通過，已部署staging347f692／6b0a1447；指定原始PNG不存在，未冒稱完成實照OCR。部署與限制見[折讓修正驗收](../qa/household-ledger-allowance-review.md)。
