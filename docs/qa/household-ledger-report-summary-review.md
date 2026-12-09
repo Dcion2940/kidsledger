@@ -1,7 +1,7 @@
 ---
 title: 報表收支兩欄與省略幣別
 date: 2026-12-09
-status: locally-verified-awaiting-staging
+status: staging-deployed-awaiting-device-review
 ---
 
 # 確認規則與實作
@@ -23,4 +23,6 @@ PM直接檢查；隔離SQLite與headless Chrome、模擬Google／匯率。11項�
 
 ## 部署
 
-本機驗證完成，待本輪staging發布核對；正式站不發布，資料保存與既有其他功能不異動。iPhone新版、實照／第二成員真機及獨立匯出還原待辦延續。
+功能提交 `15dda06` 已僅部署staging `7b51ed40-87d9-46a3-80ba-243453eccd8f`，網址 https://staging.kidsledger.pages.dev。Functions打包成功，9項HTTP隔離PASS，入口 `/assets/index-CNfPco1b.js` 與已測build一致。正式canonical仍 `1e29571b-e7d5-4acf-a3e5-1f52131bfb02`，Preview獨立DB binding不變；查核時17筆帳目為現況讀取，本輪無migration、遠端寫入、重算、推送、合併或正式發布。
+
+[線上證據](household-report-summary/online.json)。iPhone新版、實照／第二成員真機及獨立匯出還原待辦延續。
