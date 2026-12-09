@@ -20,7 +20,13 @@ export function shiftDate(value: string, days: number) {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
+/** Store ISO codes; RMB is the common name for CNY, not a separate rate. */
+export function normalizeCurrency(value: unknown): string {
+  const code = typeof value === "string" ? value.trim().toUpperCase() : "";
+  return code === "RMB" ? "CNY" : code;
+}
 export function currencyDigits(currency: string) {
+  currency = normalizeCurrency(currency);
   if (!/^[A-Z]{3}$/.test(currency))
     throw new Error("請輸入三碼幣別，例如 TWD、USD、JPY");
   return (

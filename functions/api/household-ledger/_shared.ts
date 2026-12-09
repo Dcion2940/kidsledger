@@ -9,6 +9,7 @@ import {
   convertToTwd,
   originalText,
   parseOriginal,
+  normalizeCurrency,
   todayTaipei,
   validDate,
 } from "../../../features/household-ledger/domain";
@@ -185,6 +186,7 @@ export async function normalizeEntry(
     !(sameCategory && existing?.subcategory === raw.subcategory)
   )
     throw new ApiError(400, "小類不存在或已停用，請重新選擇");
+  raw = { ...raw, originalCurrency: normalizeCurrency(raw.originalCurrency) };
   let originalMinor: number;
   try {
     originalMinor = parseOriginal(raw.originalAmount, raw.originalCurrency);

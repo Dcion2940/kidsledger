@@ -1,3 +1,4 @@
+import { normalizeCurrency } from "../../../features/household-ledger/domain";
 import {
   validDate,
   todayTaipei,
@@ -15,7 +16,7 @@ export const onRequestGet: PagesFunction<LedgerEnv> = ({ request, env }) =>
   safe(async () => {
     await authenticate(request, env);
     const url = new URL(request.url),
-      currency = url.searchParams.get("currency") || "",
+      currency = normalizeCurrency(url.searchParams.get("currency")),
       date = url.searchParams.get("date") || "";
     if (
       !/^[A-Z]{3}$/.test(currency) ||

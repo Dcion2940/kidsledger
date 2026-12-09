@@ -125,3 +125,8 @@ status: production-deployed-primary-read-ui-verified
 ## 2026-12-09 正式發布
 
 使用者明確指示正式發布，production8c382bbc／runtime6c90c73已生效，正式家庭ID為family、名單與原OPENAI配置就緒；0021–0024及15筆真實帳目、2收據、15記憶已完成逐欄比對，Preview資料不變。正常登入時舊匯率／Calendar token刷新metadata另列，原金融資料、Calendar身分與權限不變。發布後22表完整備份及還原通過；Chrome已由本人解鎖，正式讀取／報表、修改表單開啟後取消與重整通過；正式保存、新照片及第二帳號未測。[最新驗收與限制](../qa/household-ledger-production-release-review.md)。
+
+
+## 2026-12-09 發布後新增需求
+
+RMB別名、拍照後的補充說明文字窗格、語音告知花費後由AI產生待核對明細已實作；核對完成才保存，沿用每品項一筆與分類記憶。新功能先上staging，正式仍為前次已驗版本。工程契約及58項資料/API／語音adapter、390pxUI與未測項見[本輪紀錄](../qa/household-ledger-voice-context-review.md)。

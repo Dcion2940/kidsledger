@@ -15,6 +15,7 @@ import {
   Plus,
   ChevronLeft,
   Camera,
+  Mic,
   RefreshCw,
   Settings,
 } from "lucide-react";
@@ -33,6 +34,7 @@ import {
   convertToTwd,
   originalText,
   parseOriginal,
+  normalizeCurrency,
   shiftDate,
   todayTaipei,
   total,
@@ -122,6 +124,7 @@ export default function HouseholdLedgerPage({
     categories: defaultCategories,
   });
   const [receiptOpen, setReceiptOpen] = useState(false);
+  const [captureMode, setCaptureMode] = useState<"image" | "voice">("image");
   const [periodOpen,setPeriodOpen] = useState(false),[filtersOpen,setFiltersOpen] = useState(false);
   const [receiptModal, setReceiptModal] = useState(false);
   const [managerOpen, setManagerOpen] = useState(false),
@@ -711,6 +714,7 @@ export default function HouseholdLedgerPage({
           {!loaded && !error && <p className="hl-empty">正在讀取家庭帳本…</p>}
           {receiptOpen ? (
             <ReceiptCapture
+              mode={captureMode}
               api={api}
               catalog={categories}
               onSavingChange={setBusy}
@@ -757,12 +761,14 @@ export default function HouseholdLedgerPage({
               <fieldset disabled={busy} className="hl-fieldset">
                 <div className="hl-entry-fields">
                   {!draft.id && (
-                    <button
-                      className="hl-ghost"
-                      onClick={() => setReceiptOpen(true)}
-                    >
-                      <Camera size={16} /> 拍照／截圖記帳
-                    </button>
+                    <div className="hl-two">
+                      <button className="hl-ghost" onClick={() => {setCaptureMode("image"); setReceiptOpen(true);}}>
+                        <Camera size={16} /> 拍照／截圖記帳
+                      </button>
+                      <button className="hl-ghost" onClick={() => {setCaptureMode("voice"); setReceiptOpen(true);}}>
+                        <Mic size={16} /> 語音記帳
+                      </button>
+                    </div>
                   )}
                   <div className="hl-chip-row">
                     {(["EXPENSE", "INCOME"] as const).map((v) => (
@@ -852,10 +858,10 @@ export default function HouseholdLedgerPage({
                     <input
                       value={draft.originalCurrency}
                       maxLength={3}
-                      placeholder="TWD / USD / JPY"
+                      placeholder="TWD / USD / JPY / RMB"
                       onChange={(e) =>
                         change({
-                          originalCurrency: e.target.value.toUpperCase(),
+                          originalCurrency: normalizeCurrency(e.target.value),
                           originalAmount: "",
                           expression: "0",
                         })

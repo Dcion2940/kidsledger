@@ -1187,3 +1187,12 @@
 #household-ledger-runtime .hl-ring-callout { cursor:pointer; }
 #household-ledger-runtime .hl-month-grid button[aria-pressed=true],#household-ledger-runtime .hl-year-grid button[aria-pressed=true] { background:var(--hl-mint); color:var(--hl-text); }
 #household-ledger-runtime .hl-period-sheet > .hl-sheet-heading { background:var(--hl-mint-soft); border-radius:24px 24px 0 0; margin-bottom:10px; }
+
+#household-ledger-runtime textarea {
+  box-sizing: border-box;
+  width: 100%; min-width: 0; resize: vertical;
+  border: 1px solid var(--hl-line); border-radius: 12px;
+  padding: 12px; font: inherit; font-size: 16px;
+  background: var(--hl-panel); color: var(--hl-text);
+}
+#household-ledger-runtime .hl-voice-input { display: grid; gap: 12px; }

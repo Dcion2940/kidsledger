@@ -2,6 +2,7 @@ import type { EntryInput, LedgerCategory } from "./types";
 import { isIncomeCategory, activeSubs } from "./types";
 import {
   currencyDigits,
+  normalizeCurrency,
   parseOriginal,
   originalText,
   validDate,
@@ -21,6 +22,8 @@ export interface ReceiptAdjustment {
   amount: string;
 }
 export interface ReceiptReview {
+  /** Absent in legacy image snapshots. Voice uses a per-draft fingerprint, not an image digest. */
+  source?: "image" | "voice";
   merchant: string;
   date: string;
   currency: string;
@@ -91,15 +94,17 @@ export function receiptEntries(
   catalog: LedgerCategory[],
   quoteId?: string,
 ) {
+  if (review && typeof review === "object") review = { ...review, currency: normalizeCurrency(review.currency) };
   if (!review || typeof review !== "object" || !validDate(review.date))
     throw new Error("請核對消費日期");
   if (
+    (review.source !== undefined && review.source !== "image" && review.source !== "voice") ||
     typeof review.merchant !== "string" ||
     review.merchant.length > 60 ||
     typeof review.imageHash !== "string" ||
     !/^[a-f0-9]{64}$/.test(review.imageHash)
   )
-    throw new Error("單據來源資料無效，請重新選圖");
+    throw new Error("記帳來源資料無效，請重新辨識");
   if (
     !Array.isArray(review.items) ||
     !review.items.length ||
@@ -179,7 +184,7 @@ export function suggestReceiptCategory(name: string, catalog: LedgerCategory[]) 
 
 /** User policy: absent currency (including an unqualified $) defaults to TWD. */
 export function receiptCurrency(value: unknown) {
-  const code = typeof value === "string" ? value.trim().toUpperCase() : "";
+  const code = normalizeCurrency(value);
   if (!code || code === "$") return { currency: "TWD", currencyDefaulted: true };
   if (["NT$", "NTD", "台幣", "新台幣"].includes(code)) return { currency: "TWD", currencyDefaulted: false };
   return { currency: /^[A-Z]{3}$/.test(code) ? code : "", currencyDefaulted: false };

@@ -90,3 +90,6 @@ staging migration前已完整SQL備份並本機還原校驗10筆；記憶建立�
 ## 2026-12-09 正式保存啟用
 
 正式0021–0024新表及family範圍已啟用，15筆真實帳目、2收據、15分類記憶搬入後逐欄驗證，2筆已知QA排除。原AI用量及已刪帳operation tombstone保留，沒有復活已刪帳或重算匯率。公開UI隱藏的操作者／時間／完整FX快照仍在後台；最新部署與待驗以正式發布驗收為準。
+
+
+2026-12-09補充：新輸入RMB正規化CNY後查詢／比對／保存，同來源同快取；不回填或重算歷史帳目。語音核對草稿沿用receipt批次保存，source=voice在快照區分，既有image_hash欄位裝每草稿隨機指紋以支援原子防重，無migration；詳見[語音與補充驗證](../qa/household-ledger-voice-context-review.md)。

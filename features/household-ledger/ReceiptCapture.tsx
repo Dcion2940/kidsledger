@@ -9,10 +9,13 @@ import { receiptEntries, receiptMoney, receiptItemAmount, normalizeAdjustmentAmo
 import { convertToTwd, originalText, twd } from "./domain";
 import { prepareReceiptImage } from "./receiptImage";
 import { CategoryGlyph } from "./categoryIcons";
+import VoiceExpenseInput from "./VoiceExpenseInput";
+import {normalizeCurrency} from "./domain";
 import SubcategorySheet from "./SubcategorySheet";
 const receiptAmount = (minor: number, currency: string) => currency === "TWD" ? twd(minor, 2) : `${currency} ${originalText(minor, currency)}`;
 export default function ReceiptCapture({
   api,
+  mode = "image",
   catalog,
   onClose,
   onSaved,
@@ -21,6 +24,7 @@ export default function ReceiptCapture({
   onReloadCategories,
 }: {
   api: ReturnType<typeof createLedgerApi>;
+  mode?: "image" | "voice";
   catalog: LedgerCategory[];
   onClose: () => void;
   onSaved: (rows: LedgerEntry[]) => void;
@@ -28,6 +32,7 @@ export default function ReceiptCapture({
   onModalChange: (open: boolean) => void;
   onReloadCategories: () => Promise<void>;
 }) {
+  const [context, setContext] = useState(""), [voiceText, setVoiceText] = useState(""), [speechActive, setSpeechActive] = useState(false);
   const [image, setImage] = useState(""),
     [review, setReview] = useState<ReceiptReview | null>(null),
     [warnings, setWarnings] = useState<string[]>([]),
@@ -103,6 +108,7 @@ export default function ReceiptCapture({
     setChecked(false);
     setWarnings([]);
     setImage("");
+    setContext("");
     setSimulated(false);
     setCurrencyDefaulted(false);
     const seq = ++sequence.current;
@@ -120,13 +126,15 @@ export default function ReceiptCapture({
     }
   }
   async function analyze() {
-    if (!image || locked.current) return;
+    if ((mode === "image" ? !image : !voiceText.trim() || voiceText.length > 2000) || locked.current || speechActive) return;
     locked.current = true;
     setBusy("AI 正在辨識，尚未入帳…");
     setError("");
     const seq = ++sequence.current;
     try {
-      const result = await api.parseReceipt(image, controller.current.signal);
+      const result = mode === "voice"
+        ? await api.parseVoice(voiceText, controller.current.signal)
+        : await api.parseReceipt(image, controller.current.signal, context);
       if (alive.current && seq === sequence.current) {
         setReview(result.draft);
         setWarnings(result.warnings);
@@ -249,7 +257,7 @@ export default function ReceiptCapture({
         >
           <ChevronLeft />
         </button>
-        <h3>拍照／截圖記帳</h3>
+        <h3>{mode === "voice" ? "語音記帳" : "拍照／截圖記帳"}</h3>
       </header>
       <div className="hl-form-page hl-receipt-capture" inert={picker !== null}>
         <input
@@ -275,6 +283,7 @@ export default function ReceiptCapture({
             e.target.value = "";
           }}
         />
+        {mode === "image" && <>
         <div className="hl-two">
           <button
             className="hl-ghost"
@@ -304,13 +313,19 @@ export default function ReceiptCapture({
             alt="待核對的單據圖片"
           />
         )}
-        {image && !review && (
+        </>}
+        {!review && mode === "voice" && <VoiceExpenseInput text={voiceText} onText={setVoiceText} disabled={!!busy} onActiveChange={setSpeechActive}/>}
+        {image && !review && mode === "image" && <label>補充說明（選填）
+          <textarea rows={4} maxLength={2000} value={context} disabled={!!busy} onChange={e => setContext(e.target.value)} placeholder="例如：這張是人民幣，日期是昨天；第二項有折扣40元。"/>
+          <span className="hl-receipt-info">圖片缺少的資訊可在這裡補充，會與圖片一起交給 AI；辨識後仍可修改。</span>
+        </label>}
+        {(mode === "voice" ? !!voiceText.trim() : !!image) && !review && (
           <button
             className="hl-primary"
-            disabled={!!busy}
+            disabled={!!busy || speechActive || (mode === "voice" && voiceText.length > 2000)}
             onClick={() => void analyze()}
           >
-            送出圖片並辨識
+            {mode === "voice" ? "交給 AI 整理" : "送出圖片並辨識"}
           </button>
         )}
         {busy && (
@@ -325,11 +340,14 @@ export default function ReceiptCapture({
         )}
         {simulated && (
           <p className="hl-receipt-warning" role="status">
-            本機示範：以下為固定模擬辨識結果，並非這張圖片的真實 AI 分析。
+            本機示範：以下為固定模擬辨識結果，並非本次輸入的真實 AI 分析。
           </p>
         )}
         {review && (
           <fieldset className="hl-fieldset hl-receipt-fields" disabled={!!busy}>
+            <button className="hl-ghost" onClick={() => {sequence.current++; setReview(null);setQuote(null);setChecked(false);setError("");key.current=crypto.randomUUID();}}>
+              {mode === "voice" ? "返回修改文字／重新整理" : "返回修改說明／重新辨識"}
+            </button>
             {warnings.length > 0 && (
               <div className="hl-receipt-warning">
                 <strong>辨識提醒</strong>
@@ -350,18 +368,18 @@ export default function ReceiptCapture({
               <label>
                 原幣幣別
                 <input
-                  placeholder="TWD、JPY、USD"
+                  placeholder="TWD、JPY、USD、RMB"
                   maxLength={3}
                   value={review.currency}
                   onChange={(e) =>
-                    update({ currency: e.target.value.toUpperCase() })
+                    update({ currency: normalizeCurrency(e.target.value) })
                   }
                 />
               </label>
             </div>
             {currencyDefaulted && <p className="hl-receipt-info">未標示明確幣別，已預設為台幣（TWD），可修改。</p>}
             <label>
-              單據實付總額（原幣）
+              {mode === "voice" ? "本次實付總額（原幣）" : "單據實付總額（原幣）"}
               <input
                 inputMode="decimal"
                 value={review.total}
@@ -583,7 +601,7 @@ export default function ReceiptCapture({
                 checked={checked}
                 onChange={(e) => setChecked(e.target.checked)}
               />
-              我已核對圖片、幣別、分類、實付分配及台幣金額
+              我已核對內容、幣別、分類、實付分配及台幣金額
             </label>
             <button
               className="hl-primary"

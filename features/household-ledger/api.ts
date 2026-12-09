@@ -51,14 +51,18 @@ export function createLedgerApi(
     async parseReceipt(
       image: string,
       signal: AbortSignal,
+      context = "",
     ): Promise<ReceiptAnalysis> {
-      const result = await request("receipts/parse", "POST", { image }, signal);
+      const result = await request("receipts/parse", "POST", { image, context }, signal);
       return {
         draft: result.draft,
         warnings: result.warnings,
         simulated: result.simulated,
         currencyDefaulted: result.currencyDefaulted,
       };
+    },
+    async parseVoice(text: string, signal: AbortSignal): Promise<ReceiptAnalysis> {
+      return request("receipts/parse", "POST", { text }, signal);
     },
     async saveReceipt(
       receipt: ReceiptReview,

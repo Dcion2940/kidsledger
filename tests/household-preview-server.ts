@@ -29,6 +29,7 @@ const env = {
   OPENAI_API_KEY: "fixture-only-not-a-real-key",
   HOUSEHOLD_LEDGER_MEMBERS: "alice@example.test,bob@example.test",
 };
+let lastAiInput: unknown = null;
 let unavailable = false;
 let receiptScenario = "items";
 const requests: { path: string; method: string }[] = [];
@@ -49,6 +50,9 @@ globalThis.fetch = (async (input: any, options: any) => {
       return Response.json({ error: { message: "fixture" } }, { status: 429 });
     if (receiptScenario === "delayed")
       await new Promise((r) => setTimeout(r, 800));
+    const input = JSON.parse(options.body);
+    const supplied = JSON.parse(input.input[1].content[0].text);
+    lastAiInput = {expenseText: supplied.expenseText, additionalContext: supplied.additionalContext, imageCount: input.input[1].content.filter((c: any) => c.type === "input_image").length};
     const single = receiptScenario === "total";
     const result = {
       kind: receiptScenario === "refund" ? "refund" : "expense",
@@ -88,6 +92,10 @@ globalThis.fetch = (async (input: any, options: any) => {
       currency: null, total: "344", adjustments: [{label:"折讓",amount:"7"}],
       items: [{name:"合成品項",quantity:"1",amount:"351",category:"food",subcategory:"食材"}],
     });
+    if (supplied.expenseText) Object.assign(result, {
+      currency: "TWD", total: null, adjustments: [],
+      items: [{name:"午餐",quantity:"",amount:"120",category:"food",subcategory:"三餐"},{name:"咖啡",quantity:"",amount:"60",category:"food",subcategory:"咖啡"}],
+    });
     return Response.json({
       status: "completed",
       output: [
@@ -99,13 +107,13 @@ globalThis.fetch = (async (input: any, options: any) => {
     const uri = new URL(url),
       currency = uri.pathname.split("/")[3],
       date = uri.searchParams.get("date");
-    if (!["JPY", "USD", "EUR"].includes(currency))
+    if (!["JPY", "USD", "EUR", "CNY"].includes(currency))
       return Response.json({}, { status: 422 });
     return Response.json({
       date,
       base: currency,
       quote: "TWD",
-      rate: currency === "JPY" ? 0.20529 : currency === "USD" ? 32.4 : 34.9,
+      rate: currency === "CNY" ? 4.5 : currency === "JPY" ? 0.20529 : currency === "USD" ? 32.4 : 34.9,
     });
   }
   throw new Error("Fixture server blocks outbound requests");
@@ -118,6 +126,7 @@ createServer(async (req, res) => {
     if (url.pathname === "/__fixture/state")
       response = Response.json({
         requests,
+        lastAiInput,
         entries: database.db
           .prepare("SELECT count(*) AS count FROM household_ledger_entries")
           .get(),
@@ -203,7 +212,8 @@ createServer(async (req, res) => {
         let data: any = readFileSync(file);
         if (index && url.pathname.startsWith("/__fixture/")) {
           const who = url.pathname === "/__fixture/bob" ? "bob" : "alice";
-          const bootstrap = `<script>localStorage.setItem('kidsledger_user',JSON.stringify({name:'測試 ${who}',email:'${who}@example.test',picture:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E',accessToken:'${who}',expiresAt:${url.pathname === "/__fixture/expired" ? "Date.now()-1000" : "Date.now()+86400000"}}));localStorage.setItem('kidsledger_last_active_tab_${who}@example.test','HOUSEHOLD_LEDGER');localStorage.setItem('kidsledger_device_app_lock_preferences_v1',JSON.stringify({'${who}@example.test':{requireAppUnlock:false}}));</script>`;
+          const mockSpeech = url.searchParams.get("speech") === "mock" ? `<script>window.SpeechRecognition=class { start(){this.timer=setTimeout(()=>{this.onresult?.({results:[Object.assign([{transcript:'今天午餐120元、咖啡60元'}],{isFinal:true})]});this.onend?.();},300)} stop(){clearTimeout(this.timer);this.onend?.()} abort(){clearTimeout(this.timer)} };</script>` : "";
+          const bootstrap = mockSpeech + `<script>localStorage.setItem('kidsledger_user',JSON.stringify({name:'測試 ${who}',email:'${who}@example.test',picture:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E',accessToken:'${who}',expiresAt:${url.pathname === "/__fixture/expired" ? "Date.now()-1000" : "Date.now()+86400000"}}));localStorage.setItem('kidsledger_last_active_tab_${who}@example.test','HOUSEHOLD_LEDGER');localStorage.setItem('kidsledger_device_app_lock_preferences_v1',JSON.stringify({'${who}@example.test':{requireAppUnlock:false}}));</script>`;
           data = data
             .toString()
             .replace("<head>", "<head>" + bootstrap)

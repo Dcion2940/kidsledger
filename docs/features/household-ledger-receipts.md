@@ -8,7 +8,7 @@ status: production-deployed-new-photo-not-tested
 
 # 拍照／截圖記帳
 
-目前狀態：2026-12-09正式發布6c90c73／8c382bbc，影像API、逐項核對、折扣及分類記憶已接正式配置，沿用原OPENAI secret；2份真實收據及15筆分類記憶隨帳目保留。既有staging實照回饋與修正仍有效，但正式發布期間沒有送出新照片或產生AI推論費用，正式新照片／第二帳號及登入後UI仍待確認。見[正式發布驗收](../qa/household-ledger-production-release-review.md)；下方原型／接入前契約保留歷史。
+目前狀態：2026-12-09正式發布6c90c73／8c382bbc，影像API、逐項核對、折扣及分類記憶已接正式配置，沿用原OPENAI secret；2份真實收據及15筆分類記憶隨帳目保留。既有staging實照回饋與修正仍有效，但正式發布期間沒有送出新照片或產生AI推論費用，正式新照片／第二帳號仍待確認，第一帳號登入後讀取UI已驗。見[正式發布驗收](../qa/household-ledger-production-release-review.md)；下方原型／接入前契約保留歷史。
 
 2026-12-09：手機回饋的導覽／商品折扣／差額核對修正已部署staging `9b9dd73`（f454238e）。37項資料/API、19項UI、23項原流程、9項線上隔離通過；新版實照與iPhone仍待複驗，見[本輪修正紀錄](../qa/household-ledger-mobile-receipt-fix-review.md)。
 
@@ -112,3 +112,10 @@ status: production-deployed-new-photo-not-tested
 「折讓7」即使模型輸出正7，依減項名稱轉−7；相同共用規則用於解析、核對頁輸入、前後端計算與保存快照／批次hash。351−7=344，不再誤算358而多14；未知調整與稅／運費加收保留正負，品項discount仍用正數減免。不以總額差額補造折扣。既有帳目不重算，無migration。
 
 47項資料/API、12項合成UI、型別／staging build／整包Functions及9項線上隔離通過，已部署staging347f692／6b0a1447；指定原始PNG不存在，未冒稱完成實照OCR。部署與限制見[折讓修正驗收](../qa/household-ledger-allowance-review.md)。
+
+
+## 2026-12-09 新增：人民幣別名、照片補充與語音記帳
+
+使用者新確認三項需求已實作：RMB統一為CNY，照片送出前可填2000字補充說明，以及語音→校訂文字→AI明細草稿→核對整批入帳。仍獨立於舊四模組，沿用原OpenAI與Frankfurter；不新增音訊付費服務／key。語音由瀏覽器辨識，本站不存錄音；錯誤或不支援時可打字。圖片與文字共用每日20次AI嘗試，資料與來源保存契約、無migration及重送規則見[本輪驗證](../qa/household-ledger-voice-context-review.md)。
+
+本輪58資料/API／adapter與390px模擬語音UI通過；照片補充欄位的選圖UI受擴充權限阻擋，真實iPhone／模型與第二帳號待測。不將本機固定AI結果當成實照或真實語音準確率。正式仍6c90c73／8c382bbc，本輪先發布staging供複驗。

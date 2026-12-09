@@ -1,3 +1,4 @@
+import { normalizeCurrency } from "../../../../features/household-ledger/domain";
 import { receiptEntries, normalizeAdjustmentAmount } from "../../../../features/household-ledger/receipts";
 import {
   LedgerEnv,
@@ -49,6 +50,8 @@ export const onRequestPost: PagesFunction<LedgerEnv> = ({ request, env }) =>
           payload.entries.length > 100))
     )
       throw new ApiError(400, "批次資料格式錯誤（每次 1–100 筆）");
+    if (payload.receipt && typeof payload.receipt === "object" && typeof payload.receipt.currency === "string")
+      payload.receipt.currency = normalizeCurrency(payload.receipt.currency);
     if (payload.receipt && Array.isArray(payload.receipt.adjustments))
       payload.receipt.adjustments = payload.receipt.adjustments.map((a: any) =>
         a && typeof a.label === "string" && typeof a.amount === "string" ? {...a,amount:normalizeAdjustmentAmount(a.label,a.amount)} : a,
@@ -103,7 +106,7 @@ export const onRequestPost: PagesFunction<LedgerEnv> = ({ request, env }) =>
         .bind(actor.household, payload.receipt.imageHash)
         .first();
       if (duplicate)
-        throw new ApiError(409, "這張圖片已入帳，請先在帳單確認，避免重複記帳");
+        throw new ApiError(409, "這份記帳資料已入帳，請先在帳單確認，避免重複記帳");
     }
     const entries = [];
     for (const entry of inputs)
