@@ -1,6 +1,6 @@
 # 家庭帳本正式發布方案
 
-2026-12-09，使用者已確認新版目前可用、同意保留真實帳目，並明確指示「可以，請正式發布」。正式設定、schema、資料搬移及Pages production發布已完成，deployment8c382bbc／runtime6c90c73；第二帳號仍未測，這台Chrome的解鎖後帳本UI確認也待本人驗證。實際結果見[正式發布驗收](../qa/household-ledger-production-release-review.md)。
+2026-12-09，使用者已確認新版目前可用、同意保留真實帳目，並明確指示「可以，請正式發布」。正式設定、schema、資料搬移及Pages production發布已完成，deployment8c382bbc／runtime6c90c73；第一帳號已由本人解鎖並驗讀取／報表、開啟修改後取消及重整；正式寫入、第二帳號及新版實照仍未測。實際結果見[正式發布驗收](../qa/household-ledger-production-release-review.md)。
 
 ## 固定邊界
 

@@ -3,12 +3,12 @@ title: 家庭帳本保存、授權與外幣契約
 date: 2026-12-08
 type: implementation-reference
 tags: [kidsledger, household-ledger, fx]
-status: production-deployed-authenticated-ui-pending
+status: production-deployed-primary-read-ui-verified
 ---
 
 # 手動保存與匯率快照
 
-獨立React、CRUD、家庭授權、匯率快照與AI核對已實作；2026-12-09正式發布6c90c73／8c382bbc，正式DB已套0021–0024，搬入15筆真實帳目及相關收據／分類記憶，與舊模組資料分開。原始欄位除家庭ID外均保留，完整SQL備份／還原通過。正式登入後帳本UI仍待本人解除App Lock，第二帳號及新實照尚未實測；見[正式發布驗收](../qa/household-ledger-production-release-review.md)。下方接入前與staging階段的紀錄保留作歷史，以本段為目前發布狀態。
+獨立React、CRUD、家庭授權、匯率快照與AI核對已實作；2026-12-09正式發布6c90c73／8c382bbc，正式DB已套0021–0024，搬入15筆真實帳目及相關收據／分類記憶，與舊模組資料分開。原始欄位除家庭ID外均保留，完整SQL備份／還原通過。正式帳本UI已由本人解鎖後驗讀取／報表、修改表單開啟後取消及重整；正式寫入、第二帳號及新實照尚未實測；見[正式發布驗收](../qa/household-ledger-production-release-review.md)。下方接入前與staging階段的紀錄保留作歷史，以本段為目前發布狀態。
 
 ## 邊界及身分
 

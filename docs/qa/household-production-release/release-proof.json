@@ -1,6 +1,6 @@
 {
   "date": "2026-12-09",
-  "status": "production-deployed-authenticated-ui-pending",
+  "status": "production-deployed-primary-read-ui-verified",
   "runtime": {
     "date": "2026-12-09",
     "url": "https://kidsledger.pages.dev",
@@ -138,11 +138,38 @@
     "家庭行事曆",
     "家庭帳本"
   ],
-  "browserState": "Existing Google session present; app lock requires human authentication. Passkey interaction did not yet unlock. No authenticated household UI read/write claim.",
+  "browserState": "User completed existing App Lock. Primary authenticated read UI, edit form open/cancel, and reload verified; no financial record mutation.",
   "secondActualAccount": "NOT TESTED; user explicitly authorized production release while this remains pending",
   "productionNewPhotoAi": "NOT TESTED; no new paid inference performed during release",
   "gitPushOrMerge": false,
   "priceOrCalendarWorkersRedeployed": false,
   "privateFinancialRowsCommitted": false,
-  "previousProductionDeployment": "1e29571b-e7d5-4acf-a3e5-1f52131bfb02"
+  "previousProductionDeployment": "1e29571b-e7d5-4acf-a3e5-1f52131bfb02",
+  "primaryAuthenticatedUi": {
+    "date": "2026-12-09",
+    "actor": "primary authorized Google member",
+    "humanUnlocked": true,
+    "homeThreeCalendarDays": "PASS",
+    "currentMonthSummary": "PASS",
+    "yearEntriesCount": 15,
+    "yearTotalMatchesTransfer": "PASS",
+    "knownSyntheticQaVisible": false,
+    "reportExpenseIncomeTotals": "PASS",
+    "ringLabelsBeforeSelection": "PASS",
+    "ringCategoryKeyboardActivation": "PASS",
+    "treemapSelectionAndDetail": "PASS",
+    "rankingToCategoryToEntryDetail": "PASS",
+    "twdDetailOnlyDateCategoryNote": "PASS",
+    "editFormOpenAndCancel": "PASS",
+    "afterReloadYearCount": 15,
+    "afterReloadTotalMatches": "PASS",
+    "legacyFourModuleReadNavigation": "PASS",
+    "financialRecordWrites": 0,
+    "scopeLimitations": [
+      "No actual CRUD save performed in production",
+      "No new photo inference",
+      "Second real member not tested",
+      "Native ring pointer attempt could not complete; SVG locator center clicks hit center grouping control, keyboard activation verified; physical iPhone touch remains not tested"
+    ]
+  }
 }

@@ -21,7 +21,7 @@ KidsLedger 是一個家庭共用網站專案，可持續加入家庭工具。新
 | 股票投資 | `App.tsx` 的 `INVESTMENTS`、`components/InvestmentRecord.tsx`、`utils/investments.ts` | `/api/investments`、`/api/prices`、`/api/fx/usd-twd`；`investments`、`prices`、匯率設定 | 使用既有人物；價格同步 Worker；帳務總覽會讀投資結果 |
 | 家庭現金 | `App.tsx` 的 `FAMILY_CASH` | `/api/family-cash-records`；`family_cash_records` | 存入／取出、操作人紀錄；不是生活開支帳本 |
 | 家庭行事曆 | `App.tsx` 的 `CALENDAR` | `/api/calendar/*`、`/api/telegram/process-due`；`calendar_*`、`shortcut_ai_drafts` | Google Calendar、Telegram、AI、捷徑、午夜順延 Worker |
-| 家庭共同記帳 | `features/household-ledger/`，正式網站選單獨立入口 | `/api/household-ledger/*`、0021–0024獨立表；正式6c90c73／8c382bbc已發布，15筆真實帳目及收據／記憶保留；[發布驗收](qa/household-ledger-production-release-review.md) | 獨立資料、家庭授權、報表與分類；Frankfurter快照；App Lock沿用，正式登入後UI／第二帳號與新照片待驗 |
+| 家庭共同記帳 | `features/household-ledger/`，正式網站選單獨立入口 | `/api/household-ledger/*`、0021–0024獨立表；正式6c90c73／8c382bbc已發布，15筆真實帳目及收據／記憶保留；[發布驗收](qa/household-ledger-production-release-review.md) | 獨立資料、家庭授權、報表與分類；Frankfurter快照；App Lock沿用，第一帳號正式讀取UI已驗，正式寫入／第二帳號與新照片待驗 |
 | 共用網站基礎 | `App.tsx`、`components/AppLockOverlay.tsx`、`utils/storage.ts` | 登入、app-lock、settings、verify-hidden-key 等既有入口 | 導覽、登入、鎖定、裝置偏好與人物管理；不是獨立記帳帳本 |
 
 注意：既有收支與投資本來就有計算關聯，不能因新模組獨立而假設舊模組互不相干。新記帳不加入這組關聯。
