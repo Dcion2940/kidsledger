@@ -50,3 +50,6 @@ KidsLedger 是一個家庭共用網站專案，可持續加入家庭工具。新
 新增功能或改變資料關聯時，同步修正本表；每次驗證與上線則更新受影響功能筆記及 cockpit 摘要。
 
 2026-12-09接續：家庭商品分類記憶（不記店家）、報表兩層圖形點擊及精簡手機標題已完成實作與本機驗證，已部署staging da85029／ea38811b；最新驗證狀態見[驗收紀錄](qa/household-ledger-classification-report-review.md)。
+
+
+2026-12-09新增輸入方式：家庭帳本staging `dcf56f6`／`06fdf306`已加入RMB→CNY、照片補充說明及語音→校訂文字→AI草稿→核對保存。仍使用原家庭帳本API／表、OpenAI及Frankfurter，無新migration、無音訊保存；正式仍6c90c73／8c382bbc。58資料/API／adapter及模擬UI、9線上隔離通過，真實iPhone／模型待測。詳見[本輪驗證](qa/household-ledger-voice-context-review.md)。

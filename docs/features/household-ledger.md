@@ -130,3 +130,6 @@ status: production-deployed-primary-read-ui-verified
 ## 2026-12-09 發布後新增需求
 
 RMB別名、拍照後的補充說明文字窗格、語音告知花費後由AI產生待核對明細已實作；核對完成才保存，沿用每品項一筆與分類記憶。新功能先上staging，正式仍為前次已驗版本。工程契約及58項資料/API／語音adapter、390pxUI與未測項見[本輪紀錄](../qa/household-ledger-voice-context-review.md)。
+
+
+2026-12-09本輪部署確認：RMB／照片補充／語音功能已上staging `dcf56f6`／`06fdf306`，9項線上隔離與資產比對通過；正式runtime仍6c90c73／8c382bbc，沒有migration或遠端帳目異動。真實語音、照片與手機仍待複驗。[本輪驗證](../qa/household-ledger-voice-context-review.md)。

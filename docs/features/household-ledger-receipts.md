@@ -119,3 +119,6 @@ status: production-deployed-new-photo-not-tested
 使用者新確認三項需求已實作：RMB統一為CNY，照片送出前可填2000字補充說明，以及語音→校訂文字→AI明細草稿→核對整批入帳。仍獨立於舊四模組，沿用原OpenAI與Frankfurter；不新增音訊付費服務／key。語音由瀏覽器辨識，本站不存錄音；錯誤或不支援時可打字。圖片與文字共用每日20次AI嘗試，資料與來源保存契約、無migration及重送規則見[本輪驗證](../qa/household-ledger-voice-context-review.md)。
 
 本輪58資料/API／adapter與390px模擬語音UI通過；照片補充欄位的選圖UI受擴充權限阻擋，真實iPhone／模型與第二帳號待測。不將本機固定AI結果當成實照或真實語音準確率。正式仍6c90c73／8c382bbc，本輪先發布staging供複驗。
+
+
+2026-12-09本輪部署確認：RMB／照片補充／語音功能已上staging `dcf56f6`／`06fdf306`，9項線上隔離與資產比對通過；正式runtime仍6c90c73／8c382bbc，沒有migration或遠端帳目異動。真實語音、照片與手機仍待複驗。[本輪驗證](../qa/household-ledger-voice-context-review.md)。

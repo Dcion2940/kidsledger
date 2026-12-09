@@ -1,7 +1,7 @@
 ---
 title: RMB 別名、照片補充說明與語音記帳驗證
 date: 2026-12-09
-status: implemented-local-verified-staging-pending
+status: staging-deployed-real-voice-photo-pending
 ---
 
 # 本輪範圍
@@ -21,7 +21,7 @@ status: implemented-local-verified-staging-pending
 | 範圍 | 結果與證據 |
 | --- | --- |
 | 資料／API／計算／語音adapter | PASS：58項，含原51項回歸；新增RMB→CNY快取及實際保存、照片context傳遞／限制、文字草稿不入帳、整數加總／TWD預設、核對保存及重送、同文新草稿不誤去重、權限／共用quota、缺金額與不符總額拒存、非支出／unknown拒絕、語音錯誤與卸載晚回呼 |
-| 前端與Functions | PASS：正常typecheck／build、Functions strict check；測試站建置通過，完整Functions由部署打包再核對 |
+| 前端與Functions | PASS：正常typecheck／build、Functions strict check；測試站建置通過，完整Functions於本次部署編譯通過 |
 | 390px 本機UI | PASS：三入口、模擬語音顯示文字、可修改再送AI、返回文字後可重辨識、未勾核對不能存、確認後保存2筆共$180、回首頁摘要一致；手動RMB立刻顯示CNY，模擬匯率4.5換$45、無橫向溢出。Google／語音／AI／FX皆為明示固定fixture，不是實機語音或真實推論 |
 | 照片選取後補充欄位UI | BLOCKED：Chrome擴充未開file URL權限，自動setFiles失敗；原生Chrome視窗與受控測試分頁不一致，停止使用原生輸入，未改瀏覽器權限。伺服器context傳遞已以合成圖片驗證，實際選圖後的欄位與辨識待手機複驗 |
 | 真實AI／iPhone麥克風與相機 | NOT TESTED：本輪未送私人圖片／真實語音或產生新模型費用；真實Google／跨裝置與第二帳號不冒稱通過 |
@@ -36,3 +36,12 @@ PM直接檢查，未啟新代理。使用獨立本機8793與新fixture.sqlite，
 4. 拒絕麥克風、不支援語音或無網路時，確認仍可輸入文字；離開畫面停止聆聽。實際模型分類與日期需人工核對，不將fixture固定結果當辨識準確率。
 
 依[MDN SpeechRecognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition)及[OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)查核現有API能力；瀏覽器支援不一致，保留文字替代。
+
+
+## 測試站部署（2026-12-09）
+
+- 功能提交`dcf56f6`，Preview deployment `06fdf306-d63d-4e36-9cdb-73fe0f41230f`，入口 https://staging.kidsledger.pages.dev；前端資產與本機staging build逐位元一致。
+- 發布前讀取Cloudflare時既有OAuth過期；以Wrangler正常刷新登入後重試成功，沒有新增金鑰或變更權限。僅部署staging，完整Functions編譯成功。
+- 9項線上隔離／驗證狀態通過，新語音文字請求未登入401；舊Calendar、Telegram及價格副作用端點403。正式canonical仍`8c382bbc`、Production／Preview D1 binding及staging-family隔離設定一致，未套migration或執行遠端帳目寫入。
+- 正常前端build在最終程式版本重新通過；本輪未push／merge、未發布正式版本或其他Worker。
+- [線上安全證據](household-voice-context/online-proof.json)；UI使用的語音、AI及匯率為模擬，真實Google／AI／iPhone仍照上表未測，不以部署成功取代。
