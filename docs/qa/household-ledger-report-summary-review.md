@@ -1,0 +1,26 @@
+---
+title: 報表收支兩欄與省略幣別
+date: 2026-12-09
+status: locally-verified-awaiting-staging
+---
+
+# 確認規則與實作
+
+使用者要求報表只留支出與收入，拉開間距避免數字互擠，移除結餘；幣別省略，預設TWD。
+
+- 主報表摘要改為支出／收入兩欄，欄間最少28px、寬螢幕最多56px。480px以下且任一格式化金額超過11字元時，改為上下排列、間距18px，避免長數字斷開或擠到另一欄。
+- 主報表、環形圖、矩形圖的金額說明、排名與下鑽統計／帳目列表統一使用`reportAmount`，省略NT$／TWD；沿用已保存台幣分，不改計算／精度／匯率快照。
+- 報表不再展示結餘。首頁卡片及帳單的結餘與幣別保留；點入單筆帳目時仍使用原明細介面，非TWD原幣與匯率資訊保留。
+- 僅改家庭帳本前端，無API、migration、遠端寫入或歷史帳目重算。
+
+## 檢查
+
+PM直接檢查；隔離SQLite與headless Chrome、模擬Google／匯率。11項針對性UI PASS：兩欄正確10000／500、無結餘或幣別、分類圖示／金額、收入切換、下鑽圖形與排名／帳目無幣別、期間變更後50／0、首頁及帳單保持原行為；390／320暗色與1280的合成長收支金額不溢出或互擠。大金額僅暫改專用fixture，finally復原，未操作使用者本機或遠端帳目。
+
+型別及staging build PASS；既有chunk提醒保留。範圍只涉及報表呈現，未重跑前輪23項全流程。最新實體iPhone NOT TESTED，不把模擬當真機通過。
+
+[11項UI結果](household-report-summary/ui-results.json) · [正常390](household-report-summary/normal-390.png) · [長金額320暗色](household-report-summary/large-320.png) · [長金額390](household-report-summary/large-390.png)。畫面皆合成資料。
+
+## 部署
+
+本機驗證完成，待本輪staging發布核對；正式站不發布，資料保存與既有其他功能不異動。iPhone新版、實照／第二成員真機及獨立匯出還原待辦延續。

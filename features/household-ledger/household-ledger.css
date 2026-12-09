@@ -1142,6 +1142,12 @@
 #household-ledger-runtime .hl-entry-row .hl-row-note { display: block; }
 #household-ledger-runtime .hl-detail-amount { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
 #household-ledger-runtime .hl-detail-amount .hl-large { margin: 0; min-width: 0; }
+#household-ledger-runtime .hl-report-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 7vw, 56px); }
+#household-ledger-runtime .hl-report-summary > div { min-width: 0; }
+#household-ledger-runtime .hl-report-summary .hl-stat { font-size: clamp(16px, 4.8vw, 24px); margin-top: 8px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
+@media(max-width: 480px) {
+  #household-ledger-runtime .hl-report-summary-long { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+}
 @media(max-width: 360px) {
   #household-ledger-runtime .hl-home-summary { padding: 16px 14px 18px; }
   #household-ledger-runtime .hl-home-metric { font-size: 13px; gap: 4px; }

@@ -1,0 +1,78 @@
+{
+  "results": [
+    {
+      "name": "report has exactly expense and income totals without balance or currency",
+      "status": "PASS",
+      "evidence": "支出\n\n10,000\n\n收入\n\n500"
+    },
+    {
+      "name": "report ranking retains four glyphs and numeric amounts",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "income report remains currency free and totals consistent",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "child chart and rankings also omit currency",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "report entry list retains amount icon and no currency label",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "period filter recomputes both totals including zero income",
+      "status": "PASS",
+      "evidence": [
+        "50",
+        "0"
+      ]
+    },
+    {
+      "name": "home summary keeps its separate balance and currency display",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "bill summary retains existing currency and balance",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "large expense and income stay separated 390",
+      "status": "PASS",
+      "evidence": {
+        "stacked": true,
+        "gap": 18,
+        "expense": "支出\n\n1,234,577,676.12",
+        "income": "收入\n\n987,654,321.09"
+      }
+    },
+    {
+      "name": "large expense and income stay separated 320",
+      "status": "PASS",
+      "evidence": {
+        "stacked": true,
+        "gap": 18,
+        "expense": "支出\n\n1,234,577,676.12",
+        "income": "收入\n\n987,654,321.09"
+      }
+    },
+    {
+      "name": "large expense and income stay separated 1280",
+      "status": "PASS",
+      "evidence": {
+        "stacked": false,
+        "gap": 56,
+        "expense": "支出\n\n1,234,577,676.12",
+        "income": "收入\n\n987,654,321.09"
+      }
+    }
+  ],
+  "exceptions": []
+}

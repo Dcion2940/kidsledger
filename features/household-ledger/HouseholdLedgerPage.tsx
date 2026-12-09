@@ -6,6 +6,7 @@ import {periodRange,periodLabel,type PeriodSelection} from "./periods";
 import ReportDrilldown from "./ReportDrilldown";
 import HomeSummary from "./HomeSummary";
 import EntryGlyph from "./EntryGlyph";
+import {reportAmount} from "./reportFormatting";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Home,
@@ -519,24 +520,19 @@ export default function HouseholdLedgerPage({
       )}
     </header>
   );
-  const summary = (items: LedgerEntry[]) => (
-    <div className="hl-three">
+  const reportSummary = (items: LedgerEntry[]) => {
+    const expense = reportAmount(total(items, "EXPENSE")), income = reportAmount(total(items, "INCOME"));
+    return <div className={"hl-report-summary" + (Math.max(expense.length, income.length) > 11 ? " hl-report-summary-long" : "")} aria-label="期間支出與收入">
       <div>
         <p className="hl-label">支出</p>
-        <p className="hl-stat hl-expense">{twd(total(items, "EXPENSE"))}</p>
+        <p className="hl-stat hl-expense">{expense}</p>
       </div>
       <div>
         <p className="hl-label">收入</p>
-        <p className="hl-stat hl-income">{twd(total(items, "INCOME"))}</p>
+        <p className="hl-stat hl-income">{income}</p>
       </div>
-      <div>
-        <p className="hl-label">結餘</p>
-        <p className="hl-stat">
-          {twd(total(items, "INCOME") - total(items, "EXPENSE"))}
-        </p>
-      </div>
-    </div>
-  );
+    </div>;
+  };
   const renderRows = (items: LedgerEntry[]) =>
     items.length ? (
       items.map((r) => (
@@ -1062,7 +1058,7 @@ export default function HouseholdLedgerPage({
                       </p>
                     ) : (
                       <>
-                        {tab === "bills" ? <DailySpendingTrend rows={list} start={range[0]} end={range[1]}/> : <div className="hl-panel">{summary(list)}</div>}
+                        {tab === "bills" ? <DailySpendingTrend rows={list} start={range[0]} end={range[1]}/> : <div className="hl-panel">{reportSummary(list)}</div>}
                         {tab === "bills" ? (
                           <>
                             <div className="hl-between">
@@ -1153,7 +1149,7 @@ export default function HouseholdLedgerPage({
                                           groups.find((g) => g.key === cell.key)
                                             ?.label +
                                           " " +
-                                          twd(cell.value)
+                                          reportAmount(cell.value)
                                         }
                                         onClick={() => openReport(cell.key)}
                                       >
@@ -1180,7 +1176,7 @@ export default function HouseholdLedgerPage({
                                     ))}
                                   </div>
                                 ) : (
-                                  <DonutChart groups={groups} title={(reportType==='EXPENSE'?'支出':'收入')+(level==='major'?'大類':'小類')} label={"分類環形圖，總額 "+twd(reportTotal)} onSelect={openReport} onCenter={()=>setLevel(level==='major'?'minor':'major')}/>
+                                  <DonutChart groups={groups} title={(reportType==='EXPENSE'?'支出':'收入')+(level==='major'?'大類':'小類')} label={"分類環形圖，總額 "+reportAmount(reportTotal)} onSelect={openReport} onCenter={()=>setLevel(level==='major'?'minor':'major')}/>
                                 )}
                                 {groups.map((g) => (
                                   <button
@@ -1201,7 +1197,7 @@ export default function HouseholdLedgerPage({
                                       </span>
                                     </span>
                                     <span className="hl-money">
-                                      {twd(g.value)}
+                                      {reportAmount(g.value)}
                                     </span>
                                   </button>
                                 ))}

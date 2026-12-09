@@ -3,7 +3,8 @@ import DonutChart from "./DonutChart";
 import EntryGlyph from "./EntryGlyph";
 import React, { useEffect, useRef, useState } from "react";
 import { X, ChevronLeft } from "lucide-react";
-import { twd, treemap } from "./domain";
+import { treemap } from "./domain";
+import {reportAmount} from "./reportFormatting";
 import { categoryName, type LedgerCategory, type LedgerEntry } from "./types";
 
 export default function ReportDrilldown({ rows, selection, level, chart, catalog, hidden, onClose, onEntry }: {
@@ -49,16 +50,16 @@ export default function ReportDrilldown({ rows, selection, level, chart, catalog
         {showingEntries && level === "major" && <button className="hl-back" aria-label="關閉分類分析" onClick={onClose}><X /></button>}
       </header>
       <div className="hl-report-body" ref={body}>
-        <p className="hl-receipt-info">{title} · {rows.length} 筆 · {twd(total)}</p>
+        <p className="hl-receipt-info">{title} · {rows.length} 筆 · {reportAmount(total)}</p>
         {!showingEntries ? <>
           <h4>小類統計</h4>
-          {chart === "ring" ? <DonutChart groups={groups} title={title} label="小類環形圖" onSelect={openSub}/> : <div className="hl-area-wrap" aria-label="小類矩形面積圖">{treemap(groups).map(cell => <button className="hl-area-cell" key={cell.key} aria-label={`${groups.find(g=>g.key===cell.key)?.label} ${twd(cell.value)}，查看帳目明細`} style={{left:cell.x/3.2+"%",top:cell.y/1.8+"%",width:cell.width/3.2+"%",height:cell.height/1.8+"%",background:"var(--hl-mint)",border:"2px solid var(--hl-paper)"}} onClick={() => openSub(cell.key)}>{cell.width>45 && cell.height>25 && groups.find(g=>g.key===cell.key)?.label}</button>)}</div>}
-          {groups.map(g => <button className="hl-row hl-report-row" key={g.key} onClick={() => openSub(g.key)}><EntryGlyph entry={{category:major,subcategory:g.key}} catalog={catalog}/><span className="hl-row-main"><span className="hl-row-name">{g.label}</span><span className="hl-row-note">{percentageLabel(g.value,total)} · {g.count} 筆</span><span className="hl-report-bar"><span style={{width:g.value/total*100+"%"}} /></span></span><span className="hl-money">{twd(g.value)} ›</span></button>)}
+          {chart === "ring" ? <DonutChart groups={groups} title={title} label="小類環形圖" onSelect={openSub}/> : <div className="hl-area-wrap" aria-label="小類矩形面積圖">{treemap(groups).map(cell => <button className="hl-area-cell" key={cell.key} aria-label={`${groups.find(g=>g.key===cell.key)?.label} ${reportAmount(cell.value)}，查看帳目明細`} style={{left:cell.x/3.2+"%",top:cell.y/1.8+"%",width:cell.width/3.2+"%",height:cell.height/1.8+"%",background:"var(--hl-mint)",border:"2px solid var(--hl-paper)"}} onClick={() => openSub(cell.key)}>{cell.width>45 && cell.height>25 && groups.find(g=>g.key===cell.key)?.label}</button>)}</div>}
+          {groups.map(g => <button className="hl-row hl-report-row" key={g.key} onClick={() => openSub(g.key)}><EntryGlyph entry={{category:major,subcategory:g.key}} catalog={catalog}/><span className="hl-row-main"><span className="hl-row-name">{g.label}</span><span className="hl-row-note">{percentageLabel(g.value,total)} · {g.count} 筆</span><span className="hl-report-bar"><span style={{width:g.value/total*100+"%"}} /></span></span><span className="hl-money">{reportAmount(g.value)} ›</span></button>)}
           {!groups.length && <p className="hl-empty">這個分類沒有帳目</p>}
           <button className="hl-ghost" onClick={() => setAll(true)}>查看全部帳目明細</button>
         </> : <>
-          <div className="hl-between"><h4>帳目明細</h4><span className="hl-mini">合計 {twd(entries.reduce((s,e)=>s+e.twdCents,0))}</span></div>
-          {dates.map(date => <section className="hl-date-group" key={date}><p className="hl-date-head">{date} · {twd(entries.filter(e=>e.date===date).reduce((s,e)=>s+e.twdCents,0))}</p>{entries.filter(e=>e.date===date).map(e => <button className="hl-row hl-entry-row" key={e.id} onClick={() => onEntry(e)}><EntryGlyph entry={e} catalog={catalog}/><span className="hl-row-main"><span className="hl-row-name">{categoryName(e.category,catalog)}{e.subcategory && " · "+e.subcategory}</span><span className="hl-row-note">{e.memo || "無備註"}</span></span><span className="hl-money">{e.type==="EXPENSE"?"−":"+"}{twd(e.twdCents)}</span></button>)}</section>)}
+          <div className="hl-between"><h4>帳目明細</h4><span className="hl-mini">合計 {reportAmount(entries.reduce((s,e)=>s+e.twdCents,0))}</span></div>
+          {dates.map(date => <section className="hl-date-group" key={date}><p className="hl-date-head">{date} · {reportAmount(entries.filter(e=>e.date===date).reduce((s,e)=>s+e.twdCents,0))}</p>{entries.filter(e=>e.date===date).map(e => <button className="hl-row hl-entry-row" key={e.id} onClick={() => onEntry(e)}><EntryGlyph entry={e} catalog={catalog}/><span className="hl-row-main"><span className="hl-row-name">{categoryName(e.category,catalog)}{e.subcategory && " · "+e.subcategory}</span><span className="hl-row-note">{e.memo || "無備註"}</span></span><span className="hl-money">{e.type==="EXPENSE"?"−":"+"}{reportAmount(e.twdCents)}</span></button>)}</section>)}
           {!entries.length && <p className="hl-empty">這個分類沒有帳目</p>}
         </>}
       </div>
