@@ -35,4 +35,8 @@ PM直接檢查；隔離SQLite與headless Chrome、模擬Google／匯率。11項�
 
 15項隔離本機UI PASS：首頁含負結餘、正負帳目列、單筆、帳單合計／零日／日均、報表兩欄及0收入、環形／矩形圖說明、排名與下鑽，TWD單據351−7=344與差額0，JPY原幣／匯率仍明確而台幣結果用$；390／320暗色首頁金額不蓋眼睛。51資料/API及型別／staging build PASS，未新增鏡像單元測試、未重跑舊23項UI全流程。畫面與資料皆合成、未呼叫真實AI或遠端寫入；實體iPhone NOT TESTED。
 
-[15項結果](household-report-summary/dollar-ui-results.json) · [首頁390](household-report-summary/dollar-home-390.png) · [首頁320暗色](household-report-summary/dollar-home-320.png) · [報表390](household-report-summary/dollar-reports-390.png)。本機完成，待本輪staging部署核對。
+[15項結果](household-report-summary/dollar-ui-results.json) · [首頁390](household-report-summary/dollar-home-390.png) · [首頁320暗色](household-report-summary/dollar-home-320.png) · [報表390](household-report-summary/dollar-reports-390.png)。功能提交 `74ecf2c` 已僅部署staging `8de67cb1-cd77-4d89-a5f7-aa0d8cf7d841`；Functions打包成功，9項線上隔離與入口 `/assets/index-B-qWcTyJ.js` 比對PASS。正式canonical仍1e29571b，Preview獨立DB binding不變，查核時17筆；本輪無migration、遠端帳目寫入、重算、推送／合併或正式發布，最新iPhone未測。[最新線上證據](household-report-summary/dollar-online.json)。
+
+### 紀錄同步接續
+
+功能筆記的最新狀態及「全分頁金額統一$」歷史已取得成功寫入回報；駕駛艙及功能地圖的更新在前輪遇使用量上限，未執行。使用者接續後，Obsidian讀取的自動權限審查兩次逾時，未成功重新讀取或補寫；這不是安全拒絕。本機發布證據可先提交，第二大腦剩餘兩頁待明確批准或審查恢復後，先重讀原檔再補最新版本74ecf2c／8de67cb1、$展示規則及驗證摘要，避免覆蓋後續更動。不為補紀錄重新部署或重寫帳目。
