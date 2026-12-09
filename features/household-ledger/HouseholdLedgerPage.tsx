@@ -5,6 +5,7 @@ import DonutChart from "./DonutChart";
 import {periodRange,periodLabel,type PeriodSelection} from "./periods";
 import ReportDrilldown from "./ReportDrilldown";
 import HomeSummary from "./HomeSummary";
+import EntryGlyph from "./EntryGlyph";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Home,
@@ -540,13 +541,14 @@ export default function HouseholdLedgerPage({
     items.length ? (
       items.map((r) => (
         <button
-          className="hl-row"
+          className="hl-row hl-entry-row"
           key={r.id}
           onClick={() => {
             setDetail(r);
             setConfirmDelete(false);
           }}
         >
+          <EntryGlyph entry={r} catalog={categories}/>
           <span className="hl-row-main">
             <span className="hl-row-name">
               {categoryName(r.category)}
@@ -968,7 +970,7 @@ export default function HouseholdLedgerPage({
             <>
               {head("帳目明細", () => setDetail(null))}
               <div className="hl-detail">
-                <p className="hl-large">{twd(detail.twdCents)}</p>
+                <div className="hl-detail-amount"><EntryGlyph entry={detail} catalog={categories}/><p className="hl-large">{twd(detail.twdCents)}</p></div>
                 {[
                   ["日期", detail.date],
                   [
@@ -976,6 +978,7 @@ export default function HouseholdLedgerPage({
                     categoryName(detail.category) + " " + detail.subcategory,
                   ],
                   ["備註", detail.memo],
+                  ...(detail.originalCurrency !== "TWD" ? [
                   [
                     "原幣",
                     detail.originalCurrency + " " + detail.originalAmount,
@@ -988,13 +991,7 @@ export default function HouseholdLedgerPage({
                       detail.fx.rate +
                       " TWD",
                   ],
-                  [
-                    "匯率日期／來源",
-                    detail.fx.rateDate + " / " + detail.fx.source,
-                  ],
-                  ["取得時間", detail.fx.retrievedAt],
-                  ["新增者", detail.createdBy],
-                  ["最後修改", detail.updatedBy + " · " + detail.updatedAt],
+                  ] : []),
                 ].map(([label, value]) => (
                   <div className="hl-detail-line" key={label}>
                     <span>{label}</span>

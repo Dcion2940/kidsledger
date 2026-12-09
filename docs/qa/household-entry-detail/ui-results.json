@@ -1,0 +1,83 @@
+{
+  "results": [
+    {
+      "name": "home entries have soft glyphs and specific medicine icon",
+      "status": "PASS",
+      "evidence": [
+        "salary",
+        "Pill"
+      ]
+    },
+    {
+      "name": "TWD detail contains exactly date category memo and amount glyph",
+      "status": "PASS",
+      "evidence": [
+        "日期",
+        "分類",
+        "備註"
+      ]
+    },
+    {
+      "name": "TWD detail omits audit and currency information from DOM",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "all bill entries use icons including income and distinct subcategories",
+      "status": "PASS",
+      "evidence": [
+        "salary",
+        "Pill",
+        "Carrot",
+        "BookOpen",
+        "FormulaTin"
+      ]
+    },
+    {
+      "name": "bill icon and amount layout 320",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "bill icon and amount layout 1280",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "report date-grouped entries include matching icons",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "report entry opens the same simplified TWD detail",
+      "status": "PASS",
+      "evidence": [
+        "日期",
+        "分類",
+        "備註"
+      ]
+    },
+    {
+      "name": "return preserves report list and icon context",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "non-TWD detail adds only original currency and exchange rate",
+      "status": "PASS",
+      "evidence": [
+        "日期",
+        "分類",
+        "備註",
+        "原幣",
+        "換算匯率"
+      ]
+    },
+    {
+      "name": "foreign detail also omits source timestamps and actors",
+      "status": "PASS",
+      "evidence": true
+    }
+  ],
+  "exceptions": []
+}

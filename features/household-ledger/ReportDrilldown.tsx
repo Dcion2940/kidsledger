@@ -1,5 +1,6 @@
 import {percentageLabel} from "./donutLayout";
 import DonutChart from "./DonutChart";
+import EntryGlyph from "./EntryGlyph";
 import React, { useEffect, useRef, useState } from "react";
 import { X, ChevronLeft } from "lucide-react";
 import { twd, treemap } from "./domain";
@@ -57,7 +58,7 @@ export default function ReportDrilldown({ rows, selection, level, chart, catalog
           <button className="hl-ghost" onClick={() => setAll(true)}>查看全部帳目明細</button>
         </> : <>
           <div className="hl-between"><h4>帳目明細</h4><span className="hl-mini">合計 {twd(entries.reduce((s,e)=>s+e.twdCents,0))}</span></div>
-          {dates.map(date => <section className="hl-date-group" key={date}><p className="hl-date-head">{date} · {twd(entries.filter(e=>e.date===date).reduce((s,e)=>s+e.twdCents,0))}</p>{entries.filter(e=>e.date===date).map(e => <button className="hl-row" key={e.id} onClick={() => onEntry(e)}><span className="hl-row-main"><span className="hl-row-name">{categoryName(e.category,catalog)}{e.subcategory && " · "+e.subcategory}</span><span className="hl-row-note">{e.memo || "無備註"}</span></span><span className="hl-money">{e.type==="EXPENSE"?"−":"+"}{twd(e.twdCents)}</span></button>)}</section>)}
+          {dates.map(date => <section className="hl-date-group" key={date}><p className="hl-date-head">{date} · {twd(entries.filter(e=>e.date===date).reduce((s,e)=>s+e.twdCents,0))}</p>{entries.filter(e=>e.date===date).map(e => <button className="hl-row hl-entry-row" key={e.id} onClick={() => onEntry(e)}><EntryGlyph entry={e} catalog={catalog}/><span className="hl-row-main"><span className="hl-row-name">{categoryName(e.category,catalog)}{e.subcategory && " · "+e.subcategory}</span><span className="hl-row-note">{e.memo || "無備註"}</span></span><span className="hl-money">{e.type==="EXPENSE"?"−":"+"}{twd(e.twdCents)}</span></button>)}</section>)}
           {!entries.length && <p className="hl-empty">這個分類沒有帳目</p>}
         </>}
       </div>
