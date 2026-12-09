@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-09",
+  "phase": "prepared-not-deployed",
+  "productionDeployment": "1e29571b-e7d5-4acf-a3e5-1f52131bfb02",
+  "productionDatabase": "d6398891-6dc1-454d-b7d5-6e049fcd5aba",
+  "previewDatabase": "b709d7ef-45d0-4564-91b4-cf36a7030b8d",
+  "backups": {
+    "production": {
+      "bytes": 126371,
+      "sha256": "d2fda252bfd2fb151362b92da5f86c4d235694e5a345f5fb318e17442ab2c3b9",
+      "integrity": "ok",
+      "tables": 14
+    },
+    "staging": {
+      "bytes": 37218,
+      "sha256": "eaa8a84e2eff945bb0d6e94acad6d16880478843d8a671d46c6e42fb6bfdbc55",
+      "integrity": "ok",
+      "tables": 22
+    }
+  },
+  "retainedEntries": 15,
+  "excludedKnownSyntheticEntries": 2,
+  "householdCounts": {
+    "household_ledger_state": 1,
+    "household_ledger_fx_quotes": 0,
+    "household_ledger_operations": 3,
+    "household_ledger_entries": 15,
+    "household_ledger_categories": 1,
+    "household_ledger_receipts": 2,
+    "household_ledger_ai_usage": 2,
+    "household_ledger_item_choices": 15
+  },
+  "allSelectedFieldsPreservedExceptHouseholdId": true,
+  "legacyTablesVerifiedUnchanged": 14,
+  "migrationSqlIncludesTransactionControl": false,
+  "localIntegrity": "ok",
+  "realTwoAccountVerification": "NOT TESTED: user confirmed second actual account has not been tested",
+  "verification": {
+    "householdDataApiTests": 51,
+    "offlineMigrationTests": 7,
+    "fullNormalUiRegression": 23,
+    "frontendCheck": "PASS",
+    "householdFunctionsTypecheck": "PASS",
+    "functionsBundle": "PASS"
+  },
+  "normalEntryAsset": "index-ZvNtFdAY.js",
+  "normalEntryAssetSha256": "33e387f90f6739d83601490f12e8e540ea21ebf0aedca51ff9335f8c18b035bf",
+  "privateRowsCommitted": false,
+  "productionMutations": false,
+  "sourceUnchangedAtFinalReadAudit": true,
+  "preparationToolSha256": "1497ebada4c553974afadbe49343ac3461aac543d81df036a250b914c794b62f",
+  "privateReviewHtmlRender": "PASS: 15 retained and 2 excluded, escaped text, no scripts",
+  "finalRemoteAudit": {
+    "productionDeployment": "1e29571b-e7d5-4acf-a3e5-1f52131bfb02",
+    "productionHouseholdTables": 0,
+    "productionMembersConfigured": false,
+    "existingOpenAiSecretConfigured": true,
+    "productionAndPreviewBindingsUnchanged": true,
+    "remoteMutations": false
+  }
+}

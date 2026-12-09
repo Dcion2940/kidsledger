@@ -4,6 +4,7 @@ pages_build_output_dir = "dist"
 
 [vars]
 PRICE_SYNC_TRIGGER_URL = "https://kidsledger-price-sync.event-photo-tw.workers.dev"
+HOUSEHOLD_LEDGER_ID = "family"
 
 [[d1_databases]]
 binding = "DB"
