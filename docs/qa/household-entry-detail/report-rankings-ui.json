@@ -1,0 +1,70 @@
+{
+  "results": [
+    {
+      "name": "expense major ranking has four correct major glyphs",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "minor ranking uses semantic subcategory glyphs",
+      "status": "PASS",
+      "evidence": [
+        "BookOpen",
+        "Carrot",
+        "FormulaTin",
+        "Pill"
+      ]
+    },
+    {
+      "name": "minor ranking opens date grouped entries with glyphs",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "major drilldown subcategory statistics includes specific glyph",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "subcategory row still opens simplified entry detail and returns",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "return to subcategory statistics preserves glyph",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "rectangle view retains major ranking glyphs",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "rectangle child view has ranking glyph and chart",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "income minor with no subcategory falls back to major glyph",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "ranking glyph text money layout 390",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "ranking glyph text money layout 320",
+      "status": "PASS",
+      "evidence": true
+    },
+    {
+      "name": "ranking glyph text money layout 1280",
+      "status": "PASS",
+      "evidence": true
+    }
+  ],
+  "exceptions": []
+}

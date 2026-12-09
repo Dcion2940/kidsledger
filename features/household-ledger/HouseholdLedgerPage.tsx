@@ -1184,10 +1184,11 @@ export default function HouseholdLedgerPage({
                                 )}
                                 {groups.map((g) => (
                                   <button
-                                    className="hl-row"
+                                    className="hl-row hl-report-row"
                                     key={g.key}
                                     onClick={() => openReport(g.key)}
                                   >
+                                    <EntryGlyph entry={{category: level === "major" ? g.key : g.key.split("|")[0], subcategory: level === "minor" ? g.key.split("|").slice(1).join("|") : ""}} catalog={categories}/>
                                     <span className="hl-row-main">
                                       <span className="hl-row-name">
                                         {g.label}

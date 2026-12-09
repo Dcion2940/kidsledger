@@ -31,3 +31,13 @@ PM直接檢查，未新啟獨立代理；本機隔離SQLite、模擬Google／匯
 功能提交 `ff1bc3f` 已僅發布staging deployment `59e8c1fd-c3f3-4f05-b469-bf7f6c4ff761`，固定網址 https://staging.kidsledger.pages.dev。Functions打包成功，9項HTTP隔離PASS，入口 `/assets/index-BZWi63wa.js` 與已測build一致。正式canonical仍 `1e29571b-e7d5-4acf-a3e5-1f52131bfb02`，Preview獨立DB仍 `b709d7ef-45d0-4564-91b4-cf36a7030b8d`；查核時遠端17筆僅為現況讀取，本輪無migration、遠端寫入或既有資料重算，未推送／合併／正式發布。
 
 [線上證據](household-entry-detail/online.json)。iPhone新版與既有實照／第二成員真機／獨立匯出還原待辦延續。
+
+## 2026-12-09 報表分類列表漏加圖示補正
+
+使用者指出報表明細仍缺logo。確認前輪僅在報表下鑽後的帳目列加圖示，主報表分類排名與下鑽小類統計列表確實漏加；前輪檢查範圍不完整。
+
+補齊主報表大類／小類排名及下鑽小類統計：沿用同一柔色雙色圖示，未分小類回到大類。`EntryGlyph`僅需要分類／小類識別，不建立假帳目；金額、百分比、圖形和點擊行為不變。CSS只對報表列補間距與文字換行。無後端、資料寫入或migration。
+
+12項本機針對性UI檢查PASS：主報表4大類與4小類映射、小類排名直接開帳目、大類→小類圖示→帳目→詳情→返回、環形與矩形兩種圖形的列表、收入未分小類回退、390／320暗色／1280無圖示文字金額重疊或橫向溢出。型別與staging build PASS，畫面已直接檢視；未改後端或舊四模組，不重跑前輪23項全流程。測試為隔離headless Chrome及合成資料，實體iPhone未測。
+
+[12項報表檢查](household-entry-detail/report-rankings-ui.json) · [主分類](household-entry-detail/report-major-390.png) · [小類統計](household-entry-detail/report-child-390.png) · [320暗色](household-entry-detail/report-major-320.png)。補正已本機驗證，待本輪staging部署核對。

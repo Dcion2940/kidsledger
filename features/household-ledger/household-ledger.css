@@ -1137,8 +1137,8 @@
 #household-ledger-runtime .hl-entry-glyph { display: inline-flex; flex-shrink: 0; }
 #household-ledger-runtime .hl-entry-glyph .hl-icon { width: 46px; height: 46px; border-radius: 16px; }
 #household-ledger-runtime .hl-entry-glyph .hl-icon svg { width: 26px; height: 26px; }
-#household-ledger-runtime .hl-entry-row { gap: 10px; }
-#household-ledger-runtime .hl-entry-row .hl-row-name { display: block; overflow-wrap: anywhere; }
+#household-ledger-runtime .hl-entry-row, #household-ledger-runtime .hl-report-row { gap: 10px; }
+#household-ledger-runtime .hl-entry-row .hl-row-name, #household-ledger-runtime .hl-report-row .hl-row-name { display: block; overflow-wrap: anywhere; }
 #household-ledger-runtime .hl-entry-row .hl-row-note { display: block; }
 #household-ledger-runtime .hl-detail-amount { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
 #household-ledger-runtime .hl-detail-amount .hl-large { margin: 0; min-width: 0; }
