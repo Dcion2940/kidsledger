@@ -40,4 +40,4 @@ PM直接檢查，未新啟獨立代理；本機隔離SQLite、模擬Google／匯
 
 12項本機針對性UI檢查PASS：主報表4大類與4小類映射、小類排名直接開帳目、大類→小類圖示→帳目→詳情→返回、環形與矩形兩種圖形的列表、收入未分小類回退、390／320暗色／1280無圖示文字金額重疊或橫向溢出。型別與staging build PASS，畫面已直接檢視；未改後端或舊四模組，不重跑前輪23項全流程。測試為隔離headless Chrome及合成資料，實體iPhone未測。
 
-[12項報表檢查](household-entry-detail/report-rankings-ui.json) · [主分類](household-entry-detail/report-major-390.png) · [小類統計](household-entry-detail/report-child-390.png) · [320暗色](household-entry-detail/report-major-320.png)。補正已本機驗證，待本輪staging部署核對。
+[12項報表檢查](household-entry-detail/report-rankings-ui.json) · [主分類](household-entry-detail/report-major-390.png) · [小類統計](household-entry-detail/report-child-390.png) · [320暗色](household-entry-detail/report-major-320.png)。補正功能提交 `ad2f585` 已僅部署staging `bc79594d-2dd9-4472-a54e-515529e98dc3`；9項線上隔離及入口資產 `/assets/index-47v8cTZc.js` 比對PASS。Functions打包成功，正式canonical仍1e29571b，Preview獨立DB binding不變，本輪無migration或遠端寫入；查核時帳目17筆。未推送／合併／正式發布，最新iPhone未測。[本次線上證據](household-entry-detail/report-rankings-online.json)。
