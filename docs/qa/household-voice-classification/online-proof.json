@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-10",
+  "url": "https://staging.kidsledger.pages.dev",
+  "deployment": "42af0054-1b94-4358-a417-d923fe7beaab",
+  "commit": "ccaad7d9f68e02e0fa20b588a69abee48834a412",
+  "environment": "preview",
+  "configuration": {
+    "production": "8c382bbc-a80d-47fd-a131-dfb9398cf70b",
+    "productionDb": "d6398891-6dc1-454d-b7d5-6e049fcd5aba",
+    "previewDb": "b709d7ef-45d0-4564-91b4-cf36a7030b8d",
+    "previewOnly": "1",
+    "previewHousehold": "staging-family",
+    "previewOpenAi": true
+  },
+  "productionUnchanged": true,
+  "asset": "/assets/index-DYr3d38f.js",
+  "assetSha256": "77f7d04e459db350d105fa41f21ae3629c3217e48a6cc0aa64486466231a4f3f",
+  "results": [
+    {
+      "path": "/",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "path": "/api/children",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "path": "/api/calendar/events",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "path": "/api/calendar/rollover/process-due",
+      "method": "POST",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "path": "/api/telegram/process-due",
+      "method": "POST",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "path": "/api/prices/sync",
+      "method": "POST",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "path": "/api/household-ledger/entries",
+      "method": "GET",
+      "expected": 401,
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/household-ledger/receipts/parse",
+      "method": "POST",
+      "expected": 401,
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "path": "/api/verify-app-lock-key",
+      "method": "POST",
+      "expected": 400,
+      "actual": 400,
+      "pass": true
+    }
+  ],
+  "paidInference": false,
+  "databaseWrites": false
+}

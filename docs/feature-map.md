@@ -53,3 +53,6 @@ KidsLedger 是一個家庭共用網站專案，可持續加入家庭工具。新
 
 
 2026-12-09新增輸入方式：家庭帳本staging `dcf56f6`／`06fdf306`已加入RMB→CNY、照片補充說明及語音→校訂文字→AI草稿→核對保存。仍使用原家庭帳本API／表、OpenAI及Frankfurter，無新migration、無音訊保存；正式仍6c90c73／8c382bbc。58資料/API／adapter及模擬UI、9線上隔離通過，真實iPhone／模型待測。詳見[本輪驗證](qa/household-ledger-voice-context-review.md)。
+
+
+2026-12-10：語音自動分類補正staging `ccaad7d`／`42af0054`，只從目前啟用大小類選擇，無自動新增分類或migration；未適合者由人確認。63資料/API、分類記憶UI與9線上隔離通過；正式版本不變，[複驗紀錄](qa/household-ledger-voice-classification-review.md)。

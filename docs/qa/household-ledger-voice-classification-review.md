@@ -1,7 +1,7 @@
 ---
 title: 語音記帳自動選擇既有分類
 date: 2026-12-10
-status: local-verified-staging-pending
+status: staging-deployed-phone-retest-pending
 ---
 
 # 要求與範圍
@@ -21,10 +21,17 @@ status: local-verified-staging-pending
 | 項目 | 結果 |
 | --- | --- |
 | 資料／API／計算回歸 | PASS：63項（原58＋5分類專項），涵蓋八種漏分類→自動補大小類→核對保存／學習、不得自動新增catalog、有效／自訂配對、停用排除、名稱正規化、未知與複合用途待確認、跨成員記憶、舊大類記憶不清空小類 |
-| 前端／Functions | PASS：typecheck、正常build、staging build、Functions strict check；完整Functions隨部署打包另核對 |
+| 前端／Functions | PASS：typecheck、正常build、staging build、Functions strict check；完整Functions本輪部署編譯通過 |
 | 本機UI | PASS：獨立8794、全新fixture DB，模型刻意回傳午餐／咖啡分類全null，UI自動出現餐飲三餐／咖啡及兩個自動分類標示；未勾核對不能存；人工把午餐改小吃後存兩筆，下一次同語音兩項沿用確認分類（memory標示2項）。未輸入或新增任何分類 |
 | 實體語音與真實模型 | 舊版語音能進行由使用者回報；新版分類準確率與實機仍待重試。上述UI使用明示模擬Google／語音／AI／匯率，沒有發送私人音訊／照片、沒有新付費推論，不把fixture當真實模型保證 |
 
 PM直接檢查，未啟新代理。正式production仍8c382bbc／runtime6c90c73；本輪先更新staging，沒有遠端帳目寫入、category更新、推送、正式發布或其他Worker部署。手機下一步用原語句重試，確認每品項自動選好現有大小類；真的不合適再手選／補類別。
 
 工程參考：[OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)支援enum及巢狀anyOf；結構限制不保證語意分類正確，仍保留核對。
+
+
+## 測試站發布結果
+
+2026-12-10已發布功能提交`ccaad7d`至Preview deployment `42af0054-1b94-4358-a417-d923fe7beaab`，https://staging.kidsledger.pages.dev 。9項線上隔離／驗證狀態與前端資產逐位元核對通過；正式deployment與兩環境DB binding不變。Cloudflare登入過期後透過Wrangler正常刷新，未變更權限或secret。沒有遠端帳目／類別寫入或付費AI請求，未push／merge。
+
+[線上證據](household-voice-classification/online-proof.json)。使用者請在測試站重新辨識同語句，確認現有大小類自動選取；實體新版分類準確率仍待複驗。
