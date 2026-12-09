@@ -1,7 +1,7 @@
 ---
 title: 帳目分類圖示與精簡明細
 date: 2026-12-09
-status: locally-verified-awaiting-staging
+status: staging-deployed-awaiting-device-review
 ---
 
 # 確認範圍
@@ -28,4 +28,6 @@ PM直接檢查，未新啟獨立代理；本機隔離SQLite、模擬Google／匯
 
 ## 部署
 
-本機驗證完成，待本輪staging發布及線上核對；正式站不發布，無migration、遠端寫入或既有資料重算。iPhone新版與既有實照／第二成員真機／獨立匯出還原待辦延續。
+功能提交 `ff1bc3f` 已僅發布staging deployment `59e8c1fd-c3f3-4f05-b469-bf7f6c4ff761`，固定網址 https://staging.kidsledger.pages.dev。Functions打包成功，9項HTTP隔離PASS，入口 `/assets/index-BZWi63wa.js` 與已測build一致。正式canonical仍 `1e29571b-e7d5-4acf-a3e5-1f52131bfb02`，Preview獨立DB仍 `b709d7ef-45d0-4564-91b4-cf36a7030b8d`；查核時遠端17筆僅為現況讀取，本輪無migration、遠端寫入或既有資料重算，未推送／合併／正式發布。
+
+[線上證據](household-entry-detail/online.json)。iPhone新版與既有實照／第二成員真機／獨立匯出還原待辦延續。
