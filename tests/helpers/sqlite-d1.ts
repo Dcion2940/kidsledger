@@ -17,6 +17,7 @@ export class SqliteD1 {
       this.db.exec(
         readFileSync("migrations/0024_create_household_item_choices.sql", "utf8"),
       );
+      this.db.exec(readFileSync("migrations/0025_create_website_sessions.sql","utf8"));
     }
   }
   prepare(sql: string) {

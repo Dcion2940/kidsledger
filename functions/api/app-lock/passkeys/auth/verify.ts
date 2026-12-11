@@ -1,3 +1,4 @@
+import {authEnabled,authSafe,authJson,unlockWebsiteSession,sessionView} from "../../../auth/_session";
 import {
   AppLockEnv,
   base64UrlToBytes,
@@ -21,6 +22,7 @@ import {
 
 interface AuthVerifyBody {
   challengeId?: string;
+  remember?: boolean;
   credential?: {
     id?: string;
     rawId?: string;
@@ -111,6 +113,10 @@ export const onRequestPost: PagesFunction<AppLockEnv> = async ({ request, env })
     await updatePasskeyUsage(env, storedPasskey.id, Math.max(storedCounter, nextCounter));
     await markChallengeUsed(env, challengeId);
 
+    if(authEnabled(env))return authSafe(async()=>{
+      const next=await unlockWebsiteSession(request,env,payload.remember!==false,"passkey");
+      return authJson(200,{ok:true,session:sessionView(next.row)},next.cookie);
+    });
     const sessionToken = await createSignedSessionToken(env, {
       scope: 'app-lock',
       method: 'passkey',

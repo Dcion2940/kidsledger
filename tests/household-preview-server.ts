@@ -1,3 +1,10 @@
+import {onRequestGet as authGet,onRequestPost as authPost} from "../functions/api/auth/session";
+import {onRequestPost as authUnlock} from "../functions/api/verify-app-lock-key";
+import {onRequestPost as authLogout} from "../functions/api/auth/logout";
+import {onRequestPost as authLock} from "../functions/api/auth/lock";
+import {onRequestPost as authDevice} from "../functions/api/auth/device";
+import {onRequestGet as authDevices,onRequestDelete as authRevoke} from "../functions/api/auth/devices";
+import {onRequest as authMiddleware} from "../functions/api/_middleware";
 import { onRequestPost as parseReceipt } from "../functions/api/household-ledger/receipts/parse";
 // Explicit local fixture server. Never imported by the application or Functions.
 import { createServer } from "node:http";
@@ -26,6 +33,8 @@ const database = new SqliteD1(
 );
 const env = {
   DB: database,
+  APP_AUTH_ENFORCE:process.env.HOUSEHOLD_PREVIEW_AUTH === "1" ? "1" : undefined,
+  APP_LOCK_KEY:"123456",
   OPENAI_API_KEY: "fixture-only-not-a-real-key",
   HOUSEHOLD_LEDGER_MEMBERS: "alice@example.test,bob@example.test",
 };
@@ -138,48 +147,28 @@ createServer(async (req, res) => {
     } else if (url.pathname === "/__fixture/failure") {
       unavailable = url.searchParams.get("on") === "1";
       response = Response.json({ ok: true, unavailable });
-    } else if (url.pathname.startsWith("/api/household-ledger/")) {
-      requests.push({ path: url.pathname, method: req.method || "GET" });
-      if (unavailable)
-        response = Response.json(
-          { ok: false, error: "測試：帳本暫時不可用" },
-          { status: 503 },
-        );
-      else {
-        const chunks = [];
-        for await (const chunk of req) chunks.push(chunk);
-        const bytes = Buffer.concat(chunks);
-        const request = new Request(url, {
-          method: req.method,
-          headers: req.headers as any,
-          body: bytes.length ? bytes : undefined,
-        });
-        const id = url.pathname.split("/")[4] || "";
-        const handler = url.pathname.endsWith("/receipts/parse")
-          ? parseReceipt
-          : url.pathname.endsWith("/categories")
-            ? req.method === "GET"
-              ? getCategories
-              : changeCategories
-            : url.pathname.endsWith("/fx")
-              ? quote
-              : req.method === "GET"
-                ? list
-                : req.method === "POST"
-                  ? create
-                  : req.method === "PUT"
-                    ? update
-                    : remove;
-        response = await (handler as any)({ request, env, params: { id } });
-        if (url.pathname.endsWith("/receipts/parse") && response.ok)
-          response = Response.json({
-            ...(await response.json()),
-            simulated: true,
-          });
-      }
     } else if (url.pathname.startsWith("/api/")) {
-      requests.push({ path: url.pathname, method: req.method || "GET" });
-      response = Response.json({
+      requests.push({path:url.pathname,method:req.method||"GET"});
+      const chunks=[];for await(const chunk of req)chunks.push(chunk);const bytes=Buffer.concat(chunks);
+      const request=new Request(url,{method:req.method,headers:req.headers as any,body:bytes.length?bytes:undefined});
+      const route = async (verifiedRequest=request) => {
+        const handlers:Record<string,any>={
+          "/api/auth/session":req.method==="GET"?authGet:authPost,
+          "/api/auth/logout":authLogout,"/api/auth/lock":authLock,"/api/auth/device":authDevice,
+          "/api/auth/devices":req.method==="GET"?authDevices:authRevoke,
+          "/api/verify-app-lock-key":authUnlock,
+        };
+        let handler=handlers[url.pathname];
+        if(url.pathname.startsWith("/api/household-ledger/")) {
+          if(unavailable)return Response.json({ok:false,error:"測試：帳本暫時不可用"},{status:503});
+          handler=url.pathname.endsWith("/receipts/parse")?parseReceipt:url.pathname.endsWith("/categories")?(req.method==="GET"?getCategories:changeCategories):url.pathname.endsWith("/fx")?quote:req.method==="GET"?list:req.method==="POST"?create:req.method==="PUT"?update:remove;
+        }
+        if(handler) {
+          let r=await handler({request:verifiedRequest,env,params:{id:url.pathname.split("/")[4]||""}});
+          if(url.pathname.endsWith("/receipts/parse")&&r.ok)r=Response.json({...await r.json(),simulated:true});
+          return r;
+        }
+        return Response.json({
         ok: true,
         children: [
           {
@@ -201,6 +190,8 @@ createServer(async (req, res) => {
         connected: false,
         authorized: false,
       });
+      };
+      response=env.APP_AUTH_ENFORCE==="1"?await authMiddleware({request,env,data:{},next:route} as any):await route();
     } else {
       const index =
           url.pathname.startsWith("/__fixture/") || url.pathname === "/",
@@ -214,9 +205,11 @@ createServer(async (req, res) => {
         if (index && url.pathname.startsWith("/__fixture/")) {
           const who = url.pathname === "/__fixture/bob" ? "bob" : "alice";
           const mockSpeech = url.searchParams.get("speech") === "mock" ? `<script>window.SpeechRecognition=class { start(){this.timer=setTimeout(()=>{this.onresult?.({results:[Object.assign([{transcript:'今天午餐120元、咖啡60元'}],{isFinal:true})]});this.onend?.();},300)} stop(){clearTimeout(this.timer);this.onend?.()} abort(){clearTimeout(this.timer)} };</script>` : "";
-          const bootstrap = mockSpeech + `<script>localStorage.setItem('kidsledger_user',JSON.stringify({name:'測試 ${who}',email:'${who}@example.test',picture:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E',accessToken:'${who}',expiresAt:${url.pathname === "/__fixture/expired" ? "Date.now()-1000" : "Date.now()+86400000"}}));localStorage.setItem('kidsledger_last_active_tab_${who}@example.test','HOUSEHOLD_LEDGER');localStorage.setItem('kidsledger_device_app_lock_preferences_v1',JSON.stringify({'${who}@example.test':{requireAppUnlock:false}}));</script>`;
+          const mockGoogle = env.APP_AUTH_ENFORCE === "1" ? `<script>window.google={accounts:{oauth2:{initTokenClient(options){return {requestAccessToken(){options.callback({access_token:'${who}',expires_in:1})}}}}}};</script>` : "";
+          const bootstrap = mockGoogle + mockSpeech + `<script>localStorage.setItem('kidsledger_user',JSON.stringify({name:'測試 ${who}',email:'${who}@example.test',picture:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E',accessToken:'${who}',expiresAt:${url.pathname === "/__fixture/expired" ? "Date.now()-1000" : "Date.now()+86400000"}}));localStorage.setItem('kidsledger_last_active_tab_${who}@example.test','HOUSEHOLD_LEDGER');localStorage.setItem('kidsledger_device_app_lock_preferences_v1',JSON.stringify({'${who}@example.test':{requireAppUnlock:false}}));</script>`;
           data = data
             .toString()
+            .replace(env.APP_AUTH_ENFORCE === "1" ? '<script src="https://accounts.google.com/gsi/client" async defer></script>' : '__no_replacement__', '')
             .replace("<head>", "<head>" + bootstrap)
             .replace(
               "</body>",

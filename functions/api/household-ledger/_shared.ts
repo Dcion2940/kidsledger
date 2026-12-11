@@ -1,3 +1,4 @@
+import {authEnabled,getWebsiteSession,AuthError,type WebsiteAuthEnv} from "../auth/_session";
 import {
   EntryInput,
   FxQuote,
@@ -15,7 +16,7 @@ import {
 } from "../../../features/household-ledger/domain";
 import { readCatalog } from "./_catalog";
 
-export interface LedgerEnv {
+export interface LedgerEnv extends WebsiteAuthEnv {
   DB: D1Database;
   HOUSEHOLD_LEDGER_MEMBERS?: string;
   HOUSEHOLD_LEDGER_ID?: string;
@@ -54,6 +55,10 @@ export async function safe(action: () => Promise<Response>) {
   }
 }
 export async function authenticate(request: Request, env: LedgerEnv) {
+  if(authEnabled(env)) {
+    try {const session=await getWebsiteSession(request,env);return {email:session.member_email,household:String(env.HOUSEHOLD_LEDGER_ID||"family")};}
+    catch(e){if(e instanceof AuthError)throw new ApiError(e.status,e.message);throw e;}
+  }
   const allowed = String(env.HOUSEHOLD_LEDGER_MEMBERS || "")
     .split(",")
     .map((e) => e.trim().toLowerCase())

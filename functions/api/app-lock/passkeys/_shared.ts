@@ -1,4 +1,5 @@
-export interface AppLockEnv {
+import type {WebsiteAuthEnv} from "../../auth/_session";
+export interface AppLockEnv extends WebsiteAuthEnv {
   DB: D1Database;
   APP_LOCK_RP_ID?: string;
   APP_LOCK_RP_NAME?: string;
@@ -627,7 +628,7 @@ export const getChallengeRecord = async (env: AppLockEnv, challengeId: string, f
   return row || null;
 };
 
-export const isChallengeUsable = (row: ChallengeRow | null) => {
+export const isChallengeUsable = (row: ChallengeRow | null): row is ChallengeRow => {
   if (!row) return false;
   if (row.used_at) return false;
   return row.expires_at > new Date().toISOString();

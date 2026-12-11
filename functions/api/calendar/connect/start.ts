@@ -1,3 +1,5 @@
+import {authEnabled,authSafe,getWebsiteSession} from "../../auth/_session";
+import {newCalendarState} from "../../auth/_oauth-state";
 import { Env, json } from '../_shared';
 
 const CALENDAR_SCOPES = [
@@ -24,7 +26,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
   }
 
   const returnTo = String(payload.returnTo || '/').trim() || '/';
-  const appUserEmail = String(payload.appUserEmail || '').trim().toLowerCase();
+  let appUserEmail = String(payload.appUserEmail || '').trim().toLowerCase();
+  if(authEnabled(env)) {
+    const result=await authSafe(async()=>{appUserEmail=(await getWebsiteSession(request,env)).member_email;return new Response(null,{status:204});});
+    if(result.status!==204)return result;
+  }
   if (!appUserEmail) {
     return json(400, {
       ok: false,
@@ -36,7 +42,13 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
     appUserEmail,
     issuedAt: Date.now()
   });
-  const state = btoa(statePayload);
+  let state = btoa(statePayload);
+  if(authEnabled(env)) {
+    let secureState="";
+    const result=await authSafe(async()=>{secureState=await newCalendarState(request,env,returnTo);return new Response(null,{status:204});});
+    if(result.status!==204)return result;
+    state=secureState;
+  }
 
   const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   url.searchParams.set('client_id', env.GOOGLE_CALENDAR_CLIENT_ID);

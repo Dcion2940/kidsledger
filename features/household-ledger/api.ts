@@ -34,12 +34,13 @@ export function createLedgerApi(
       method,
       signal,
       headers: {
-        Authorization: "Bearer " + token,
+        ...(token ? {Authorization: "Bearer " + token} : {}),
         ...(body ? { "Content-Type": "application/json" } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
     });
     const data = await response.json().catch(() => ({}));
+    if(response.status===423 && typeof window!=="undefined")window.dispatchEvent(new Event("kidsledger-website-locked"));
     if (!response.ok || !data.ok)
       throw new LedgerApiError(
         response.status,

@@ -1,3 +1,5 @@
+import {websiteAuthRequest,WebsiteLoginError,type WebsiteSessionView} from "./features/auth/session";
+import TrustedDevices from "./features/auth/TrustedDevices";
 import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { APP_NAVIGATION, HOUSEHOLD_STAGING_ONLY } from './app/navigation';
 import { HouseholdLedgerBoundary } from './features/household-ledger/Boundary';
@@ -472,7 +474,11 @@ declare global {
 const App: React.FC = () => {
   const envGoogleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
   const googleClientId = envGoogleClientId || '';
-  const [user, setUser] = useState<UserProfile | null>(() => getSavedUser());
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [websiteAuthEnabled,setWebsiteAuthEnabled]=useState(false);
+  const [authReady,setAuthReady]=useState(false);
+  const [needsDeviceVerification,setNeedsDeviceVerification]=useState(false);
+  const [showLoginDevices,setShowLoginDevices]=useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<AppTab>(() => loadSavedActiveTab(getSavedUser()?.email));
   const [children, setChildren] = useState<Child[]>([]);
@@ -1470,12 +1476,13 @@ const App: React.FC = () => {
   };
 
   useEffect(() => {
+    if (!authReady) return;
     if (user) {
       localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
     } else {
       localStorage.removeItem(USER_STORAGE_KEY);
     }
-  }, [user]);
+  }, [user,authReady]);
 
   useEffect(() => {
     const normalizedEmail = normalizeUserEmail(user?.email);
@@ -1613,11 +1620,40 @@ const App: React.FC = () => {
     }
   };
 
+  const applyWebsiteSession = (session: WebsiteSessionView) => {
+    setWebsiteAuthEnabled(true);setNeedsDeviceVerification(!session.method);
+    storageManager.saveCurrentDeviceAppLockPreference(session.user.email,!session.trusted);
+    saveAppLockSession({locked:session.locked,...(!session.locked?{unlockedAt:Date.now(),unlockMethod:session.method||'password'}:{})});
+    setCurrentDeviceRequiresAppUnlock(!session.trusted);
+    setIsAppLocked(session.locked);
+    setAppUnlockMethod(session.locked?null:(session.method||'password'));
+    setPasskeySessionExpiresAt(null);
+    setUser({...session.user,accessToken:'',expiresAt:session.expiresAt});
+    setAuthError(null);setAppLockError(null);
+  };
+  const restoreWebsiteSession = async () => {
+    try {
+      const result=await websiteAuthRequest('session');
+      if(result.enabled)applyWebsiteSession(result);
+      else {setWebsiteAuthEnabled(false);setUser(getSavedUser());}
+    }catch(e){
+      if(e instanceof WebsiteLoginError && [401,403].includes(e.status)){setWebsiteAuthEnabled(true);setUser(null);if(e.status===403)setAuthError(e.message);}
+      else {setWebsiteAuthEnabled(true);setUser(null);setAuthError(e instanceof Error?e.message:'登入服務暫時無法使用');}
+    }finally{setAuthReady(true);}
+  };
+  useEffect(()=>{void restoreWebsiteSession();},[]);
+  useEffect(()=>{
+    const handleLocked=()=>{if(websiteAuthEnabled){setIsAppLocked(true);setAppUnlockMethod(null);saveAppLockSession({locked:true});}};
+    window.addEventListener('kidsledger-website-locked',handleLocked);
+    return ()=>window.removeEventListener('kidsledger-website-locked',handleLocked);
+  },[websiteAuthEnabled]);
+
   const markAppActivity = () => {
     lastActivityAtRef.current = Date.now();
   };
 
   const lockApp = () => {
+    if(websiteAuthEnabled)void websiteAuthRequest('lock','POST',{}).catch(()=>{ /* Server also enforces untrusted idle expiry. */ });
     setIsAppLocked(true);
     setAppUnlockMethod(null);
     setPasskeySessionExpiresAt(null);
@@ -1660,20 +1696,21 @@ const App: React.FC = () => {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ password })
+        body: JSON.stringify({ password, remember: needsDeviceVerification || !currentDeviceRequiresAppUnlock })
       });
 
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data?.ok) {
         setAppLockError(
-          response.status === 401
+          !websiteAuthEnabled && response.status === 401
             ? '解鎖密碼錯誤'
             : String(data?.error || '驗證服務目前不可用，請稍後再試')
         );
         return;
       }
 
-      unlockApp({ method: 'password' });
+      if(websiteAuthEnabled && data.session)applyWebsiteSession(data.session);
+      else unlockApp({ method: 'password' });
     } catch {
       setAppLockError('無法連線到解鎖服務，請確認 Cloudflare Functions 已部署');
     } finally {
@@ -1728,6 +1765,7 @@ const App: React.FC = () => {
         },
         body: JSON.stringify({
           challengeId: optionsData.authentication.challengeId,
+          remember: needsDeviceVerification || !currentDeviceRequiresAppUnlock,
           credential: {
             id: credential.id,
             rawId: arrayBufferToBase64Url(credential.rawId),
@@ -1743,6 +1781,7 @@ const App: React.FC = () => {
       });
 
       const verifyData = await verifyResponse.json().catch(() => ({}));
+      if(websiteAuthEnabled && verifyResponse.ok && verifyData.session){applyWebsiteSession(verifyData.session);return;}
       if (!verifyResponse.ok || !verifyData?.unlock?.token) {
         throw new Error(String(verifyData?.error || 'Passkey 解鎖失敗'));
       }
@@ -1879,6 +1918,7 @@ const App: React.FC = () => {
   };
 
   useEffect(() => {
+    if(!authReady)return;
     if (!user) {
       setIsAppLocked(false);
       setAppUnlockMethod(null);
@@ -1906,7 +1946,7 @@ const App: React.FC = () => {
     if (shouldRequireAppUnlock()) {
       setIsAppLocked(true);
     }
-  }, [user]);
+  }, [user,authReady]);
 
   useEffect(() => {
     markAppActivity();
@@ -1988,8 +2028,13 @@ const App: React.FC = () => {
     };
   }, [user, isAppLocked, settings.idleLockMinutes, currentDeviceRequiresAppUnlock]);
 
-  const toggleCurrentDeviceAppLock = (requireAppUnlock: boolean) => {
+  const toggleCurrentDeviceAppLock = async (requireAppUnlock: boolean) => {
     if (!user?.email) return;
+    if(websiteAuthEnabled) {
+      try{applyWebsiteSession(await websiteAuthRequest('device','POST',{requireAppUnlock}));}
+      catch(e){if(e instanceof WebsiteLoginError&&e.status===423){lockApp();setAppLockError(e.message);}else setAuthError(e instanceof Error?e.message:'裝置設定失敗');}
+      return;
+    }
     storageManager.saveCurrentDeviceAppLockPreference(user.email, requireAppUnlock);
     setCurrentDeviceRequiresAppUnlock(requireAppUnlock);
 
@@ -2197,6 +2242,7 @@ const App: React.FC = () => {
   }, [user]);
 
   const fetchUserProfile = async (accessToken: string, expiresInSeconds?: number) => {
+    if(websiteAuthEnabled){applyWebsiteSession(await websiteAuthRequest('session','POST',{accessToken}));return;}
     const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
       headers: {
         Authorization: `Bearer ${accessToken}`
@@ -2296,7 +2342,7 @@ const App: React.FC = () => {
       });
 
       const isExpired = !user?.expiresAt || user.expiresAt < Date.now() + 60_000;
-      if (isExpired && activeTab !== 'HOUSEHOLD_LEDGER') {
+      if (authReady && !websiteAuthEnabled && isExpired && activeTab !== 'HOUSEHOLD_LEDGER') {
         refreshGoogleAccessToken('').catch(() => {
           // 靜默刷新失敗時，保留現況，讓使用者在需要時手動重新登入。
         });
@@ -2318,7 +2364,7 @@ const App: React.FC = () => {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [googleClientId, user?.expiresAt]);
+  }, [googleClientId, user?.expiresAt,websiteAuthEnabled,authReady]);
 
   const handleLogin = () => {
     if (!googleClientId) {
@@ -2331,17 +2377,17 @@ const App: React.FC = () => {
       return;
     }
 
-    refreshGoogleAccessToken('consent').catch((error) => {
+    refreshGoogleAccessToken(websiteAuthEnabled ? '' : 'consent').catch((error) => {
       setAuthError(error instanceof Error ? error.message : 'Google 登入失敗');
     });
   };
 
-  const handleLogout = () => {
-    if (user?.accessToken && window.google?.accounts?.oauth2?.revoke) {
-      window.google.accounts.oauth2.revoke(user.accessToken, () => setUser(null));
-      return;
+  const handleLogout = async () => {
+    if(websiteAuthEnabled){
+      try{await websiteAuthRequest('logout','POST',{});}catch(e){setAuthError(e instanceof Error?e.message:'登出失敗，請重試');return;}
     }
-    setUser(null);
+    // Website logout must not revoke the separate Calendar/Google grant.
+    clearAppLockSession();setUser(null);
   };
 
   const closeSettingsModal = () => {
@@ -3519,6 +3565,7 @@ const App: React.FC = () => {
     ? String(editingCalendarReminderMinutes)
     : 'custom';
 
+  if (!authReady) return <div className="min-h-screen flex items-center justify-center" role="status">正在確認網站登入…</div>;
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-400 p-4">
@@ -3531,7 +3578,8 @@ const App: React.FC = () => {
           <button onClick={handleLogin} className="w-full flex items-center justify-center gap-3 bg-gray-900 text-white py-4 rounded-2xl hover:bg-black transition-all shadow-xl font-bold text-lg">
             使用 Google 登入
           </button>
-          {authError && <p className="mt-4 text-sm text-rose-600 font-bold">{authError}</p>}
+          {websiteAuthEnabled && <p className="mt-4 text-sm text-slate-500">驗證後可將這台裝置記住30天，不需每天重複登入。</p>}
+          {authError && <><p className="mt-4 text-sm text-rose-600 font-bold">{authError}</p><button className="mt-3 underline" onClick={()=>void restoreWebsiteSession()}>重試確認登入</button></>}
         </div>
       </div>
     );
@@ -3571,6 +3619,7 @@ const App: React.FC = () => {
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">管理者</p>
               </div>
             </div>
+            {websiteAuthEnabled && <button onClick={()=>setShowLoginDevices(true)} className="w-full py-2.5 text-xs font-bold text-slate-600">登入裝置</button>}
             <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2 text-xs text-rose-500 font-black hover:bg-rose-50 py-2.5 rounded-xl transition">
               <LogOut className="w-4 h-4" /> 登出
             </button>
@@ -3661,7 +3710,8 @@ const App: React.FC = () => {
 
         <div className={activeTab === 'HOUSEHOLD_LEDGER' ? 'flex flex-col flex-1 min-h-0 overflow-hidden w-full px-2 md:px-6 py-2' : 'w-full px-4 sm:px-6 md:px-10 py-6 sm:py-10 pb-32 overflow-x-hidden'}>
           {activeTab === 'HOUSEHOLD_LEDGER' ? (
-            !isAppLocked && <HouseholdLedgerBoundary key={user.email}><Suspense fallback={<p>正在開啟家庭帳本…</p>}><HouseholdLedgerPage key={user.email} sessionExpiresAt={user.expiresAt} onReconnect={async () => { await refreshGoogleAccessToken('consent'); }} getAccessToken={async () => {
+            !isAppLocked && <HouseholdLedgerBoundary key={user.email}><Suspense fallback={<p>正在開啟家庭帳本…</p>}><HouseholdLedgerPage key={user.email} sessionExpiresAt={user.expiresAt} onReconnect={async () => { await refreshGoogleAccessToken(websiteAuthEnabled ? '' : 'consent'); }} getAccessToken={async () => {
+              if(websiteAuthEnabled)return '';
               if (!user.expiresAt || user.expiresAt <= Date.now() + 60000) throw new Error('Google 登入已過期，請按「重新登入 Google」');
               return user.accessToken;
             }} /></Suspense></HouseholdLedgerBoundary>
@@ -4888,9 +4938,10 @@ const App: React.FC = () => {
                   <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">管理者</p>
                 </div>
               </div>
+              {websiteAuthEnabled && <button onClick={()=>{setShowLoginDevices(true);setMobileMenuOpen(false);}} className="w-full py-2.5 text-sm font-bold text-slate-600">登入裝置</button>}
               <button
                 onClick={() => {
-                  handleLogout();
+                  void handleLogout();
                   setMobileMenuOpen(false);
                 }}
                 className="w-full flex items-center justify-center gap-2 text-xs text-rose-500 font-black hover:bg-rose-50 py-2.5 rounded-xl transition"
@@ -5230,7 +5281,7 @@ const App: React.FC = () => {
                     <div className="min-w-0">
                       <p className="text-sm font-black text-slate-800">目前這台裝置需要解鎖</p>
                       <p className="mt-1 text-xs font-semibold text-slate-400">
-                        只影響目前這個瀏覽器。關閉後，這台裝置未來登入 KidsLedger 將不再需要解鎖。
+                        {websiteAuthEnabled ? '只影響目前這個瀏覽器。關閉後可記住這台裝置30天，到期後需重新驗證。' : '只影響目前這個瀏覽器。關閉後，這台裝置未來登入 KidsLedger 將不再需要解鎖。'}
                       </p>
                       <p className={`mt-3 text-xs font-black uppercase tracking-widest ${currentDeviceRequiresAppUnlock ? 'text-amber-600' : 'text-emerald-600'}`}>
                         {currentDeviceRequiresAppUnlock ? '維持解鎖保護' : '已記住此裝置'}
@@ -5272,6 +5323,7 @@ const App: React.FC = () => {
                   </p>
                 </div>
 
+                {websiteAuthEnabled && <button type="button" className="rounded-xl border px-4 py-2 text-sm" onClick={lockApp}>重新驗證密碼／Passkey</button>}
                 {!browserSupportsPasskeys && (
                   <p className="text-sm font-bold text-amber-600">
                     目前瀏覽器不支援 Passkey，請改用密碼解鎖。
@@ -5890,8 +5942,17 @@ const App: React.FC = () => {
         </div>
       )}
 
+      {showLoginDevices && user && !isAppLocked && <div className="fixed inset-0 z-[115] bg-slate-900/60 flex items-center justify-center p-4">
+        <section role="dialog" aria-modal="true" aria-label="管理登入裝置" className="max-w-lg w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-white p-5">
+          <button className="mb-3 rounded-xl border px-4 py-2" onClick={()=>setShowLoginDevices(false)}>關閉登入裝置</button>
+          <TrustedDevices onCurrentRevoked={()=>{setShowLoginDevices(false);clearAppLockSession();setUser(null);}}/>
+        </section>
+      </div>}
       {isAppLocked && user && (
         <AppLockOverlay
+          websiteAuthEnabled={websiteAuthEnabled}
+          initialVerification={needsDeviceVerification}
+          onReauthenticate={websiteAuthEnabled?()=>{void refreshGoogleAccessToken('').catch(e=>setAppLockError(e instanceof Error?e.message:'重新登入失敗'));}:undefined}
           password={appLockPassword}
           error={appLockError}
           idleLockMinutes={normalizeIdleLockMinutes(settings.idleLockMinutes)}

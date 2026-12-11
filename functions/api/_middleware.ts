@@ -1,27 +1,33 @@
-// Preview-only server guard: no legacy API, cron, Calendar or Telegram side effects.
-export const onRequest: PagesFunction<{ HOUSEHOLD_STAGING_ONLY?: string }> = (
-  context,
-) => {
-  if (context.env.HOUSEHOLD_STAGING_ONLY !== "1") return context.next();
-  const path = new URL(context.request.url).pathname;
-  if (
-    /^\/api\/household-ledger\/(?:entries(?:\/[-\w]+)?|fx|categories|receipts\/parse)\/?$/.test(
-      path,
-    ) ||
-    path === "/api/verify-app-lock-key"
-  )
-    return context.next();
-  return new Response(
-    JSON.stringify({
-      ok: false,
-      error: "這是家庭帳本隔離測試站，其他功能 API 已停用",
-    }),
-    {
-      status: 403,
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "no-store",
-      },
-    },
-  );
-};
+import {authEnabled,authSafe,AuthError,getWebsiteSession,hashToken,sameOrigin,type WebsiteAuthEnv} from "./auth/_session";
+export const onRequest:PagesFunction<WebsiteAuthEnv & {HOUSEHOLD_STAGING_ONLY?:string}>=context=>authSafe(async()=>{
+ const {request,env}=context;const path=new URL(request.url).pathname.replace(/\/$/,""),method=request.method;
+ const household=/^\/api\/household-ledger\/(?:entries(?:\/[-\w]+)?|fx|categories|receipts\/parse)$/.test(path);
+ const authRoute=/^\/api\/auth\/(?:session|logout|lock|device|devices)$/.test(path);
+ const passkey=/^\/api\/app-lock\/passkeys(?:\/[-\w]+|\/(?:auth|register)\/(?:options|verify))?$/.test(path);
+ if(env.HOUSEHOLD_STAGING_ONLY==="1" && !household && !authRoute && !passkey && path!=="/api/verify-app-lock-key")
+  throw new AuthError(403,"這是家庭帳本隔離測試站，其他功能 API 已停用");
+ if(!authEnabled(env))return context.next();
+ if(path==="/api/calendar/connect/callback"&&method==="GET")return context.next(); // Validated by one-use cookie-bound state, including cross-site Google return.
+ sameOrigin(request);
+ if(authRoute || path==="/api/verify-app-lock-key")return context.next(); // Each handler validates its session/state.
+ // These narrowly named service endpoints retain their own mandatory secrets, not browser identity.
+ const services:Record<string,string>={
+  "/api/backup/export":"GET","/api/prices/bulk-upsert":"POST",
+  "/api/calendar/rollover/process-due":"POST","/api/telegram/process-due":"POST",
+  "/api/calendar/shortcut-create":"POST","/api/calendar/shortcut-ai/prepare":"POST","/api/calendar/shortcut-ai/commit":"POST",
+ };
+ if(services[path]===method)return context.next();
+ const readRoutes=["/api/investments","/api/prices","/api/settings"];
+ if(method==="GET"&&readRoutes.includes(path)&&env.APP_READ_API_KEY){
+  const supplied=request.headers.get("x-kidsledger-read-key")||"";
+  if(supplied && await hashToken(supplied)===await hashToken(env.APP_READ_API_KEY))return context.next();
+ }
+ const pending=(path==="/api/app-lock/passkeys"&&method==="GET")||/^\/api\/app-lock\/passkeys\/auth\/(options|verify)$/.test(path);
+ const actor=await getWebsiteSession(request,env,pending,true);
+ if(path.startsWith("/api/app-lock/passkeys/register/")&&(actor.verified_method!=="password"||Date.now()-actor.unlocked_at>300000))
+  throw new AuthError(423,"新增Passkey前請重新用密碼解鎖一次");
+ context.data.websiteSession=actor;
+ // A browser cannot choose another Calendar user by changing its header or client profile.
+ const headers=new Headers(request.headers);headers.set("x-kidsledger-user-email",actor.member_email);
+ return context.next(new Request(request,{headers}));
+});

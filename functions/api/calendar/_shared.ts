@@ -1,4 +1,5 @@
-export interface Env {
+import type {WebsiteAuthEnv} from "../auth/_session";
+export interface Env extends WebsiteAuthEnv {
   DB: D1Database;
   GOOGLE_CALENDAR_CLIENT_ID?: string;
   GOOGLE_CALENDAR_CLIENT_SECRET?: string;
@@ -161,7 +162,7 @@ export const exchangeAuthorizationCode = async (env: Env, code: string) => {
     })
   });
 
-  const data = await response.json().catch(() => ({}));
+  const data: any = await response.json().catch(() => ({}));
   if (!response.ok || !data?.access_token) {
     throw new Error(String(data?.error_description || data?.error || 'Google token exchange failed'));
   }
@@ -194,7 +195,7 @@ export const refreshGoogleAccessToken = async (env: Env, refreshToken: string) =
     })
   });
 
-  const data = await response.json().catch(() => ({}));
+  const data: any = await response.json().catch(() => ({}));
   if (!response.ok || !data?.access_token) {
     throw new Error(String(data?.error_description || data?.error || 'Google access token refresh failed'));
   }
@@ -214,7 +215,7 @@ export const fetchGoogleUserProfile = async (accessToken: string) => {
     }
   });
 
-  const data = await response.json().catch(() => ({}));
+  const data: any = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new Error(String(data?.error_description || data?.error || 'Unable to fetch Google user profile'));
   }
@@ -371,7 +372,7 @@ export const googleApiRequest = async (
     }
   });
 
-  const data = await response.json().catch(() => ({}));
+  const data: any = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new Error(String(data?.error?.message || data?.error_description || 'Google Calendar API request failed'));
   }

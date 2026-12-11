@@ -2,6 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Delete, Fingerprint, Lock, ShieldAlert } from 'lucide-react';
 
 interface AppLockOverlayProps {
+  websiteAuthEnabled?:boolean;
+  initialVerification?:boolean;
+  onReauthenticate?:()=>void;
   password: string;
   error: string | null;
   idleLockMinutes: number;
@@ -15,6 +18,9 @@ interface AppLockOverlayProps {
 }
 
 const AppLockOverlay: React.FC<AppLockOverlayProps> = ({
+  websiteAuthEnabled=false,
+  initialVerification=false,
+  onReauthenticate,
   password,
   error,
   idleLockMinutes,
@@ -104,10 +110,10 @@ const AppLockOverlay: React.FC<AppLockOverlayProps> = ({
             <Lock className="h-7 w-7" />
           </div>
           <div>
-            <h2 className="text-2xl font-black text-white">KidsLedger 已鎖定</h2>
+            <h2 className="text-2xl font-black text-white">{initialVerification?"驗證這台裝置":"KidsLedger 已鎖定"}</h2>
             {!isMobileLayout && (
               <p className="mt-1 text-sm font-semibold text-slate-300">
-                閒置超過 {idleLockMinutes} 分鐘，請輸入解鎖密碼繼續使用
+                {initialVerification?"請輸入網站密碼；成功後這台裝置可記住30天。":`請輸入解鎖密碼繼續使用（閒置設定 ${idleLockMinutes} 分鐘）`}
               </p>
             )}
           </div>
@@ -197,7 +203,7 @@ const AppLockOverlay: React.FC<AppLockOverlayProps> = ({
               </div>
             ) : (
               <p className="mt-3 text-sm font-medium text-slate-400">
-                第一次成功解鎖後，這台裝置會被記住；你也可以稍後到設定中改回需要解鎖。密碼只會送到 Cloudflare Function 驗證，不會保存在瀏覽器。
+                {websiteAuthEnabled?"成功解鎖後，常用裝置可記住30天；可到登入裝置撤銷信任。":"第一次成功解鎖後，這台裝置會被記住；可到設定改回需要解鎖。"}密碼只會送到 Cloudflare Function 驗證，不會保存在瀏覽器。
               </p>
             )}
           </div>
@@ -223,6 +229,7 @@ const AppLockOverlay: React.FC<AppLockOverlayProps> = ({
             {isPasskeySubmitting ? '驗證 Passkey 中...' : '使用 Passkey 解鎖'}
           </button>
         )}
+        {error?.includes('登入') && onReauthenticate && <button className="mt-3 w-full rounded-xl border border-white/30 py-3 text-white" onClick={onReauthenticate}>重新登入 Google</button>}
       </div>
     </div>
   );
