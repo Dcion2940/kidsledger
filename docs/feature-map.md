@@ -21,8 +21,8 @@ KidsLedger 是一個家庭共用網站專案，可持續加入家庭工具。新
 | 股票投資 | `App.tsx` 的 `INVESTMENTS`、`components/InvestmentRecord.tsx`、`utils/investments.ts` | `/api/investments`、`/api/prices`、`/api/fx/usd-twd`；`investments`、`prices`、匯率設定 | 使用既有人物；價格同步 Worker；帳務總覽會讀投資結果 |
 | 家庭現金 | `App.tsx` 的 `FAMILY_CASH` | `/api/family-cash-records`；`family_cash_records` | 存入／取出、操作人紀錄；不是生活開支帳本 |
 | 家庭行事曆 | `App.tsx` 的 `CALENDAR` | `/api/calendar/*`、`/api/telegram/process-due`；`calendar_*`、`shortcut_ai_drafts` | Google Calendar、Telegram、AI、捷徑、午夜順延 Worker |
-| 家庭共同記帳 | `features/household-ledger/`，正式網站選單獨立入口 | `/api/household-ledger/*`、0021–0024獨立表；正式6c90c73／8c382bbc已發布，15筆真實帳目及收據／記憶保留；[發布驗收](qa/household-ledger-production-release-review.md) | 獨立資料、家庭授權、報表與分類；Frankfurter快照；App Lock沿用，第一帳號正式讀取UI已驗，正式寫入／第二帳號與新照片待驗 |
-| 共用網站基礎 | `App.tsx`、`components/AppLockOverlay.tsx`、`utils/storage.ts`；新增 `features/auth/` | 登入、app-lock、settings、verify-hidden-key；新增 `/api/auth/*` 及0025登入表 | 導覽、登入、鎖定、裝置偏好與人物管理；30天伺服器登入先限Preview，見[登入規格](features/website-auth.md)，不是獨立記帳帳本 |
+| 家庭共同記帳 | `features/household-ledger/`，正式網站選單獨立入口 | `/api/household-ledger/*`、0021–0024獨立表；正式6516478／5147e865，17筆帳目及既有收據／記憶保留；[最新發布驗證](qa/website-auth-production-review.md) | 獨立資料、家庭授權、報表與分類；Frankfurter快照；共用30天網站session，正式本人登入／第二帳號及新版實照／語音分類品質待驗 |
+| 共用網站基礎 | `App.tsx`、`components/AppLockOverlay.tsx`、`utils/storage.ts`；新增 `features/auth/` | 登入、app-lock、settings、verify-hidden-key；新增 `/api/auth/*` 及0025登入表 | 導覽、登入、鎖定、裝置偏好與人物管理；30天伺服器登入已正式6516478／5147e865，見[發布驗證](qa/website-auth-production-review.md)，不是獨立記帳帳本 |
 
 注意：既有收支與投資本來就有計算關聯，不能因新模組獨立而假設舊模組互不相干。新記帳不加入這組關聯。
 
@@ -56,3 +56,5 @@ KidsLedger 是一個家庭共用網站專案，可持續加入家庭工具。新
 
 
 2026-12-10：語音自動分類補正staging `ccaad7d`／`42af0054`，只從目前啟用大小類選擇，無自動新增分類或migration；未適合者由人確認。63資料/API、分類記憶UI與9線上隔離通過；正式版本不變，[複驗紀錄](qa/household-ledger-voice-classification-review.md)。
+
+2026-12-11：使用者確認測試站30天登入後，正式發布`6516478`／`5147e865`；也包含前述RMB、照片補充與語音分類。原22表／17帳目內容一致，QuantDinger只讀client已相容並真實讀取通過；本人正式登入／第二人及實體Passkey仍待確認，[發布紀錄](qa/website-auth-production-review.md)。
