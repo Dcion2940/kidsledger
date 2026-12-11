@@ -13,7 +13,7 @@
 
 ## 工程契約
 
-- `APP_AUTH_ENFORCE=1` 啟用保護；目前只在 Preview 設定。未啟用時維持既有契約，不能稱為已受新授權保護。
+- `APP_AUTH_ENFORCE=1` 啟用保護；使用者確認測試站後，已備妥正式設定，實際發布狀態見[正式發布紀錄](../qa/website-auth-production-review.md)。未啟用時維持既有契約，不能稱為已受新授權保護。
 - `features/auth/` 為瀏覽器 client／裝置管理；`functions/api/auth/` 為登入、鎖定、登出、裝置信任及管理端點。App 只整合共用 session 與 UI。
 - `0025_create_website_sessions.sql` 只追加 session、嘗試次數及 Calendar OAuth state 三張表，不更動帳目。
 - 256-bit 隨機 cookie 採 `__Host-`、Secure、HttpOnly、SameSite=Lax、根路徑、無 Domain。D1 只保存 SHA-256 雜湊；驗證成功旋轉 cookie，舊 session 同批撤銷。
@@ -26,7 +26,7 @@
 
 - QuantDinger 的投資、價格、設定 GET 路徑及 JSON 不變；受保護模式需要伺服器私存的 `APP_READ_API_KEY`，client 送 `x-kidsledger-read-key`。只允許這三個 GET，不可寫入或讀家庭帳本／Calendar。
 - 備份、價格寫入、午夜順延、Telegram、捷徑的明確 service 路徑維持各自原有必要 secret；不得以一般前端 email 代替。
-- 正式開關預設不變。正式發布前：完整備份正式 DB → 只追加0025 → 協調 QuantDinger 私有 key 與 client → 完成 Calendar／Passkey／原模組驗證 → 本人及另一家人測試登入／重開 → 明確發布。
+- 正式發布前：完整備份正式 DB → 只追加0025 → 協調 QuantDinger 私有 key 與 client → 完成 Calendar／Passkey／原模組驗證 → 本人及另一家人測試登入／重開 → 明確發布。2026-12-11本人已確認，第二位家人與實體Passkey尚未實測，保留人工驗證限制，不以模擬取代。
 - 回復：優先切回先前 deployment；保留追加表，不自動刪除或回滾真實帳目。不能以關閉新保護作為已修復安全問題的證據。
 
 驗證與部署狀態見 [本輪紀錄](../qa/website-auth-review.md)。

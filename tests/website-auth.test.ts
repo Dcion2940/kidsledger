@@ -1,4 +1,5 @@
 import {test,beforeEach,afterEach} from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {SqliteD1} from './helpers/sqlite-d1';
 import {onRequestGet as sessionGet,onRequestPost as sessionPost} from '../functions/api/auth/session';
@@ -10,6 +11,11 @@ import {onRequestGet as devices,onRequestDelete as revokeDevice} from '../functi
 import {onRequest as middleware} from '../functions/api/_middleware';
 import {onRequestGet as entries} from '../functions/api/household-ledger/entries/index';
 import {newCalendarState,consumeCalendarState} from '../functions/api/auth/_oauth-state';
+import {onRequestPost as calendarStart} from '../functions/api/calendar/connect/start';
+import {encryptSecret,decryptSecret,getAuthorizedGoogleAccessToken} from '../functions/api/calendar/_shared';
+import {onRequestPost as passkeyOptions} from '../functions/api/app-lock/passkeys/auth/options';
+import {onRequestPost as passkeyVerify} from '../functions/api/app-lock/passkeys/auth/verify';
+import {ACCOUNT_SCOPE} from '../functions/api/app-lock/passkeys/_shared';
 import {COOKIE,TRUST_MS,getWebsiteSession,hashToken,authSafe,unlockWebsiteSession,authJson,sessionView} from '../functions/api/auth/_session';
 let db:SqliteD1,env:any,now:number,googleCalls:number;
 const originalFetch=globalThis.fetch,originalNow=Date.now;
@@ -152,4 +158,39 @@ test('preview remains isolated even with a valid session or machine key; compati
  assert.equal((await guard('household-ledger/entries','GET',active.cookie)).status,200);
  env.APP_AUTH_ENFORCE=undefined;env.HOUSEHOLD_STAGING_ONLY=undefined;
  assert.equal((await call(sessionGet)).data.enabled,false);assert.equal((await guard('investments')).status,200);
+});
+test('Calendar start uses verified identity and existing encrypted refresh credentials survive website logout',async()=>{
+ db.db.exec(readFileSync('migrations/0008_create_calendar_connections.sql','utf8'));
+ db.db.exec(readFileSync('migrations/0011_add_app_user_email_to_calendar_connections.sql','utf8'));
+ Object.assign(env,{GOOGLE_CALENDAR_CLIENT_ID:'fixture-client',GOOGLE_CALENDAR_CLIENT_SECRET:'fixture-secret',GOOGLE_CALENDAR_REDIRECT_URI:'https://website.example.test/api/calendar/connect/callback',GOOGLE_CALENDAR_TOKEN_SECRET:'fixture-encryption-secret'});
+ const {active}=await login();
+ const started=await call(calendarStart,'calendar/connect/start','POST',{appUserEmail:'bob@example.test',returnTo:'/?tab=calendar'},active.cookie);
+ assert.equal(started.status,200);const authUrl=new URL(started.data.authUrl);assert.equal(authUrl.searchParams.get('login_hint'),'alice@example.test');
+ const encrypted=await encryptSecret('fixture-refresh-token',env.GOOGLE_CALENDAR_TOKEN_SECRET);
+ db.db.prepare('INSERT INTO calendar_connections(id,app_user_email,refresh_token_encrypted) VALUES(?,?,?)').run('fixture-calendar','alice@example.test',encrypted);
+ globalThis.fetch=(async(url:any,options:any)=>{assert.equal(String(url),'https://oauth2.googleapis.com/token');assert.equal(new URLSearchParams(options.body).get('refresh_token'),'fixture-refresh-token');return Response.json({access_token:'fixture-refreshed',expires_in:3600});}) as typeof fetch;
+ const refreshed=await getAuthorizedGoogleAccessToken(env,'alice@example.test');assert.equal(refreshed.accessToken,'fixture-refreshed');
+ await call(logout,'auth/logout','POST',{},active.cookie);
+ const row=db.db.prepare('SELECT * FROM calendar_connections').get()!;
+ assert.equal(await decryptSecret(String(row.refresh_token_encrypted),env.GOOGLE_CALENDAR_TOKEN_SECRET),'fixture-refresh-token');
+ assert.equal(await decryptSecret(String(row.access_token_encrypted),env.GOOGLE_CALENDAR_TOKEN_SECRET),'fixture-refreshed');
+});
+test('real WebAuthn signature unlocks a pending website session without needing the legacy short token secret',async()=>{
+ db.db.exec(readFileSync('migrations/0006_create_app_lock_passkeys.sql','utf8'));
+ const pending=await call(sessionPost,'auth/session','POST',{accessToken:'alice'});
+ const key=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+ const pub=await crypto.subtle.exportKey('jwk',key.publicKey);
+ const b64=(v:Uint8Array)=>Buffer.from(v).toString('base64url');const credentialId=b64(new Uint8Array([1,2,3,4]));
+ db.db.prepare('INSERT INTO app_lock_passkeys(id,account_scope,credential_id,public_key,rp_id) VALUES(?,?,?,?,?)').run('fixture-passkey',ACCOUNT_SCOPE,credentialId,JSON.stringify(pub),'website.example.test');
+ const options=await call(passkeyOptions,'app-lock/passkeys/auth/options','POST',{},pending.cookie);
+ const data=options.data.authentication;
+ const client=new TextEncoder().encode(JSON.stringify({type:'webauthn.get',challenge:data.publicKey.challenge,origin:'https://website.example.test'}));
+ const authData=new Uint8Array(37);authData.set(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('website.example.test'))));authData[32]=5;authData[36]=1;
+ const signed=new Uint8Array(69);signed.set(authData);signed.set(new Uint8Array(await crypto.subtle.digest('SHA-256',client)),37);
+ const signature=new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key.privateKey,signed));
+ const body={challengeId:data.challengeId,remember:true,credential:{id:credentialId,rawId:credentialId,response:{clientDataJSON:b64(client),authenticatorData:b64(authData),signature:b64(signature)}}};
+ const verified=await call(passkeyVerify,'app-lock/passkeys/auth/verify','POST',body,pending.cookie);
+ assert.equal(verified.status,200);assert.equal(verified.data.session.method,'passkey');assert.equal(verified.data.session.expiresAt-now,TRUST_MS);
+ assert.equal((await guard('investments','GET',verified.cookie)).status,200);
+ assert.equal((await call(passkeyVerify,'app-lock/passkeys/auth/verify','POST',body,verified.cookie)).status,400);
 });

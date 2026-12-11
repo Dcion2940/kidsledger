@@ -3,6 +3,7 @@ compatibility_date = "2026-03-26"
 pages_build_output_dir = "dist"
 
 [vars]
+APP_AUTH_ENFORCE = "1"
 PRICE_SYNC_TRIGGER_URL = "https://kidsledger-price-sync.event-photo-tw.workers.dev"
 HOUSEHOLD_LEDGER_ID = "family"
 
