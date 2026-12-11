@@ -22,6 +22,8 @@
 
 ## 部署與未驗項
 
-部署前：正式仍 `6c90c73`／`8c382bbc`；Preview 先前 `ccaad7d`／`42af0054`。本輪尚待填入新測試站部署證據。
+已部署 [測試站](https://staging.kidsledger.pages.dev)：runtime `c1b8e8043c9f1162687fece7569bb943aa2aeb71`，deployment `1258673b-749c-4e59-a14d-f7041b35d084`，入口資產 `/assets/index-RhsafhYm.js`。Preview 的 `APP_AUTH_ENFORCE=1`、獨立 DB 綁定及原有 secret 名稱存在均核對；未讀取任何 secret 值。
+
+線上未帶 cookie 的 session／帳本 entries／categories 均401，空白密碼驗證請求401；舊 investments／Calendar／children 在隔離站均403。線上 HTML 與本機資產相符。正式 canonical 仍 `8c382bbc-a80d-47fd-a131-dfb9398cf70b`、入口仍 `index-ZvNtFdAY.js`，正式 DB 綁定未變且新開關未開。本輪未發布正式版、改正式 DB、付費 AI 請求、推送或合併；兩個獨立 cron Worker 未修改或重新部署。
 
 NOT TESTED：真實 Google → 網站密碼完整線上登入、iPhone 關閉再開、另一家人、實體 Passkey、Calendar 真實重新連線、QuantDinger 加上只讀 key、舊模組受保護模式端到端。正式環境尚未啟用此功能，不能宣稱正式登入頻率已改善。
