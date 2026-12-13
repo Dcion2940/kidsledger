@@ -28,3 +28,5 @@
 ## 驗證與發布
 
 見 `docs/qa/hermes-stocks-review.md`。第一版無migration、不搬帳目、不變更QuantDinger契約、不執行買賣或投資紀錄寫入。已保存設定、工具被CLI偵測、實際MCP呼叫與模型成功回答是不同狀態，須分開記錄。
+
+2026-12-14已正式接入`16bae62`／`c657dceb`，Hermes專用profile三個工具實際讀取通過。啟動可用`hermes -p kidsledger-stocks chat`，或在Hermes桌面選此profile；不切換原default。正式唯讀憑證本輪期限至2027-01-13（台北時間），到期需更新／輪替，不共用人的30天網站cookie。
