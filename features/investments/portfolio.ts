@@ -72,11 +72,14 @@ const parseSellAllocations = (raw?: string): SellAllocationEntry[] => {
 const getHoldingKey = (market: InvestmentMarket, symbol: string) => `${market}:${symbol.trim().toUpperCase()}`;
 
 export function calculatePortfolio(childInvestments: Investment[], priceByKey: Map<string,Price>, usdTwdReferenceRate: number) {
+    const issues: {tradeId:string;reason:string}[]=[];
+    const realizedEvents: {tradeId:string;date:string;quantity:number;costBasisTrade:number;costBasisTwd:number;realizedPnlTrade:number;realizedPnlTwd:number;matchedLots:{lotId:string;quantity:number;costTrade:number;costTwd:number}[]}[]=[];
     const openLotsByKey = new Map<string, LotState[]>();
     const realizedByKey = new Map<string, { trade: number; twd: number; currency: SupportedCurrency }>();
     const sorted = [...childInvestments].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 
     sorted.forEach((inv) => {
+      if(!Number.isFinite(inv.quantity)||inv.quantity<=0||!Number.isFinite(inv.totalAmount)||!['BUY','SELL'].includes(inv.action))issues.push({tradeId:inv.id,reason:'成交數量或金額格式異常'});
       const market = inv.market || 'TW';
       const key = getHoldingKey(market, inv.symbol);
       const currency = inv.tradeCurrency || getMarketTradeCurrency(market);
@@ -107,6 +110,10 @@ export function calculatePortfolio(childInvestments: Investment[], priceByKey: M
       let soldCostTrade = 0;
       let soldCostTwd = 0;
       const specifiedAllocations = parseSellAllocations(inv.sellAllocations);
+      const matchedLots:{lotId:string;quantity:number;costTrade:number;costTwd:number}[]=[];
+      if(inv.sellStrategy==='SPECIFIC'){
+        if(!specifiedAllocations.length||new Set(specifiedAllocations.map(a=>a.lotId)).size!==specifiedAllocations.length||Math.abs(specifiedAllocations.reduce((n,a)=>n+a.quantity,0)-inv.quantity)>0.000001||specifiedAllocations.some(a=>!Number.isFinite(a.quantity)||a.quantity>(lots.find(l=>l.lotId===a.lotId)?.remainingQuantity||0)))issues.push({tradeId:inv.id,reason:'指定批次不存在、股數不足或加總不符'});
+      }else if(specifiedAllocations.length)issues.push({tradeId:inv.id,reason:'非指定批次策略卻帶入批次分配'});
       let candidateLots: LotState[] = [];
 
       if (inv.sellStrategy === 'SPECIFIC' && specifiedAllocations.length > 0) {
@@ -144,7 +151,11 @@ export function calculatePortfolio(childInvestments: Investment[], priceByKey: M
         remainingToSell -= allowedQuantity;
         soldCostTrade += costTradePortion;
         soldCostTwd += costTwdPortion;
+        matchedLots.push({lotId:lot.lotId,quantity:allowedQuantity,costTrade:costTradePortion,costTwd:costTwdPortion});
       }
+
+      if(remainingToSell>0.000001)issues.push({tradeId:inv.id,reason:'成交當時可用股數不足，或批次分配無法完整扣除'});
+      realizedEvents.push({tradeId:inv.id,date:inv.date,quantity:inv.quantity,costBasisTrade:soldCostTrade,costBasisTwd:soldCostTwd,realizedPnlTrade:inv.totalAmount-soldCostTrade,realizedPnlTwd:Number(inv.netAmountTwd||0)-soldCostTwd,matchedLots});
 
       const current = realizedByKey.get(key) || { trade: 0, twd: 0, currency };
       current.trade += inv.totalAmount - soldCostTrade;
@@ -259,6 +270,7 @@ export function calculatePortfolio(childInvestments: Investment[], priceByKey: M
     });
 
     return {
+      issues,realizedEvents,
       holdings: holdingRows.sort((a, b) => b.marketValueTwd - a.marketValueTwd),
       totalRealizedPnlTwd: Array.from(realizedByKey.values()).reduce((sum, item) => sum + item.twd, 0),
       totalUnrealizedPnlTwd: holdingRows.reduce((sum, holding) => sum + holding.unrealizedPnlTwd, 0),

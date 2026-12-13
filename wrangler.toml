@@ -15,6 +15,7 @@ database_id = "d6398891-6dc1-454d-b7d5-6e049fcd5aba"
 
 # All preview deployments use an isolated DB. Never point this at kidsledger-db.
 [env.preview.vars]
+HERMES_STOCKS_RECORD_KEY_EXPIRES_AT = "2027-01-12T16:48:01.168Z"
 HERMES_STOCKS_KEY_EXPIRES_AT = "2027-01-12T16:15:23.309Z"
 APP_AUTH_ENFORCE = "1"
 HOUSEHOLD_STAGING_ONLY = "1"

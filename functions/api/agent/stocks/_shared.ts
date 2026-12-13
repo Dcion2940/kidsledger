@@ -2,13 +2,15 @@ import {AuthError, authSafe, authJson, hashToken, sameOrigin, type WebsiteAuthEn
 import {normalizeInvestment, normalizePrice, normalizeSymbolForMarket} from '../../../../utils/investments';
 import {calculatePortfolio} from '../../../../features/investments/portfolio';
 export {authSafe,authJson,AuthError};
-export interface StockAgentEnv extends WebsiteAuthEnv {HERMES_STOCKS_KEY_HASH?:string; HERMES_STOCKS_KEY_EXPIRES_AT?:string;}
+export interface StockAgentEnv extends WebsiteAuthEnv {HERMES_STOCKS_KEY_HASH?:string; HERMES_STOCKS_KEY_EXPIRES_AT?:string;HERMES_STOCKS_RECORD_KEY_HASH?:string;HERMES_STOCKS_RECORD_KEY_EXPIRES_AT?:string;}
+export interface StockActor {keyHash:string;canRecordTrade:boolean;}
 export async function authorize(request:Request,env:StockAgentEnv) {
  sameOrigin(request);
- const hash=env.HERMES_STOCKS_KEY_HASH||'',expires=Date.parse(env.HERMES_STOCKS_KEY_EXPIRES_AT||'');
- if(!/^[a-f0-9]{64}$/.test(hash)||!Number.isFinite(expires))throw new AuthError(503,'股票助理尚未設定');
+ const grants=[{hash:env.HERMES_STOCKS_KEY_HASH||'',expires:Date.parse(env.HERMES_STOCKS_KEY_EXPIRES_AT||''),canRecordTrade:false},{hash:env.HERMES_STOCKS_RECORD_KEY_HASH||'',expires:Date.parse(env.HERMES_STOCKS_RECORD_KEY_EXPIRES_AT||''),canRecordTrade:true}].filter(g=>/^[a-f0-9]{64}$/.test(g.hash)&&Number.isFinite(g.expires));
+ if(!grants.length)throw new AuthError(503,'股票助理尚未設定');
  const token=/^Bearer ([-\w]{43,128})$/.exec(request.headers.get('Authorization')||'')?.[1];
- if(!token||expires<=Date.now()||await hashToken(token)!==hash)throw new AuthError(401,'股票助理授權無效或已過期');
+ if(token){const keyHash=await hashToken(token),grant=grants.find(g=>g.hash===keyHash&&g.expires>Date.now());if(grant)return {keyHash,canRecordTrade:grant.canRecordTrade};}
+ throw new AuthError(401,'股票助理授權無效或已過期');
 }
 export interface Filters {ownerId?:string; market?:'TW'|'US';symbol?:string;from?:string;to?:string;offset?:number;limit?:number;}
 function validDate(s:string){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;}
@@ -24,12 +26,13 @@ export function filters(raw:unknown,kind:string):Filters {
  for(const k of ['offset','limit'] as const)if(r[k]!==undefined){if(!Number.isInteger(r[k])||Number(r[k])<(k==='limit'?1:0)||Number(r[k])>(k==='limit'?200:10000))throw new AuthError(400,'分頁參數錯誤');out[k]=Number(r[k]);}
  return out;
 }
-const columns='id,child_id,date,market,symbol,company_name,quantity,price,total_amount,action,broker,order_channel,trade_currency,settlement_currency,fx_rate_to_twd,fee_amount,fee_currency,net_amount_twd,sell_strategy,sell_allocations';
+export const investmentColumns='id,child_id,date,market,symbol,company_name,quantity,price,total_amount,action,broker,order_channel,trade_currency,settlement_currency,fx_rate_to_twd,fee_amount,fee_currency,net_amount_twd,sell_strategy,sell_allocations';
+export const investmentFromDbRow=(r:any)=>normalizeInvestment({id:r.id,childId:r.child_id,date:r.date,market:r.market,symbol:r.symbol,companyName:r.company_name,quantity:r.quantity,price:r.price,totalAmount:r.total_amount,action:r.action,broker:r.broker,orderChannel:r.order_channel,tradeCurrency:r.trade_currency,settlementCurrency:r.settlement_currency,fxRateToTwd:r.fx_rate_to_twd,feeAmount:r.fee_amount,feeCurrency:r.fee_currency,netAmountTwd:r.net_amount_twd,sellStrategy:r.sell_strategy,sellAllocations:r.sell_allocations});
 export async function queryStocks(env:StockAgentEnv,kind:string,raw:unknown) {
  if(!['portfolio','trades','prices'].includes(kind))throw new AuthError(404,'找不到股票查詢');
  const f=filters(raw,kind);
  const results=await env.DB.batch([
-  env.DB.prepare(`SELECT ${columns} FROM investments ORDER BY date ASC,id ASC LIMIT 10001`),
+  env.DB.prepare(`SELECT ${investmentColumns} FROM investments ORDER BY date ASC,id ASC LIMIT 10001`),
   env.DB.prepare('SELECT symbol,company_name,market,currency,price,fx_rate_to_twd,updated_at FROM prices ORDER BY symbol LIMIT 10001'),
   env.DB.prepare('SELECT id,name FROM children ORDER BY id'),
   env.DB.prepare('SELECT usd_twd_reference_rate,usd_twd_reference_updated_at FROM app_settings WHERE id=1'),
@@ -38,7 +41,7 @@ export async function queryStocks(env:StockAgentEnv,kind:string,raw:unknown) {
  const owners=results[2].results.map((r:any)=>({id:String(r.id),name:String(r.name||'')}));
  if(f.ownerId&&!owners.some(o=>o.id===f.ownerId))throw new AuthError(404,'找不到持有人');
  const match=(r:any)=> (!f.market||r.market===f.market)&&(!f.symbol||r.symbol===normalizeSymbolForMarket(f.symbol,r.market));
- const trades=results[0].results.map((r:any)=>normalizeInvestment({id:r.id,childId:r.child_id,date:r.date,market:r.market,symbol:r.symbol,companyName:r.company_name,quantity:r.quantity,price:r.price,totalAmount:r.total_amount,action:r.action,broker:r.broker,orderChannel:r.order_channel,tradeCurrency:r.trade_currency,settlementCurrency:r.settlement_currency,fxRateToTwd:r.fx_rate_to_twd,feeAmount:r.fee_amount,feeCurrency:r.fee_currency,netAmountTwd:r.net_amount_twd,sellStrategy:r.sell_strategy,sellAllocations:r.sell_allocations})).filter(r=>(!f.ownerId||r.childId===f.ownerId)&&match(r));
+ const trades=results[0].results.map(investmentFromDbRow).filter(r=>(!f.ownerId||r.childId===f.ownerId)&&match(r));
  const tradeKeys=new Set(trades.map(t=>t.market+':'+t.symbol));
  const prices=results[1].results.map((r:any)=>normalizePrice({symbol:r.symbol,companyName:r.company_name,market:r.market,currency:r.currency,price:r.price,fxRateToTwd:r.fx_rate_to_twd,updatedAt:r.updated_at})).filter(match).filter(p=>f.symbol||tradeKeys.has(p.market+':'+p.symbol));
  const reference:any=results[3].results[0]||{};
