@@ -4,8 +4,10 @@ export const onRequest:PagesFunction<WebsiteAuthEnv & {HOUSEHOLD_STAGING_ONLY?:s
  const household=/^\/api\/household-ledger\/(?:entries(?:\/[-\w]+)?|fx|categories|receipts\/parse)$/.test(path);
  const authRoute=/^\/api\/auth\/(?:session|logout|lock|device|devices)$/.test(path);
  const passkey=/^\/api\/app-lock\/passkeys(?:\/[-\w]+|\/(?:auth|register)\/(?:options|verify))?$/.test(path);
- if(env.HOUSEHOLD_STAGING_ONLY==="1" && !household && !authRoute && !passkey && path!=="/api/verify-app-lock-key")
+ const stockAgent=/^\/api\/agent\/stocks\/(?:portfolio|trades|prices|mcp)$/.test(path);
+ if(env.HOUSEHOLD_STAGING_ONLY==="1" && !household && !authRoute && !passkey && !stockAgent && path!=="/api/verify-app-lock-key")
   throw new AuthError(403,"這是家庭帳本隔離測試站，其他功能 API 已停用");
+ if(stockAgent)return context.next(); // Dedicated handler requires its own scoped, expiring credential.
  if(!authEnabled(env))return context.next();
  if(path==="/api/calendar/connect/callback"&&method==="GET")return context.next(); // Validated by one-use cookie-bound state, including cross-site Google return.
  sameOrigin(request);

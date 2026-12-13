@@ -22,7 +22,8 @@
     "deploy:pages": "wrangler pages deploy dist --project-name kidsledger --branch main",
     "build:staging": "VITE_HOUSEHOLD_STAGING=true VITE_BASE_PATH=/ vite build --outDir tmp/staging-site",
     "deploy:staging": "npm run build:staging && wrangler pages deploy tmp/staging-site --project-name kidsledger --branch staging",
-    "test:auth": "node scripts/test-website-auth.mjs"
+    "test:auth": "node scripts/test-website-auth.mjs",
+    "test:stocks": "node scripts/test-stock-agent.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.40.0",
