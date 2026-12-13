@@ -11,6 +11,10 @@
 
 ## 部署與實際接入
 
-待填：Preview部署、Hermes CLI工具發現、實際MCP呼叫及正式狀態。設定存在不代表成功調用；模型自然語言回答亦須另驗。
+Preview已部署377d2f4／ab7e174e，原隔離規則仍在；新股票route匿名401、獨立key讀取200、REST變更405、舊API403。Hermes原生mcp test實際連線並發現三個工具。
+
+建立profile時Hermes自動複製了optional plugins，實查意外帶入Mobile Device；已僅在此profile停用複製的plugins。使用Hermes本身的工具解析與schema產生程式（非自行列檔）證實：enabledToolsets僅kidsledger-stocks，真正送給模型的schema只有mcp__kidsledger_stocks__stocks_portfolio／stocks_prices／stocks_trades。再透過Hermes handle_function_call真正呼叫三者，回傳可解析KidsLedger payload。這是實際工具接入證據，尚非模型自然語言回答。
+
+正式狀態待填。專用profile使用現有模型設定，沒有另設付費服務；main profile及其通用能力未改。
 
 私有驗證檔在git忽略的`tmp/hermes-stocks/`；不提交股票資料、token、provider key或Hermes私人config。

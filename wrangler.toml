@@ -3,6 +3,7 @@ compatibility_date = "2026-03-26"
 pages_build_output_dir = "dist"
 
 [vars]
+HERMES_STOCKS_KEY_EXPIRES_AT = "2027-01-12T16:21:12.367Z"
 APP_AUTH_ENFORCE = "1"
 PRICE_SYNC_TRIGGER_URL = "https://kidsledger-price-sync.event-photo-tw.workers.dev"
 HOUSEHOLD_LEDGER_ID = "family"
