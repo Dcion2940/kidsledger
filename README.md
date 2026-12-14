@@ -350,6 +350,8 @@ In-app manual trigger:
 
 This keeps `PRICE_SYNC_KEY` on the server side and lets the UI reuse the same worker sync flow.
 
+The protected service-read repair and production verification are recorded in [the price-sync release review](docs/qa/stock-price-sync-auth-release-review.md). Run `npm run test:prices` for the isolated Pages/Worker integration checks.
+
 ### iPhone Shortcut Calendar Create
 
 The repo also supports a shortcut-friendly event creation endpoint:

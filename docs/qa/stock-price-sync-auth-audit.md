@@ -26,3 +26,5 @@
 須一併修改Worker讀取header與Pages精確路徑／方法授權，驗證錯誤key、無key、其他API／方法仍拒絕，既有登入及QuantDinger契約保持；先用隔離fixture／dry-run驗證，再依使用者後續指示安排正式Pages及獨立Worker發布。正式更新價格前保存原行情快照，與成交資料分開，不改動原成交。
 
 原始正式設定摘要、行情SELECT、下載Worker與重現程式／結果留git忽略私有`tmp/price-sync-audit-20261214/`，不含明文憑證。此文件只代表原因已確認，不代表修復已上線。
+
+2026-12-14接續：使用者已授權修復、測試與正式發布，Pages842aa34／e40e40d7及Worker38fa9ca／64ad8782已完成，正式桌面手動同步16檔成功；原診斷歷史保留。[最終發布、相容性補正與資料比對](stock-price-sync-auth-release-review.md)。
