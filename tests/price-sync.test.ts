@@ -22,7 +22,7 @@ beforeEach(()=>{
   const url=new URL(String(input)),headers=new Headers(init.headers),method=init.method||'GET';calls.push({url:String(url),method,key:headers.get('x-price-sync-key')});
   if(url.origin===site){
    assert.equal(headers.get('x-price-sync-key'),workerKey);
-   if(method==='GET')assert.equal(init.redirect,'error');
+   if(method==='GET')assert.equal(init.redirect,'manual');
    const request=new Request(url,{...init,headers});
    const handler=url.pathname==='/api/prices'?pricesGet:pricesWrite;
    assert.ok(url.pathname==='/api/prices'||url.pathname==='/api/prices/bulk-upsert');
@@ -63,4 +63,13 @@ test('mismatched Pages/worker credentials fail at symbol read with no Yahoo look
  env.PRICE_SYNC_KEY='different-pages-key';const before=rows();
  const r=await worker.fetch(syncRequest(),{...env,PRICE_SYNC_KEY:workerKey});assert.equal(r.status,500);assert.equal((await r.json() as any).error,'Prices API 401');
  assert.equal(calls.length,1);assert.deepEqual(rows(),before);
+});
+test('a redirected symbol-list response fails without forwarding credentials or updating prices',async()=>{
+ let requests=0;const before=rows();
+ globalThis.fetch=(async(input:any,init:any)=>{
+  requests++;assert.equal(String(input),site+'/api/prices');assert.equal(init.redirect,'manual');
+  return new Response(null,{status:302,headers:{Location:'https://untrusted.example/prices'}});
+ }) as typeof fetch;
+ const r=await worker.fetch(syncRequest(),env);assert.equal(r.status,500);assert.equal((await r.json() as any).error,'Prices API 302');
+ assert.equal(requests,1);assert.deepEqual(rows(),before);
 });

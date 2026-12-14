@@ -188,7 +188,7 @@ const fetchSymbolsFromCloudflare = async (env: PriceSyncWorkerEnv): Promise<Pric
   const syncKey = String(env.PRICE_SYNC_KEY || '').trim();
   if (!syncKey) throw new Error('PRICE_SYNC_KEY is not configured');
   const response = await fetch(pricesApiUrl, {
-    redirect: 'error',
+    redirect: 'manual',
     headers: {
       Accept: 'application/json',
       'x-price-sync-key': syncKey
