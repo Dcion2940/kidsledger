@@ -24,6 +24,8 @@
 
 ## Hermes與驗證
 
+2026-12-14接續：使用者同意加入受確認的本機記憶，專用profile現在為五股票工具＋內建memory；MCP server及股票API仍維持原五工具。見[受限記憶](hermes-stock-memory.md)，下方五schema敘述保留首次接入歷史。
+
 仍使用kidsledger-stocks專用profile，不開檔案、終端機、browser、delegation或部署工具；不是OS sandbox，原default Hermes能力保持。
 
 - Profile規則來源：[SOUL範本](hermes-stock-profile-soul.md)，正式使用者不必提供內部ownerId；明確「股」包含合法台股零股，不改成「張」。
