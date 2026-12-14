@@ -18,7 +18,7 @@ KidsLedger 是一個家庭共用網站專案，可持續加入家庭工具。新
 | 模組 | 現有畫面／程式入口 | API 與資料 | 已存在的依賴 |
 | --- | --- | --- | --- |
 | 收支與帳務總覽 | `App.tsx` 的 `DASHBOARD`、`components/TransactionForm.tsx` | `/api/transactions`、`/api/children`；`transactions`、`children` | 依人物篩選；餘額與資產分布會讀投資資料 |
-| 股票投資 | `App.tsx` 的 `INVESTMENTS`、`components/InvestmentRecord.tsx`、`utils/investments.ts`；純計算共用`features/investments/portfolio.ts` | 原API保留；`/api/agent/stocks/*`專用查詢與MCP，0026–0027成交稽核／併發版本 | 使用既有人物；價格同步 Worker；帳務總覽會讀投資結果；Hermes獨立唯讀／記錄憑證，只新增已成交BUY／SELL，並有[受確認的本機記憶](features/hermes-stock-memory.md)；不開舊筆修改、刪除或程式操作，[記錄規格](features/hermes-stock-recording.md)／[驗證狀態](qa/hermes-stock-recording-review.md) |
+| 股票投資 | `App.tsx` 的 `INVESTMENTS`、`components/InvestmentRecord.tsx`、`utils/investments.ts`；純計算共用`features/investments/portfolio.ts` | 原API保留；`/api/agent/stocks/*`專用查詢與MCP，0026–0027成交稽核／併發版本 | 使用既有人物；價格同步 Worker；帳務總覽會讀投資結果；Hermes獨立唯讀／記錄憑證，只新增已成交BUY／SELL，並有[受確認的本機記憶](features/hermes-stock-memory.md)；不開舊筆修改、刪除或程式操作，[記錄規格](features/hermes-stock-recording.md)／[驗證狀態](qa/hermes-stock-recording-review.md)／[參數更正](qa/hermes-stock-parameter-teaching-review.md) |
 | 家庭現金 | `App.tsx` 的 `FAMILY_CASH` | `/api/family-cash-records`；`family_cash_records` | 存入／取出、操作人紀錄；不是生活開支帳本 |
 | 家庭行事曆 | `App.tsx` 的 `CALENDAR` | `/api/calendar/*`、`/api/telegram/process-due`；`calendar_*`、`shortcut_ai_drafts` | Google Calendar、Telegram、AI、捷徑、午夜順延 Worker |
 | 家庭共同記帳 | `features/household-ledger/`，正式網站選單獨立入口 | `/api/household-ledger/*`、0021–0024獨立表；正式6516478／5147e865，17筆帳目及既有收據／記憶保留；[最新發布驗證](qa/website-auth-production-review.md) | 獨立資料、家庭授權、報表與分類；Frankfurter快照；共用30天網站session，正式本人登入／第二帳號及新版實照／語音分類品質待驗 |

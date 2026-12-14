@@ -29,6 +29,7 @@
 仍使用kidsledger-stocks專用profile，不開檔案、終端機、browser、delegation或部署工具；不是OS sandbox，原default Hermes能力保持。
 
 - Profile規則來源：[SOUL範本](hermes-stock-profile-soul.md)，正式使用者不必提供內部ownerId；明確「股」包含合法台股零股，不改成「張」。
+- 參數更正：含費總額與明確單價使用net_total，gross_total不得另帶unitPrice；stock不接受報表key，歧義先問、錯誤依第一個實際原因處理。2026-12-14已套用專用SOUL，見[參數教學與測試限制](../qa/hermes-stock-parameter-teaching-review.md)。
 - MCP include僅三個查詢及prepare／record；platform toolsets只啟用kidsledger-stocks，停用optional plugins及其他工具集，sampling關閉。
 - 本機Hermes預設會把MCP藏在工具搜尋橋接後；本次模型曾在零工具呼叫時編造成功。因此此小型profile設定`tools.tool_search.enabled: off`，直接提供五份schema。這不擴大工具權限，且不改default profile。
 - 只看聊天回覆不算驗收：須核對實際工具呼叫、recorded結果與DB成交。修正後Preview自然語言BUY／SELL保存成功；歧義只詢問金額意思，未新增草稿或成交。有限案例不保證模型之後完全不出錯。

@@ -38,3 +38,5 @@
 若後續實作：先在隔離環境加入「單價＋含費成本＋張數」範例與重現案例，驗證修正後不會重複新增、費用只計一次，再決定正式套用。不要將此介面規則和當期持倉／金額混成長期固定答案。
 
 原始用語、金融金額／歷史及完整參數只存git忽略的私有`tmp/hermes-trade-rejection-20261214/`：request-transcript、production-read-proof、1727-history、local-reproduction-proof與重現程式。未存憑證，未push／merge。
+
+2026-12-14接續：使用者已授權告知Agent修正參數，已更新正式專用SOUL並重新載入；原核實階段不變。隔離買賣、歧義複驗與正式讀回狀態見[參數教學驗證](hermes-stock-parameter-teaching-review.md)。本輪仍未重送使用者真實成交。
