@@ -1,5 +1,5 @@
 import {authEnabled,authSafe,AuthError,getWebsiteSession,hashToken,sameOrigin,type WebsiteAuthEnv} from "./auth/_session";
-export const onRequest:PagesFunction<WebsiteAuthEnv & {HOUSEHOLD_STAGING_ONLY?:string}>=context=>authSafe(async()=>{
+export const onRequest:PagesFunction<WebsiteAuthEnv & {HOUSEHOLD_STAGING_ONLY?:string;PRICE_SYNC_KEY?:string}>=context=>authSafe(async()=>{
  const {request,env}=context;const path=new URL(request.url).pathname.replace(/\/$/,""),method=request.method;
  const household=/^\/api\/household-ledger\/(?:entries(?:\/[-\w]+)?|fx|categories|receipts\/parse)$/.test(path);
  const authRoute=/^\/api\/auth\/(?:session|logout|lock|device|devices)$/.test(path);
@@ -19,6 +19,11 @@ export const onRequest:PagesFunction<WebsiteAuthEnv & {HOUSEHOLD_STAGING_ONLY?:s
   "/api/calendar/shortcut-create":"POST","/api/calendar/shortcut-ai/prepare":"POST","/api/calendar/shortcut-ai/commit":"POST",
  };
  if(services[path]===method)return context.next();
+ // The price worker may read only its own symbol list with its existing write-back credential.
+ if(path==="/api/prices"&&method==="GET"&&env.PRICE_SYNC_KEY){
+  const supplied=request.headers.get("x-price-sync-key")||"";
+  if(supplied && await hashToken(supplied)===await hashToken(env.PRICE_SYNC_KEY))return context.next();
+ }
  const readRoutes=["/api/investments","/api/prices","/api/settings"];
  if(method==="GET"&&readRoutes.includes(path)&&env.APP_READ_API_KEY){
   const supplied=request.headers.get("x-kidsledger-read-key")||"";

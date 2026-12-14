@@ -288,6 +288,7 @@ Assumptions:
 
 - each `prices.symbol` is already stored in Yahoo format, for example `2330.TW` or `6488.TWO`
 - the Pages app has `PRICE_SYNC_KEY` configured
+- the Worker uses the same `PRICE_SYNC_KEY` for protected symbol-list reads (`GET /api/prices`, header `x-price-sync-key`) and price write-back; this credential does not grant access to other business APIs
 
 Cron schedule:
 

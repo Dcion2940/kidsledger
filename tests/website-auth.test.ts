@@ -132,6 +132,19 @@ test('CSRF cannot sign in, unlock, logout or change sessions and cross-origin re
  assert.equal((await guard('investments','GET',active.cookie,{'Sec-Fetch-Site':'cross-site'})).status,403);
  assert.equal((await call(sessionGet,'auth/session','GET',undefined,active.cookie)).status,200);
 });
+test('price-sync service credential permits only the exact prices GET and preserves session/read-client access',async()=>{
+ env.PRICE_SYNC_KEY='fixture-price-sync-key';const headers={'x-price-sync-key':env.PRICE_SYNC_KEY};
+ assert.equal((await guard('prices','GET','',headers)).status,200);
+ assert.equal((await guard('prices/','GET','',headers)).status,200);
+ for(const h of [{},{'x-price-sync-key':'wrong'},{'x-price-sync-key':''},{'x-kidsledger-user-email':'alice@example.test'}])assert.equal((await guard('prices','GET','',h)).status,401);
+ for(const path of ['investments','settings','children','transactions','family-cash-records','calendar/status','household-ledger/entries','prices/ensure','prices/sync'])assert.notEqual((await guard(path,'GET','',headers)).status,200);
+ for(const method of ['POST','PUT','PATCH','DELETE','HEAD'])assert.equal((await guard('prices',method,'',headers)).status,401);
+ for(const h of [{Origin:'https://attacker.example'},{'Sec-Fetch-Site':'cross-site'}])assert.equal((await guard('prices','GET','',{...headers,...h})).status,403);
+ delete env.PRICE_SYNC_KEY;assert.equal((await guard('prices','GET','',headers)).status,401);
+ env.PRICE_SYNC_KEY='fixture-price-sync-key';env.HOUSEHOLD_STAGING_ONLY='1';assert.equal((await guard('prices','GET','',headers)).status,403);delete env.HOUSEHOLD_STAGING_ONLY;
+ assert.equal((await guard('prices','GET','',{'x-kidsledger-read-key':'fixture-read-key'})).status,200);
+ const {active}=await login();assert.equal((await guard('prices','GET',active.cookie)).status,200);
+});
 test('password guessing and Google token attempts have bounded server-side windows',async()=>{
  const pending=await call(sessionPost,'auth/session','POST',{accessToken:'alice'});
  for(let i=0;i<10;i++)assert.equal((await call(unlock,'verify-app-lock-key','POST',{password:'wrong'},pending.cookie)).status,401);

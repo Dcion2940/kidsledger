@@ -183,11 +183,15 @@ const fetchTradingHolidays = async (env: PriceSyncWorkerEnv, year: number) => {
   return dates;
 };
 
-const fetchSymbolsFromCloudflare = async (env: PriceSyncWorkerEnv) => {
+const fetchSymbolsFromCloudflare = async (env: PriceSyncWorkerEnv): Promise<PriceRow[]> => {
   const pricesApiUrl = String(env.PRICES_API_URL || DEFAULT_PRICES_API_URL).trim();
+  const syncKey = String(env.PRICE_SYNC_KEY || '').trim();
+  if (!syncKey) throw new Error('PRICE_SYNC_KEY is not configured');
   const response = await fetch(pricesApiUrl, {
+    redirect: 'error',
     headers: {
-      Accept: 'application/json'
+      Accept: 'application/json',
+      'x-price-sync-key': syncKey
     }
   });
 
@@ -195,11 +199,11 @@ const fetchSymbolsFromCloudflare = async (env: PriceSyncWorkerEnv) => {
     throw new Error(`Prices API ${response.status}`);
   }
 
-    const data = await response.json();
+  const data = await response.json() as { prices?: unknown };
   const prices = Array.isArray(data?.prices) ? data.prices : [];
 
   return prices
-    .map((item: any) => ({
+    .map((item: any): PriceRow => ({
       symbol: String(item?.symbol || '').trim().toUpperCase(),
       companyName: String(item?.companyName || '').trim(),
       market: String(item?.market || 'TW').trim().toUpperCase() === 'US' ? 'US' : 'TW'
@@ -253,7 +257,7 @@ const fetchYahooBatchQuotes = async (yahooQuoteUrl: string, batch: PriceRow[]) =
     });
 
     if (response.ok) {
-      const data = await response.json();
+      const data = await response.json() as { quoteResponse?: { result?: unknown } };
       return Array.isArray(data?.quoteResponse?.result) ? data.quoteResponse.result : [];
     }
 
@@ -471,7 +475,7 @@ const syncPrices = async (env: PriceSyncWorkerEnv, options: SyncOptions = {}): P
   const quotes = await fetchYahooQuotes(env, symbols);
   const updatedAt = checkedAt.toISOString();
   const items = symbols
-    .map((item) => {
+    .map((item): PriceUpdateItem | null => {
       const price = quotes.get(item.symbol);
       if (!price) return null;
       const market = item.market === 'US' ? 'US' : 'TW';
