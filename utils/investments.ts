@@ -182,3 +182,5 @@ export const formatCurrency = (value: number, currency: SupportedCurrency, digit
 };
 
 const roundUsd = (value: number) => Math.round(value * 100) / 100;
+
+export const getInvestmentLookupKey = (market: 'TW' | 'US', symbol: string) => `${market}:${symbol.trim().toUpperCase()}`;

@@ -5,17 +5,19 @@ import { APP_NAVIGATION, HOUSEHOLD_STAGING_ONLY } from './app/navigation';
 import { HouseholdLedgerBoundary } from './features/household-ledger/Boundary';
 const HouseholdLedgerPage = lazy(() => import('./features/household-ledger/HouseholdLedgerPage'));
 import { Transaction, Investment, Child, UserProfile, TransactionType, AppSettings, Price, FamilyCashRecord, FamilyCashType, CalendarConnectionStatus, CalendarMember, GoogleCalendarOption, CalendarEventSummary, CalendarEventDraft } from './types';
-import TransactionForm from './components/TransactionForm';
+import { buildDashboardSummary } from './features/dashboard/summary';
+import { DashboardPage } from './features/dashboard/DashboardPage';
+import { TransactionEditDialog } from './features/dashboard/TransactionEditDialog';
+import { useDashboardInteractions } from './features/dashboard/useDashboardInteractions';
 import InvestmentRecord from './components/InvestmentRecord';
 import AppLockOverlay from './components/AppLockOverlay';
-import { getFinancialAdvice } from './services/openaiService';
 import { storageManager } from './utils/storage';
 import {
   DEFAULT_US_BROKER,
   DEFAULT_US_ORDER_CHANNEL,
   calculateNetAmountTwd,
   calculateTradeTotal,
-  getPriceFxRateToTwd,
+  getInvestmentLookupKey,
   normalizeInvestment,
   normalizePrice
 } from './utils/investments';
@@ -47,13 +49,6 @@ import {
   Square,
   ChevronLeft
 } from 'lucide-react';
-import { 
-  PieChart,
-  Pie,
-  Tooltip,
-  ResponsiveContainer,
-  Cell
-} from 'recharts';
 
 const DEFAULT_CHILDREN: Child[] = [
   { id: '1', name: '小明', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Ming', role: 'CHILD', avatarSeed: 'Ming' }
@@ -249,47 +244,12 @@ interface CalendarAiMessage {
   tone?: 'default' | 'clarification' | 'success';
 }
 
-interface SellAllocationEntry {
-  lotId: string;
-  quantity: number;
-}
-
-interface DashboardLotState {
-  lotId: string;
-  symbol: string;
-  market: 'TW' | 'US';
-  buyDate: string;
-  remainingQuantity: number;
-  remainingCost: number;
-  remainingCostTwd: number;
-  unitCost: number;
-  unitCostTwd: number;
-}
-
-const getInvestmentLookupKey = (market: 'TW' | 'US', symbol: string) => `${market}:${symbol.trim().toUpperCase()}`;
-
 const normalizeIdleLockMinutes = (value: unknown) => {
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed <= 0) {
     return DEFAULT_IDLE_LOCK_MINUTES;
   }
   return Math.max(1, Math.round(parsed));
-};
-
-const parseSellAllocations = (raw?: string): SellAllocationEntry[] => {
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .map((item) => ({
-        lotId: String(item?.lotId || ''),
-        quantity: Number(item?.quantity || 0)
-      }))
-      .filter((item) => item.lotId && item.quantity > 0);
-  } catch {
-    return [];
-  }
 };
 
 const arrayBufferToBase64Url = (buffer: ArrayBuffer | Uint8Array) => {
@@ -487,8 +447,9 @@ const App: React.FC = () => {
   const [investments, setInvestments] = useState<Investment[]>([]);
   const [familyCashRecords, setFamilyCashRecords] = useState<FamilyCashRecord[]>([]);
   const [prices, setPrices] = useState<Price[]>([]);
-  const [aiAdvice, setAiAdvice] = useState<string | null>(null);
-  const [loadingAdvice, setLoadingAdvice] = useState(false);
+  const {
+    advice, loadingAdvice, requestAdvice, editingTransaction, setEditingTransaction, saveEditing
+  } = useDashboardInteractions();
   const [settings, setSettings] = useState<AppSettings>(storageManager.getSettings());
   const [idleLockMinutesInput, setIdleLockMinutesInput] = useState<string>(() => String(storageManager.getSettings().idleLockMinutes));
   const [telegramBotTokenInput, setTelegramBotTokenInput] = useState('');
@@ -551,7 +512,6 @@ const App: React.FC = () => {
   const [deletingPasskeyId, setDeletingPasskeyId] = useState<string | null>(null);
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'success' | 'error'>('idle');
   const [syncError, setSyncError] = useState<string | null>(null);
-  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const [editingInvestment, setEditingInvestment] = useState<Investment | null>(null);
   const [editingFamilyCashRecord, setEditingFamilyCashRecord] = useState<FamilyCashRecord | null>(null);
   const [childToDelete, setChildToDelete] = useState<Child | null>(null);
@@ -3205,14 +3165,12 @@ const App: React.FC = () => {
     }
   };
 
-  const handleUpdateTransaction = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingTransaction) return;
-    const updated = transactions.map(t => t.id === editingTransaction.id ? editingTransaction : t);
+  const handleUpdateTransaction = async (transaction: Transaction) => {
+    const updated = transactions.map(t => t.id === transaction.id ? transaction : t);
     setTransactions(updated);
     localStorage.setItem('transactions', JSON.stringify(updated));
     try {
-      await updateTransactionInD1(editingTransaction);
+      await updateTransactionInD1(transaction);
       setSyncStatus('success');
       setSyncError(null);
     } catch (error) {
@@ -3220,7 +3178,6 @@ const App: React.FC = () => {
       setSyncStatus('error');
       setSyncError(error instanceof Error ? error.message : '交易更新同步到 D1 失敗');
     }
-    setEditingTransaction(null);
   };
 
   const handleUpdateFamilyCashRecord = async (e: React.FormEvent) => {
@@ -3379,8 +3336,6 @@ const App: React.FC = () => {
   };
 
   const activeChild = visibleChildren.find(c => c.id === selectedChildId) || visibleChildren[0] || DEFAULT_CHILDREN[0];
-  const childTransactions = transactions.filter(t => t.childId === selectedChildId);
-  const childInvestments = investments.filter(i => i.childId === selectedChildId);
   const familyCashRecordsAscending = [...familyCashRecords].sort(
     (a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)
   );
@@ -3402,132 +3357,10 @@ const App: React.FC = () => {
     (sum, record) => sum + (record.type === 'DEPOSIT' ? record.amount : -record.amount),
     0
   );
-  const priceBySymbol = new Map<string, Price>(
-    prices.map((item) => [getInvestmentLookupKey(item.market || 'TW', item.symbol), item])
-  );
-
-  const portfolioSummary = (() => {
-    const openLotsBySymbol = new Map<string, DashboardLotState[]>();
-    const sortedInvestments = [...childInvestments].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-
-    sortedInvestments.forEach((investment) => {
-      const symbol = investment.symbol.toUpperCase();
-      const lookupKey = getInvestmentLookupKey(investment.market || 'TW', symbol);
-      const lots = openLotsBySymbol.get(lookupKey) || [];
-
-      if (investment.action === 'BUY') {
-        lots.push({
-          lotId: investment.id,
-          symbol,
-          market: investment.market || 'TW',
-          buyDate: investment.date,
-          remainingQuantity: investment.quantity,
-          remainingCost: investment.totalAmount,
-          remainingCostTwd: Number(investment.netAmountTwd || 0),
-          unitCost: investment.quantity > 0 ? investment.totalAmount / investment.quantity : 0,
-          unitCostTwd: investment.quantity > 0 ? Number(investment.netAmountTwd || 0) / investment.quantity : 0
-        });
-        openLotsBySymbol.set(lookupKey, lots);
-        return;
-      }
-
-      let remainingToSell = investment.quantity;
-      const specifiedAllocations = parseSellAllocations(investment.sellAllocations);
-      let candidateLots: DashboardLotState[] = [];
-
-      if (investment.sellStrategy === 'SPECIFIC' && specifiedAllocations.length > 0) {
-        candidateLots = specifiedAllocations
-          .map((allocation) => lots.find((lot) => lot.lotId === allocation.lotId))
-          .filter((lot): lot is DashboardLotState => Boolean(lot));
-      } else if (investment.sellStrategy === 'LOWEST_COST') {
-        candidateLots = [...lots].sort((a, b) => a.unitCost - b.unitCost || a.buyDate.localeCompare(b.buyDate) || a.lotId.localeCompare(b.lotId));
-      } else {
-        candidateLots = [...lots].sort((a, b) => a.buyDate.localeCompare(b.buyDate) || a.lotId.localeCompare(b.lotId));
-      }
-
-      const explicitAllocationMap = new Map(specifiedAllocations.map((allocation) => [allocation.lotId, allocation.quantity]));
-
-      for (const lot of candidateLots) {
-        if (remainingToSell <= 0) break;
-        if (lot.remainingQuantity <= 0) continue;
-
-        const allowedQuantity = explicitAllocationMap.size > 0
-          ? Math.min(explicitAllocationMap.get(lot.lotId) || 0, lot.remainingQuantity, remainingToSell)
-          : Math.min(lot.remainingQuantity, remainingToSell);
-
-        if (allowedQuantity <= 0) continue;
-
-        const costPortion = lot.unitCost * allowedQuantity;
-        const costPortionTwd = lot.unitCostTwd * allowedQuantity;
-        lot.remainingQuantity -= allowedQuantity;
-        lot.remainingCost = Math.max(0, lot.remainingCost - costPortion);
-        lot.remainingCostTwd = Math.max(0, lot.remainingCostTwd - costPortionTwd);
-        if (lot.remainingQuantity <= 0) {
-          lot.remainingQuantity = 0;
-          lot.remainingCost = 0;
-          lot.remainingCostTwd = 0;
-        }
-        remainingToSell -= allowedQuantity;
-      }
-
-      openLotsBySymbol.set(lookupKey, lots.filter((lot) => lot.remainingQuantity > 0));
-    });
-
-    let marketValue = 0;
-    let costBasis = 0;
-    let estimatedSellValue = 0;
-
-    Array.from(openLotsBySymbol.entries()).forEach(([lookupKey, lots]) => {
-      const activeLots = lots.filter((lot) => lot.remainingQuantity > 0);
-      if (activeLots.length === 0) return;
-
-      const market = activeLots[0]?.market || 'TW';
-      const shares = activeLots.reduce((sum, lot) => sum + lot.remainingQuantity, 0);
-      const remainingCostTwd = activeLots.reduce((sum, lot) => sum + lot.remainingCostTwd, 0);
-      const priceRow = priceBySymbol.get(lookupKey);
-      const marketPrice = Number(priceRow?.price || 0);
-      const currentFxRateToTwd = market === 'US' ? getPriceFxRateToTwd(priceRow, settings.usdTwdReferenceRate || 0) : 1;
-
-      marketValue += market === 'US' ? shares * marketPrice * currentFxRateToTwd : shares * marketPrice;
-      costBasis += remainingCostTwd;
-      estimatedSellValue += marketPrice > 0
-        ? calculateNetAmountTwd({
-            market,
-            totalAmount: calculateTradeTotal({
-              market,
-              quantity: shares,
-              price: marketPrice,
-              action: 'SELL',
-              broker: market === 'US' ? DEFAULT_US_BROKER : '',
-              orderChannel: market === 'US' ? DEFAULT_US_ORDER_CHANNEL : 'ELECTRONIC'
-            }),
-            fxRateToTwd: currentFxRateToTwd
-          })
-        : 0;
-    });
-
-    return {
-      marketValue,
-      costBasis,
-      unrealizedPnl: estimatedSellValue - costBasis
-    };
-  })();
-
-  const investedInMarket = Math.max(Math.round(portfolioSummary.marketValue), 0);
-
-  const stats = {
-    income: childTransactions.filter(t => t.type === TransactionType.INCOME).reduce((s, t) => s + t.amount, 0),
-    expense: childTransactions.filter(t => t.type === TransactionType.EXPENSE).reduce((s, t) => s + t.amount, 0),
-    investment: 
-      childTransactions.filter(t => t.type === TransactionType.INVESTMENT).reduce((s, t) => s + t.amount, 0) +
-      childInvestments.reduce((s, i) => i.action === 'BUY' ? s + (i.netAmountTwd || 0) : s - (i.netAmountTwd || 0), 0),
-  };
-  const balance = stats.income - stats.expense - stats.investment;
-  const assetDistributionData = [
-    { name: '可用餘額', value: Math.max(Math.round(balance), 0), color: '#10b981' },
-    { name: '股市中資金', value: Math.max(Math.round(investedInMarket), 0), color: '#f59e0b' }
-  ];
-  const assetDistributionTotal = assetDistributionData.reduce((sum, item) => sum + item.value, 0);
+  const summary = buildDashboardSummary({
+    selectedChildId, transactions, investments, prices,
+    usdTwdReferenceRate: settings.usdTwdReferenceRate
+  });
   const calendarMonthGrid = buildCalendarMonthGrid(calendarMonthDate);
   const calendarEventsByDate = useMemo(() => {
     const grouped = new Map<string, CalendarEventSummary[]>();
@@ -3716,167 +3549,17 @@ const App: React.FC = () => {
               return user.accessToken;
             }} /></Suspense></HouseholdLedgerBoundary>
           ) : activeTab === 'DASHBOARD' ? (
-            <div className="space-y-10">
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-8 rounded-[2.5rem] text-white shadow-xl">
-                  <p className="text-blue-100 text-sm font-bold mb-2 uppercase tracking-widest">可用餘額</p>
-                  <h4 className="text-4xl font-black">${Math.round(balance).toLocaleString()}</h4>
-                </div>
-                <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
-                  <p className="text-slate-400 text-sm font-bold uppercase tracking-widest">累積收入</p>
-                  <h4 className="text-3xl font-black text-slate-800">${Math.round(stats.income).toLocaleString()}</h4>
-                </div>
-                <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
-                  <p className="text-slate-400 text-sm font-bold uppercase tracking-widest">累積支出</p>
-                  <h4 className="text-3xl font-black text-slate-800">${Math.round(stats.expense).toLocaleString()}</h4>
-                </div>
-                <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
-                  <p className="text-slate-400 text-sm font-bold uppercase tracking-widest">股票總市值</p>
-                  <h4 className="text-3xl font-black text-slate-800">${Math.round(investedInMarket).toLocaleString()}</h4>
-                </div>
-              </div>
-
-              {settings.aiMentorEnabled && (
-                <div className="bg-white rounded-[3rem] p-10 shadow-sm border border-slate-100 flex items-center gap-8 flex-wrap lg:flex-nowrap">
-                  <div className="bg-blue-50 p-4 rounded-3xl">
-                    <Sparkles className="w-8 h-8 text-blue-600" />
-                  </div>
-                  <div className="flex-1 min-w-[300px]">
-                    <h3 className="text-xl font-black text-slate-800 mb-1">AI 導師建議</h3>
-                    <p className="text-slate-500 font-medium leading-relaxed">{aiAdvice || "讓 AI 幫你看看這個月的表現！點擊右側按鈕開始分析。"}</p>
-                  </div>
-                  <button 
-                    onClick={async () => {
-                      setLoadingAdvice(true);
-                      setAiAdvice(await getFinancialAdvice(activeChild.name, childTransactions));
-                      setLoadingAdvice(false);
-                    }}
-                    className="bg-blue-600 text-white px-8 py-4 rounded-2xl font-black hover:bg-blue-700 transition shadow-lg shadow-blue-100 active:scale-95 disabled:opacity-50"
-                    disabled={loadingAdvice}
-                  >
-                    {loadingAdvice ? '分析中...' : '獲取建議'}
-                  </button>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-                <div className="lg:col-span-9 space-y-10">
-                  <TransactionForm childId={selectedChildId} onAdd={handleAddTransaction} />
-                  
-                  <div className="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100">
-                    <h3 className="text-xl font-black text-slate-800 mb-8">帳目流水歷史</h3>
-                    <div className="space-y-4">
-                      {childTransactions.length === 0 ? (
-                        <div className="py-20 text-center text-slate-300 font-bold italic">尚無記帳紀錄</div>
-                      ) : (
-                        childTransactions.map((t) => (
-                          <div key={t.id} className="flex items-start gap-3 p-4 sm:p-6 hover:bg-slate-50 rounded-3xl transition group">
-                            <div className={`p-3 sm:p-4 rounded-2xl -ml-3 sm:ml-0 shrink-0 ${t.type === TransactionType.INCOME ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'}`}>
-                              {t.type === TransactionType.INCOME ? <ArrowUpCircle /> : <ArrowDownCircle />}
-                            </div>
-
-                            <div className="min-w-0 flex-1">
-                              <div className="sm:hidden space-y-2.5">
-                                <p className="font-black text-slate-800 text-lg leading-snug break-words">
-                                  {t.description}
-                                </p>
-                                <p className="text-xs text-slate-400 font-bold uppercase leading-relaxed break-words">
-                                  {t.date} • {t.category}
-                                </p>
-                                <div className="flex items-center justify-between gap-3 pt-1">
-                                  <span className={`font-mono font-black text-2xl whitespace-nowrap ${t.type === TransactionType.INCOME ? 'text-emerald-600' : 'text-rose-600'}`}>
-                                    {t.type === TransactionType.EXPENSE ? '-' : '+'}${t.amount.toLocaleString()}
-                                  </span>
-                                  <div className="flex gap-2 shrink-0">
-                                    <button onClick={() => setEditingTransaction(t)} className="p-2 text-slate-400 hover:text-blue-600 bg-white rounded-xl shadow-sm border border-slate-100">
-                                      <Pencil className="w-4 h-4" />
-                                    </button>
-                                    <button
-                                      onClick={() => {
-                                        if (!window.confirm(`確定要刪除「${t.description}」這筆帳目嗎？此動作無法撤回。`)) {
-                                          return;
-                                        }
-                                        handleDeleteTransaction(t.id);
-                                      }}
-                                      className="p-2 text-slate-400 hover:text-rose-600 bg-white rounded-xl shadow-sm border border-slate-100"
-                                    >
-                                      <Trash2 className="w-4 h-4" />
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="hidden sm:flex items-start justify-between gap-3">
-                                <div className="min-w-0">
-                                  <p className="font-black text-slate-800 text-lg leading-tight break-words">{t.description}</p>
-                                  <p className="text-xs text-slate-400 font-bold uppercase break-words">{t.date} • {t.category}</p>
-                                </div>
-                                <div className="flex flex-col items-end gap-2 shrink-0 ml-2">
-                                  <span className={`font-mono font-black text-xl sm:text-2xl whitespace-nowrap ${t.type === TransactionType.INCOME ? 'text-emerald-600' : 'text-rose-600'}`}>
-                                    {t.type === TransactionType.EXPENSE ? '-' : '+'}${t.amount.toLocaleString()}
-                                  </span>
-                                  <div className="flex gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition">
-                                    <button onClick={() => setEditingTransaction(t)} className="p-2 text-slate-400 hover:text-blue-600 bg-white rounded-xl shadow-sm border border-slate-100">
-                                      <Pencil className="w-4 h-4" />
-                                    </button>
-                                    <button
-                                      onClick={() => {
-                                        if (!window.confirm(`確定要刪除「${t.description}」這筆帳目嗎？此動作無法撤回。`)) {
-                                          return;
-                                        }
-                                        handleDeleteTransaction(t.id);
-                                      }}
-                                      className="p-2 text-slate-400 hover:text-rose-600 bg-white rounded-xl shadow-sm border border-slate-100"
-                                    >
-                                      <Trash2 className="w-4 h-4" />
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-3">
-                  <div className="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100 h-fit">
-                    <div className="text-center">
-                      <h3 className="text-xl font-black text-slate-800 uppercase tracking-widest">資產分布（現值）</h3>
-                      <p className="mt-2 text-sm font-semibold text-slate-400">看現在這些資產值多少</p>
-                    </div>
-                    <div className="h-64">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                          <Pie data={assetDistributionData} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
-                            {assetDistributionData.map((item) => (
-                              <Cell key={item.name} fill={item.color} />
-                            ))}
-                          </Pie>
-                          <Tooltip formatter={(value: number) => `${Math.round(Number(value) || 0).toLocaleString()}`} />
-                        </PieChart>
-                      </ResponsiveContainer>
-                    </div>
-                    <div className="mt-6 space-y-3">
-                      {assetDistributionData.map((item) => {
-                        const percent = assetDistributionTotal > 0 ? ((item.value / assetDistributionTotal) * 100).toFixed(1) : '0.0';
-                        return (
-                          <div key={item.name} className="flex items-center justify-between text-sm font-bold text-slate-600 gap-3">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-                              <span className="truncate">{item.name}</span>
-                            </div>
-                            <span className="whitespace-nowrap">{percent}%</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <DashboardPage
+              summary={summary}
+              selectedChildId={selectedChildId}
+              aiMentorEnabled={settings.aiMentorEnabled}
+              advice={advice}
+              loadingAdvice={loadingAdvice}
+              onRequestAdvice={() => requestAdvice(activeChild.name, summary.transactions)}
+              onAdd={handleAddTransaction}
+              onEdit={setEditingTransaction}
+              onDelete={handleDeleteTransaction}
+            />
           ) : activeTab === 'CALENDAR' ? (
             <div className="space-y-8">
               {calendarStatusError && (
@@ -4867,7 +4550,7 @@ const App: React.FC = () => {
               prices={prices}
               childId={selectedChildId} 
               childName={activeChild.name} 
-              availableBalance={balance} 
+              availableBalance={summary.balance}
               usdTwdReferenceRate={settings.usdTwdReferenceRate}
               usdTwdReferenceUpdatedAt={settings.usdTwdReferenceUpdatedAt}
               onAdd={handleAddInvestment}
@@ -5704,36 +5387,12 @@ const App: React.FC = () => {
       )}
 
       {editingTransaction && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
-          <form onSubmit={handleUpdateTransaction} className="bg-white rounded-[3rem] shadow-2xl p-10 max-w-lg w-full space-y-6">
-            <h2 className="text-2xl font-black text-slate-800 flex items-center gap-3"><Pencil className="text-blue-600" /> 編輯帳目</h2>
-            <div className="grid grid-cols-2 gap-6">
-              <div className="col-span-2">
-                <label className="text-xs font-black text-slate-400 uppercase mb-2 block">收支類型</label>
-                <div className="flex gap-2">
-                  <button type="button" onClick={() => setEditingTransaction({...editingTransaction, type: TransactionType.INCOME})} className={`flex-1 py-3 rounded-xl font-black ${editingTransaction.type === TransactionType.INCOME ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}`}>💰 收入</button>
-                  <button type="button" onClick={() => setEditingTransaction({...editingTransaction, type: TransactionType.EXPENSE})} className={`flex-1 py-3 rounded-xl font-black ${editingTransaction.type === TransactionType.EXPENSE ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-400'}`}>💸 支出</button>
-                </div>
-              </div>
-              <div className="col-span-2">
-                <label className="text-xs font-black text-slate-400 uppercase mb-2 block">項目名稱</label>
-                <input type="text" value={editingTransaction.description} onChange={e => setEditingTransaction({...editingTransaction, description: e.target.value})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-900 focus:outline-none" />
-              </div>
-              <div>
-                <label className="text-xs font-black text-slate-400 uppercase mb-2 block">金額</label>
-                <input type="number" value={editingTransaction.amount || ''} onChange={e => setEditingTransaction({...editingTransaction, amount: e.target.value === '' ? 0 : Number(e.target.value)})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-900 focus:outline-none" />
-              </div>
-              <div>
-                <label className="text-xs font-black text-slate-400 uppercase mb-2 block">日期</label>
-                <input type="date" value={editingTransaction.date} onChange={e => setEditingTransaction({...editingTransaction, date: e.target.value})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-900 focus:outline-none" />
-              </div>
-            </div>
-            <div className="flex gap-4">
-              <button type="button" onClick={() => setEditingTransaction(null)} className="flex-1 py-5 font-black text-slate-400">取消</button>
-              <button type="submit" className="flex-1 bg-gray-900 text-white py-5 rounded-2xl font-black">儲存修改</button>
-            </div>
-          </form>
-        </div>
+        <TransactionEditDialog
+          draft={editingTransaction}
+          onChange={setEditingTransaction}
+          onCancel={() => setEditingTransaction(null)}
+          onSave={() => saveEditing(handleUpdateTransaction)}
+        />
       )}
 
       {editingInvestment && (

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { TransactionType } from '../types';
+import { TransactionType, type Transaction } from '../../types';
 import { PlusCircle } from 'lucide-react';
 
 interface Props {
-  onAdd: (transaction: any) => void;
+  onAdd: (transaction: Transaction) => void;
   childId: string;
 }
 
@@ -41,8 +41,8 @@ const TransactionForm: React.FC<Props> = ({ onAdd, childId }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-11 gap-5">
         <div className="flex flex-col gap-2 lg:col-span-3">
           <label className="text-xs font-black text-slate-400 uppercase ml-1">收支日期</label>
-          <input 
-            type="date" 
+          <input
+            type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
             className="w-full h-14 border-2 border-slate-100 rounded-2xl px-4 bg-slate-50 focus:border-blue-500 focus:outline-none font-bold text-slate-700"
@@ -50,8 +50,8 @@ const TransactionForm: React.FC<Props> = ({ onAdd, childId }) => {
         </div>
         <div className="flex flex-col gap-2 lg:col-span-2">
           <label className="text-xs font-black text-slate-400 uppercase ml-1">交易類型</label>
-          <select 
-            value={type} 
+          <select
+            value={type}
             onChange={(e) => setType(e.target.value as TransactionType)}
             className="w-full h-14 border-2 border-slate-100 rounded-2xl px-4 bg-slate-50 focus:border-blue-500 focus:outline-none font-bold text-slate-700"
           >
@@ -61,8 +61,8 @@ const TransactionForm: React.FC<Props> = ({ onAdd, childId }) => {
         </div>
         <div className="flex flex-col gap-2 lg:col-span-2">
           <label className="text-xs font-black text-slate-400 uppercase ml-1">金額</label>
-          <input 
-            type="number" 
+          <input
+            type="number"
             placeholder="0"
             value={amount}
             onChange={(e) => {
@@ -74,8 +74,8 @@ const TransactionForm: React.FC<Props> = ({ onAdd, childId }) => {
         </div>
         <div className="flex flex-col gap-2 lg:col-span-3">
           <label className="text-xs font-black text-slate-400 uppercase ml-1">項目說明</label>
-          <input 
-            type="text" 
+          <input
+            type="text"
             placeholder="例如：壓歲錢"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -83,7 +83,7 @@ const TransactionForm: React.FC<Props> = ({ onAdd, childId }) => {
           />
         </div>
         <div className="lg:col-span-1 flex items-end">
-          <button 
+          <button
             type="submit"
             className="w-full h-14 bg-blue-600 text-white font-black rounded-2xl hover:bg-blue-700 transition shadow-lg shadow-blue-100 active:scale-95"
           >

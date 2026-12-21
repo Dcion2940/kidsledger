@@ -13,11 +13,11 @@ KidsLedger 是一個家庭共用網站專案，可持續加入家庭工具。新
 
 ## 現有模組與依賴
 
-下表依 2026-12-07 本機 `1a1fe74` 程式盤點；既有功能的線上可用性本輪未重新驗證。
+下表由 2026-12-07 本機 `1a1fe74` 盤點起持續更新；帳務總覽入口已依 2026-12-21 本機抽出結果更新，線上版本未變更。
 
 | 模組 | 現有畫面／程式入口 | API 與資料 | 已存在的依賴 |
 | --- | --- | --- | --- |
-| 收支與帳務總覽 | `App.tsx` 的 `DASHBOARD`、`components/TransactionForm.tsx` | `/api/transactions`、`/api/children`；`transactions`、`children` | 依人物篩選；餘額與資產分布會讀投資資料 |
+| 收支與帳務總覽 | `App.tsx` 的 `DASHBOARD` 接到 `features/dashboard/DashboardPage.tsx`；見[本機驗收](work/dashboard-extraction/VERIFICATION.md) | `/api/transactions`、`/api/children`；`transactions`、`children` | 依人物篩選；餘額與資產分布會讀投資資料 |
 | 股票投資 | `App.tsx` 的 `INVESTMENTS`、`components/InvestmentRecord.tsx`、`utils/investments.ts`；純計算共用`features/investments/portfolio.ts` | 原API保留；`/api/agent/stocks/*`專用查詢與MCP，0026–0027成交稽核／併發版本 | 使用既有人物；[價格同步 Worker（服務授權已修復）](qa/stock-price-sync-auth-release-review.md)；帳務總覽會讀投資結果；Hermes獨立唯讀／記錄憑證，只新增已成交BUY／SELL，並有[受確認的本機記憶](features/hermes-stock-memory.md)；不開舊筆修改、刪除或程式操作，[記錄規格](features/hermes-stock-recording.md)／[驗證狀態](qa/hermes-stock-recording-review.md)／[參數更正](qa/hermes-stock-parameter-teaching-review.md) |
 | 家庭現金 | `App.tsx` 的 `FAMILY_CASH` | `/api/family-cash-records`；`family_cash_records` | 存入／取出、操作人紀錄；不是生活開支帳本 |
 | 家庭行事曆 | `App.tsx` 的 `CALENDAR` | `/api/calendar/*`、`/api/telegram/process-due`；`calendar_*`、`shortcut_ai_drafts` | Google Calendar、Telegram、AI、捷徑、午夜順延 Worker |

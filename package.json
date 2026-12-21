@@ -12,6 +12,7 @@
     "check": "npm run typecheck && npm run build",
     "check:household-functions": "tsc -p tsconfig.household-functions.json",
     "test:household": "node scripts/test-household-ledger.mjs",
+    "test:dashboard": "node scripts/test-dashboard.mjs",
     "build": "vite build",
     "build:pages": "npm run build",
     "build:gh": "VITE_BASE_PATH=/kidsledger/ vite build",
