@@ -21,6 +21,7 @@ Vault path:
 
 ## Family Website and Feature Boundaries
 
+- On `開工`, follow [KidsLedger 開工 routing](docs/development-workflow.md#kidsledger-開工). Use the Secondbrain feature map for the menu, and select today's scope before loading feature details. A recent handoff alone does not select the feature.
 - KidsLedger is one shared family website with multiple feature modules; keep the current repo, Pages project, and existing URLs unless a separate migration is requested
 - Read `docs/feature-map.md` and the affected feature specification before adding a module or moving existing feature code
 - Use `docs/modularization-plan.md` for staged extraction; the target structure is not a claim that legacy code is already separated
@@ -35,7 +36,7 @@ Vault path:
 ## Feature Records in Secondbrain
 
 - Keep one project cockpit at `KidsLedger/專案工作流程.md`
-- Keep the module index at `KidsLedger/功能地圖.md`; create `KidsLedger/功能/<功能名>.md` when a module needs active requirements, decisions, or follow-up
+- Keep the feature index and startup menu at `KidsLedger/功能地圖.md`; create `KidsLedger/功能/<功能名>.md` when a feature or topic needs active requirements, decisions, or follow-up
 - Record purpose, confirmed scope, current status, open decisions, engineering links, verification, and next action; avoid copying source code or whole engineering specs into notes
 - Update the affected feature note and project summary when scope, implementation status, or deployment changes; preserve history by appending dated entries
 - Distinguish planned, implemented, verified, and deployed status; never mark a plan as shipped

@@ -130,7 +130,7 @@ Prerequisites:
 - Node 20 or newer is recommended
 - Wrangler CLI access if you want to run D1 migrations or deploy manually
 
-Create [.env.local](/Users/milo/Downloads/kidsledger/.env.local):
+Create `.env.local` at the repository root:
 
 ```env
 VITE_GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
