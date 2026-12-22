@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Delete, Fingerprint, Lock, ShieldAlert } from 'lucide-react';
 
 interface AppLockOverlayProps {
@@ -32,12 +32,45 @@ const AppLockOverlay: React.FC<AppLockOverlayProps> = ({
   onPasswordSubmit,
   onPasskeySubmit
 }) => {
-  const [isMobileLayout, setIsMobileLayout] = useState(false);
+  const layoutQuery = '(max-width: 640px), (pointer: coarse)';
+  const [isMobileLayout, setIsMobileLayout] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia?.(layoutQuery)?.matches === true
+  );
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+
+  useLayoutEffect(() => {
+    if (!dialogRef.current?.contains(document.activeElement)) {
+      (passwordRef.current ?? titleRef.current)?.focus({ preventScroll: true });
+    }
+  }, [isMobileLayout]);
+
+  useEffect(() => {
+    const containTab = (event: KeyboardEvent) => {
+      const dialog = dialogRef.current;
+      if (event.key !== 'Tab' || !dialog) return;
+
+      const controls = Array.from(dialog.querySelectorAll<HTMLElement>('button, input')).filter(
+        control => control.tabIndex >= 0 && !control.matches(':disabled') &&
+          control.getClientRects().length > 0 && getComputedStyle(control).visibility === 'visible'
+      );
+      const activeIndex = controls.indexOf(document.activeElement as HTMLElement);
+      const last = controls.length - 1;
+      if (activeIndex === -1 || (event.shiftKey ? activeIndex === 0 : activeIndex === last)) {
+        event.preventDefault();
+        (controls[event.shiftKey ? last : 0] ?? titleRef.current)?.focus();
+      }
+    };
+    window.addEventListener('keydown', containTab);
+    return () => window.removeEventListener('keydown', containTab);
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
 
-    const mediaQuery = window.matchMedia('(max-width: 640px), (pointer: coarse)');
+    const mediaQuery = window.matchMedia(layoutQuery);
     const updateLayout = () => setIsMobileLayout(mediaQuery.matches);
 
     updateLayout();
@@ -104,13 +137,13 @@ const AppLockOverlay: React.FC<AppLockOverlayProps> = ({
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
-      <div className="w-full max-w-md rounded-[2rem] border border-white/10 bg-slate-900/95 p-6 shadow-2xl shadow-slate-950/50 sm:p-8">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="w-full max-w-md rounded-[2rem] border border-white/10 bg-slate-900/95 p-6 shadow-2xl shadow-slate-950/50 sm:p-8">
         <div className="mb-6 flex items-center gap-4">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300">
             <Lock className="h-7 w-7" />
           </div>
           <div>
-            <h2 className="text-2xl font-black text-white">{initialVerification?"驗證這台裝置":"KidsLedger 已鎖定"}</h2>
+            <h2 id={titleId} ref={titleRef} tabIndex={-1} className="text-2xl font-black text-white">{initialVerification?"驗證這台裝置":"KidsLedger 已鎖定"}</h2>
             {!isMobileLayout && (
               <p className="mt-1 text-sm font-semibold text-slate-300">
                 {initialVerification?"請輸入網站密碼；成功後這台裝置可記住30天。":`請輸入解鎖密碼繼續使用（閒置設定 ${idleLockMinutes} 分鐘）`}
@@ -194,7 +227,7 @@ const AppLockOverlay: React.FC<AppLockOverlayProps> = ({
               onKeyDown={(event) => event.key === 'Enter' && onPasswordSubmit()}
               placeholder="請輸入密碼"
               className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-4 text-base font-bold text-white placeholder:text-slate-500 focus:border-blue-400 focus:outline-none"
-              autoFocus
+              ref={passwordRef}
             />
             {error ? (
               <div className="mt-3 flex items-start gap-2 rounded-2xl bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-200">

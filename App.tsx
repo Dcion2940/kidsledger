@@ -1,6 +1,6 @@
 import {websiteAuthRequest,WebsiteLoginError,type WebsiteSessionView} from "./features/auth/session";
 import TrustedDevices from "./features/auth/TrustedDevices";
-import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { APP_NAVIGATION, HOUSEHOLD_STAGING_ONLY } from './app/navigation';
 import { HouseholdLedgerBoundary } from './features/household-ledger/Boundary';
 const HouseholdLedgerPage = lazy(() => import('./features/household-ledger/HouseholdLedgerPage'));
@@ -513,6 +513,18 @@ const App: React.FC = () => {
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'success' | 'error'>('idle');
   const [syncError, setSyncError] = useState<string | null>(null);
   const [editingInvestment, setEditingInvestment] = useState<Investment | null>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const investmentEditTitleRef = useRef<HTMLHeadingElement>(null);
+  const lockedUserEmailRef = useRef<string | null>(null);
+  const currentUserEmail = user?.email;
+  useLayoutEffect(() => {
+    const lockedUserEmail = lockedUserEmailRef.current;
+    lockedUserEmailRef.current = isAppLocked ? currentUserEmail ?? null : null;
+    if (!isAppLocked && lockedUserEmail && lockedUserEmail === currentUserEmail) {
+      (investmentEditTitleRef.current ?? mainRef.current)?.focus({ preventScroll: true });
+    }
+  }, [isAppLocked, currentUserEmail]);
+
   const [editingFamilyCashRecord, setEditingFamilyCashRecord] = useState<FamilyCashRecord | null>(null);
   const [childToDelete, setChildToDelete] = useState<Child | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -3419,7 +3431,8 @@ const App: React.FC = () => {
   }
 
   return (
-    <div className="h-screen flex bg-[#f8fafc] overflow-x-hidden" style={activeTab === 'HOUSEHOLD_LEDGER' ? {height: '100dvh'} : undefined}>
+    <>
+    <div inert={isAppLocked} className="h-screen flex bg-[#f8fafc] overflow-x-hidden" style={activeTab === 'HOUSEHOLD_LEDGER' ? {height: '100dvh'} : undefined}>
       <aside className="w-64 h-screen sticky top-0 bg-white border-r border-slate-200 flex-col hidden lg:flex shadow-sm">
         <div className="p-8 flex items-center gap-4">
           <div className="bg-blue-600 p-2.5 rounded-2xl shadow-lg shadow-blue-200">
@@ -3460,7 +3473,7 @@ const App: React.FC = () => {
         </div>
       </aside>
 
-      <main style={activeTab === 'HOUSEHOLD_LEDGER' ? {height: '100%', minWidth: 0} : undefined} className={`flex-1 h-screen overflow-x-hidden ${activeTab === 'HOUSEHOLD_LEDGER' ? 'flex flex-col overflow-y-hidden' : 'overflow-y-auto'}`}>
+      <main ref={mainRef} tabIndex={-1} style={activeTab === 'HOUSEHOLD_LEDGER' ? {height: '100%', minWidth: 0} : undefined} className={`flex-1 h-screen overflow-x-hidden ${activeTab === 'HOUSEHOLD_LEDGER' ? 'flex flex-col overflow-y-hidden' : 'overflow-y-auto'}`}>
         {HOUSEHOLD_STAGING_ONLY && <p className="shrink-0 bg-amber-100 text-amber-900 text-center text-[10px] py-1" role="status">家庭帳本測試站 · 獨立資料</p>}
         <header className={`sticky top-0 shrink-0 bg-white/70 backdrop-blur-xl border-b border-slate-200/50 ${activeTab === 'HOUSEHOLD_LEDGER' ? 'p-1.5' : 'p-4'} z-20`}>
           <div className={activeTab === 'HOUSEHOLD_LEDGER' ? "w-full px-1 md:px-6" : "w-full px-4 md:px-6"}>
@@ -5403,7 +5416,7 @@ const App: React.FC = () => {
           >
             <div className="flex w-full max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[2.5rem] bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-[3rem] [overscroll-behavior:contain]">
             <div className="px-6 pb-4 pt-6 sm:px-10 sm:pb-5 sm:pt-8">
-              <h2 className="flex items-center gap-3 text-2xl font-black text-slate-800"><Pencil className="text-orange-600" /> 編輯成交紀錄</h2>
+              <h2 ref={investmentEditTitleRef} tabIndex={-1} className="flex items-center gap-3 text-2xl font-black text-slate-800"><Pencil className="text-orange-600" /> 編輯成交紀錄</h2>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 sm:px-10 sm:pb-8">
             <div className="grid grid-cols-2 gap-6">
@@ -5607,6 +5620,7 @@ const App: React.FC = () => {
           <TrustedDevices onCurrentRevoked={()=>{setShowLoginDevices(false);clearAppLockSession();setUser(null);}}/>
         </section>
       </div>}
+    </div>
       {isAppLocked && user && (
         <AppLockOverlay
           websiteAuthEnabled={websiteAuthEnabled}
@@ -5624,7 +5638,7 @@ const App: React.FC = () => {
           onPasskeySubmit={unlockWithPasskey}
         />
       )}
-    </div>
+    </>
   );
 };
 
