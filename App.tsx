@@ -1440,9 +1440,11 @@ const App: React.FC = () => {
   };
 
   const applyWebsiteSession = (session: WebsiteSessionView) => {
+    const unlockedAt = session.locked ? undefined : Date.now();
+    if (unlockedAt !== undefined) lastActivityAtRef.current = unlockedAt;
     setWebsiteAuthEnabled(true);setNeedsDeviceVerification(!session.method);
     storageManager.saveCurrentDeviceAppLockPreference(session.user.email,!session.trusted);
-    saveAppLockSession({locked:session.locked,...(!session.locked?{unlockedAt:Date.now(),unlockMethod:session.method||'password'}:{})});
+    saveAppLockSession({locked:session.locked,...(unlockedAt!==undefined?{unlockedAt,unlockMethod:session.method||'password'}:{})});
     setCurrentDeviceRequiresAppUnlock(!session.trusted);
     setIsAppLocked(session.locked);
     setAppUnlockMethod(session.locked?null:(session.method||'password'));
