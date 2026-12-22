@@ -1,6 +1,6 @@
-import {calculatePortfolio, type HoldingSummary, type LotDetail} from '../features/investments/portfolio';
+import {calculatePortfolio, type HoldingSummary, type LotDetail} from './portfolio';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Investment, InvestmentMarket, Price, SupportedCurrency } from '../types';
+import { Investment, InvestmentMarket, Price, SupportedCurrency } from '../../types';
 import { Plus, Wallet, Pencil, PieChart, RefreshCcw, Trash2, X } from 'lucide-react';
 import {
   DEFAULT_US_BROKER,
@@ -12,7 +12,7 @@ import {
   getMarketTradeCurrency,
   getPriceFxRateToTwd,
   normalizeSymbolForMarket
-} from '../utils/investments';
+} from '../../utils/investments';
 
 interface Props {
   investments: Investment[];
@@ -88,7 +88,7 @@ const formatSignedCurrency = (value: number, currency: SupportedCurrency, digits
 
 const getTradePriceDigits = (currency: SupportedCurrency) => (currency === 'USD' ? 3 : 2);
 
-const InvestmentRecord: React.FC<Props> = ({
+const InvestmentsPage: React.FC<Props> = ({
   investments,
   prices,
   childId,
@@ -990,4 +990,4 @@ const InvestmentRecord: React.FC<Props> = ({
   );
 };
 
-export default InvestmentRecord;
+export default InvestmentsPage;

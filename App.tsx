@@ -9,14 +9,12 @@ import { buildDashboardSummary } from './features/dashboard/summary';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { TransactionEditDialog } from './features/dashboard/TransactionEditDialog';
 import { useDashboardInteractions } from './features/dashboard/useDashboardInteractions';
-import InvestmentRecord from './components/InvestmentRecord';
+import InvestmentsPage from './features/investments/InvestmentsPage';
+import { InvestmentEditDialog } from './features/investments/InvestmentEditDialog';
+import { validateInvestmentSequence } from './features/investments/validateInvestmentSequence';
 import AppLockOverlay from './components/AppLockOverlay';
 import { storageManager } from './utils/storage';
 import {
-  DEFAULT_US_BROKER,
-  DEFAULT_US_ORDER_CHANNEL,
-  calculateNetAmountTwd,
-  calculateTradeTotal,
   getInvestmentLookupKey,
   normalizeInvestment,
   normalizePrice
@@ -3217,8 +3215,7 @@ const App: React.FC = () => {
     setEditingFamilyCashRecord(null);
   };
 
-  const handleUpdateInvestment = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleUpdateInvestment = async () => {
     if (!editingInvestment) return;
 
     const validationError = validateInvestmentSequence(
@@ -3268,33 +3265,6 @@ const App: React.FC = () => {
       setSyncStatus('error');
       setSyncError(error instanceof Error ? error.message : '投資刪除同步到 D1 失敗');
     }
-  };
-
-  const validateInvestmentSequence = (allInvestments: Investment[], childId: string): string | null => {
-    const holdings = new Map<string, number>();
-    const childRows = allInvestments
-      .filter((item) => item.childId === childId)
-      .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-
-    for (const item of childRows) {
-      if (!Number.isFinite(item.quantity) || item.quantity <= 0) {
-        return `股票 ${item.symbol} 的股數必須大於 0`;
-      }
-
-      const symbol = item.symbol.toUpperCase();
-      const current = holdings.get(symbol) || 0;
-      if (item.action === 'BUY') {
-        holdings.set(symbol, current + item.quantity);
-        continue;
-      }
-
-      if (current < item.quantity) {
-        return `股票 ${symbol} 在 ${item.date} 嘗試賣出 ${item.quantity} 股，但可用持股僅 ${current} 股`;
-      }
-      holdings.set(symbol, current - item.quantity);
-    }
-
-    return null;
   };
 
   const handleAddInvestment = async (inv: Investment) => {
@@ -4558,7 +4528,7 @@ const App: React.FC = () => {
               </div>
             </div>
           ) : (
-            <InvestmentRecord 
+            <InvestmentsPage
               investments={investments} 
               prices={prices}
               childId={selectedChildId} 
@@ -5409,209 +5379,13 @@ const App: React.FC = () => {
       )}
 
       {editingInvestment && (
-        <div className="fixed inset-0 z-[60] overflow-y-auto bg-slate-900/60 p-3 backdrop-blur-sm sm:p-4">
-          <form
-            onSubmit={handleUpdateInvestment}
-            className="mx-auto flex min-h-full w-full max-w-2xl items-start justify-center py-3 sm:items-center sm:py-4"
-          >
-            <div className="flex w-full max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[2.5rem] bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-[3rem] [overscroll-behavior:contain]">
-            <div className="px-6 pb-4 pt-6 sm:px-10 sm:pb-5 sm:pt-8">
-              <h2 ref={investmentEditTitleRef} tabIndex={-1} className="flex items-center gap-3 text-2xl font-black text-slate-800"><Pencil className="text-orange-600" /> 編輯成交紀錄</h2>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 sm:px-10 sm:pb-8">
-            <div className="grid grid-cols-2 gap-6">
-              <div>
-                <label className="text-xs font-black text-slate-400 uppercase mb-2 block">市場</label>
-                <select value={editingInvestment.market} onChange={e => {
-                  const market = e.target.value as 'TW' | 'US';
-                  const tradeCurrency = market === 'US' ? 'USD' : 'TWD';
-                  const fxRateToTwd = market === 'US'
-                    ? Number(editingInvestment.fxRateToTwd || 0)
-                    : 1;
-                  const totalAmount = calculateTradeTotal({
-                    market,
-                    quantity: editingInvestment.quantity,
-                    price: editingInvestment.price,
-                    action: editingInvestment.action,
-                    feeAmount: Number(editingInvestment.feeAmount || 0),
-                    broker: market === 'US' ? DEFAULT_US_BROKER : '',
-                    orderChannel: market === 'US' ? DEFAULT_US_ORDER_CHANNEL : 'ELECTRONIC'
-                  });
-                  setEditingInvestment({
-                    ...editingInvestment,
-                    market,
-                    broker: market === 'US' ? DEFAULT_US_BROKER : '',
-                    orderChannel: market === 'US' ? DEFAULT_US_ORDER_CHANNEL : 'ELECTRONIC',
-                    tradeCurrency,
-                    settlementCurrency: 'TWD',
-                    feeCurrency: tradeCurrency,
-                    fxRateToTwd,
-                    totalAmount,
-                    netAmountTwd: calculateNetAmountTwd({ market, totalAmount, fxRateToTwd })
-                  });
-                }} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-900 focus:outline-none">
-                  <option value="TW">台股</option>
-                  <option value="US">美股</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-black text-slate-400 uppercase mb-2 block">代碼</label>
-                <input type="text" value={editingInvestment.symbol} onChange={e => setEditingInvestment({...editingInvestment, symbol: e.target.value})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-900 focus:outline-none" />
-              </div>
-              <div>
-                <label className="text-xs font-black text-slate-400 uppercase mb-2 block">動作</label>
-                <select value={editingInvestment.action} onChange={e => {
-                  const action = e.target.value as 'BUY' | 'SELL';
-                  const totalAmount = calculateTradeTotal({
-                    market: editingInvestment.market,
-                    quantity: editingInvestment.quantity,
-                    price: editingInvestment.price,
-                    action,
-                    feeAmount: Number(editingInvestment.feeAmount || 0),
-                    broker: editingInvestment.market === 'US' ? DEFAULT_US_BROKER : '',
-                    orderChannel: editingInvestment.market === 'US' ? DEFAULT_US_ORDER_CHANNEL : 'ELECTRONIC'
-                  });
-                  setEditingInvestment({
-                    ...editingInvestment,
-                    action,
-                    totalAmount,
-                    netAmountTwd: calculateNetAmountTwd({
-                      market: editingInvestment.market,
-                      totalAmount,
-                      fxRateToTwd: editingInvestment.market === 'US' ? editingInvestment.fxRateToTwd : 1
-                    })
-                  });
-                }} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-900 focus:outline-none">
-                  <option value="BUY">買入</option>
-                  <option value="SELL">賣出</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-black text-slate-400 uppercase mb-2 block">股數</label>
-                <input type="number" value={editingInvestment.quantity} onChange={e => {
-                  const q = Number(e.target.value);
-                  const totalAmount = calculateTradeTotal({
-                    market: editingInvestment.market,
-                    quantity: q,
-                    price: editingInvestment.price,
-                    action: editingInvestment.action,
-                    feeAmount: Number(editingInvestment.feeAmount || 0),
-                    broker: editingInvestment.market === 'US' ? DEFAULT_US_BROKER : '',
-                    orderChannel: editingInvestment.market === 'US' ? DEFAULT_US_ORDER_CHANNEL : 'ELECTRONIC'
-                  });
-                  setEditingInvestment({
-                    ...editingInvestment,
-                    quantity: q,
-                    totalAmount,
-                    netAmountTwd: calculateNetAmountTwd({
-                      market: editingInvestment.market,
-                      totalAmount,
-                      fxRateToTwd: editingInvestment.market === 'US' ? editingInvestment.fxRateToTwd : 1
-                    })
-                  });
-                }} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-900 focus:outline-none" />
-              </div>
-              <div>
-                <label className="text-xs font-black text-slate-400 uppercase mb-2 block">單價</label>
-                <input type="number" value={editingInvestment.price} onChange={e => {
-                  const p = Number(e.target.value);
-                  const totalAmount = calculateTradeTotal({
-                    market: editingInvestment.market,
-                    quantity: editingInvestment.quantity,
-                    price: p,
-                    action: editingInvestment.action,
-                    feeAmount: Number(editingInvestment.feeAmount || 0),
-                    broker: editingInvestment.market === 'US' ? DEFAULT_US_BROKER : '',
-                    orderChannel: editingInvestment.market === 'US' ? DEFAULT_US_ORDER_CHANNEL : 'ELECTRONIC'
-                  });
-                  setEditingInvestment({
-                    ...editingInvestment,
-                    price: p,
-                    totalAmount,
-                    netAmountTwd: calculateNetAmountTwd({
-                      market: editingInvestment.market,
-                      totalAmount,
-                      fxRateToTwd: editingInvestment.market === 'US' ? editingInvestment.fxRateToTwd : 1
-                    })
-                  });
-                }} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-900 focus:outline-none" />
-              </div>
-              <div>
-                <label className="text-xs font-black text-slate-400 uppercase mb-2 block">手續費</label>
-                <input type="number" value={editingInvestment.feeAmount || 0} onChange={e => {
-                  const feeAmount = Number(e.target.value);
-                  const totalAmount = calculateTradeTotal({
-                    market: editingInvestment.market,
-                    quantity: editingInvestment.quantity,
-                    price: editingInvestment.price,
-                    action: editingInvestment.action,
-                    feeAmount,
-                    broker: editingInvestment.market === 'US' ? DEFAULT_US_BROKER : '',
-                    orderChannel: editingInvestment.market === 'US' ? DEFAULT_US_ORDER_CHANNEL : 'ELECTRONIC'
-                  });
-                  setEditingInvestment({
-                    ...editingInvestment,
-                    feeAmount,
-                    totalAmount,
-                    netAmountTwd: calculateNetAmountTwd({
-                      market: editingInvestment.market,
-                      totalAmount,
-                      fxRateToTwd: editingInvestment.market === 'US' ? editingInvestment.fxRateToTwd : 1
-                    })
-                  });
-                }} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-900 focus:outline-none" />
-              </div>
-              {editingInvestment.market === 'US' && (
-                <div>
-                  <label className="text-xs font-black text-slate-400 uppercase mb-2 block">匯率</label>
-                  <input type="number" step="0.001" value={editingInvestment.fxRateToTwd || 0} onChange={e => {
-                    const fxRateToTwd = Number(e.target.value);
-                    setEditingInvestment({
-                      ...editingInvestment,
-                      fxRateToTwd,
-                      netAmountTwd: calculateNetAmountTwd({
-                        market: editingInvestment.market,
-                        totalAmount: editingInvestment.totalAmount,
-                        fxRateToTwd
-                      })
-                    });
-                  }} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-900 focus:outline-none" />
-                </div>
-              )}
-              <div className="col-span-2">
-                <label className="text-xs font-black text-slate-400 uppercase mb-2 block">成交總額 (含手續費)</label>
-                <input type="number" value={editingInvestment.totalAmount} onChange={e => {
-                  const totalAmount = Number(e.target.value);
-                  setEditingInvestment({
-                    ...editingInvestment,
-                    totalAmount,
-                    netAmountTwd: calculateNetAmountTwd({
-                      market: editingInvestment.market,
-                      totalAmount,
-                      fxRateToTwd: editingInvestment.market === 'US' ? editingInvestment.fxRateToTwd : 1
-                    })
-                  });
-                }} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-900 focus:outline-none" />
-              </div>
-              <div className="col-span-2">
-                <label className="text-xs font-black text-slate-400 uppercase mb-2 block">台幣成本 / 入帳</label>
-                <input type="number" value={editingInvestment.netAmountTwd || 0} onChange={e => setEditingInvestment({...editingInvestment, netAmountTwd: Number(e.target.value)})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-900 focus:outline-none" />
-              </div>
-              <div className="col-span-2">
-                <label className="text-xs font-black text-slate-400 uppercase mb-2 block">日期</label>
-                <input type="date" value={editingInvestment.date} onChange={e => setEditingInvestment({...editingInvestment, date: e.target.value})} className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-900 focus:outline-none" />
-              </div>
-            </div>
-            </div>
-            <div className="border-t border-slate-100 bg-white px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-10 sm:pb-6">
-            <div className="flex gap-4">
-              <button type="button" onClick={() => setEditingInvestment(null)} className="flex-1 py-5 font-black text-slate-400">取消</button>
-              <button type="submit" className="flex-1 bg-gray-900 text-white py-5 rounded-2xl font-black">儲存修改</button>
-            </div>
-            </div>
-            </div>
-          </form>
-        </div>
+        <InvestmentEditDialog
+          draft={editingInvestment}
+          onChange={setEditingInvestment}
+          onSave={handleUpdateInvestment}
+          onCancel={() => setEditingInvestment(null)}
+          titleRef={investmentEditTitleRef}
+        />
       )}
 
       {showLoginDevices && user && !isAppLocked && <div className="fixed inset-0 z-[115] bg-slate-900/60 flex items-center justify-center p-4">
