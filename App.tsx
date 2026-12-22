@@ -5082,6 +5082,7 @@ const App: React.FC = () => {
 
       {editingInvestment && (
         <InvestmentEditDialog
+          key={editingInvestment.id}
           draft={editingInvestment}
           onChange={changeEdit}
           onSave={saveEdit}
