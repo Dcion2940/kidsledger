@@ -4,5 +4,5 @@
     "lib":["ES2022","WebWorker"], "types":["@cloudflare/workers-types"],
     "strict":true, "skipLibCheck":true, "noEmit":true
   },
-  "include":["functions/api/_middleware.ts","functions/api/auth/**/*.ts","functions/api/agent/**/*.ts","functions/api/verify-app-lock-key.ts","functions/api/app-lock/**/*.ts","functions/api/calendar/connect/start.ts","functions/api/calendar/connect/callback.ts","functions/api/household-ledger/**/*.ts","features/household-ledger/types.ts","features/household-ledger/domain.ts","features/stock-agent/**/*.ts","features/investments/**/*.ts"]
+  "include":["functions/api/_middleware.ts","functions/api/auth/**/*.ts","functions/api/agent/**/*.ts","functions/api/verify-app-lock-key.ts","functions/api/app-lock/**/*.ts","functions/api/calendar/connect/start.ts","functions/api/calendar/connect/callback.ts","functions/api/household-ledger/**/*.ts","features/household-ledger/types.ts","features/household-ledger/domain.ts","features/stock-agent/**/*.ts","features/investments/portfolio.ts"]
 }
