@@ -462,6 +462,12 @@ const App: React.FC = () => {
   const [isRunningCalendarAi, setIsRunningCalendarAi] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [isAppLocked, setIsAppLocked] = useState<boolean>(() => shouldRequireAppUnlock());
+  const appLockedRef = useRef(isAppLocked);
+  const pendingWebsiteLockRef = useRef<Promise<unknown> | null>(null);
+  const updateAppLocked = (locked: boolean) => {
+    appLockedRef.current = locked;
+    setIsAppLocked(locked);
+  };
   const [appUnlockMethod, setAppUnlockMethod] = useState<AppUnlockMethod | null>(() => readAppLockSession().unlockMethod || null);
   const [passkeySessionExpiresAt, setPasskeySessionExpiresAt] = useState<number | null>(() => readAppLockSession().passkeyExpiresAt || null);
   const [currentDeviceRequiresAppUnlock, setCurrentDeviceRequiresAppUnlock] = useState<boolean>(() => {
@@ -1446,7 +1452,7 @@ const App: React.FC = () => {
     storageManager.saveCurrentDeviceAppLockPreference(session.user.email,!session.trusted);
     saveAppLockSession({locked:session.locked,...(unlockedAt!==undefined?{unlockedAt,unlockMethod:session.method||'password'}:{})});
     setCurrentDeviceRequiresAppUnlock(!session.trusted);
-    setIsAppLocked(session.locked);
+    updateAppLocked(session.locked);
     setAppUnlockMethod(session.locked?null:(session.method||'password'));
     setPasskeySessionExpiresAt(null);
     setUser({...session.user,accessToken:'',expiresAt:session.expiresAt});
@@ -1464,7 +1470,7 @@ const App: React.FC = () => {
   };
   useEffect(()=>{void restoreWebsiteSession();},[]);
   useEffect(()=>{
-    const handleLocked=()=>{if(websiteAuthEnabled){setIsAppLocked(true);setAppUnlockMethod(null);saveAppLockSession({locked:true});}};
+    const handleLocked=()=>{if(websiteAuthEnabled){updateAppLocked(true);setAppUnlockMethod(null);saveAppLockSession({locked:true});}};
     window.addEventListener('kidsledger-website-locked',handleLocked);
     return ()=>window.removeEventListener('kidsledger-website-locked',handleLocked);
   },[websiteAuthEnabled]);
@@ -1474,8 +1480,17 @@ const App: React.FC = () => {
   };
 
   const lockApp = () => {
-    if(websiteAuthEnabled)void websiteAuthRequest('lock','POST',{}).catch(()=>{ /* Server also enforces untrusted idle expiry. */ });
-    setIsAppLocked(true);
+    if (appLockedRef.current) return;
+    updateAppLocked(true);
+    if (websiteAuthEnabled) {
+      // Finish locking the old session before either method can rotate it.
+      const pending = websiteAuthRequest('lock', 'POST', {})
+        .catch(() => { /* Server also enforces untrusted idle expiry. */ })
+        .finally(() => {
+          if (pendingWebsiteLockRef.current === pending) pendingWebsiteLockRef.current = null;
+        });
+      pendingWebsiteLockRef.current = pending;
+    }
     setAppUnlockMethod(null);
     setPasskeySessionExpiresAt(null);
     setAppLockError(null);
@@ -1486,7 +1501,7 @@ const App: React.FC = () => {
   const unlockApp = (payload?: { method?: AppUnlockMethod; passkeyToken?: string; passkeyExpiresAt?: number }) => {
     const now = Date.now();
     const trustedPreference = storageManager.ensureTrustedCurrentDevice(user?.email);
-    setIsAppLocked(false);
+    updateAppLocked(false);
     setAppUnlockMethod(payload?.method || 'password');
     setPasskeySessionExpiresAt(payload?.passkeyExpiresAt || null);
     setCurrentDeviceRequiresAppUnlock(trustedPreference.requireAppUnlock);
@@ -1512,6 +1527,7 @@ const App: React.FC = () => {
     try {
       setIsUnlockingApp(true);
       setAppLockError(null);
+      if (pendingWebsiteLockRef.current) await pendingWebsiteLockRef.current;
       const response = await fetch('/api/verify-app-lock-key', {
         method: 'POST',
         headers: {
@@ -1549,6 +1565,7 @@ const App: React.FC = () => {
       setIsUnlockingWithPasskey(true);
       setAppLockError(null);
 
+      if (pendingWebsiteLockRef.current) await pendingWebsiteLockRef.current;
       const optionsResponse = await fetch('/api/app-lock/passkeys/auth/options', {
         method: 'POST'
       });
@@ -1741,7 +1758,7 @@ const App: React.FC = () => {
   useEffect(() => {
     if(!authReady)return;
     if (!user) {
-      setIsAppLocked(false);
+      updateAppLocked(false);
       setAppUnlockMethod(null);
       setPasskeySessionExpiresAt(null);
       setCurrentDeviceRequiresAppUnlock(true);
@@ -1765,7 +1782,7 @@ const App: React.FC = () => {
     }
 
     if (shouldRequireAppUnlock()) {
-      setIsAppLocked(true);
+      updateAppLocked(true);
     }
   }, [user,authReady]);
 
@@ -1812,22 +1829,17 @@ const App: React.FC = () => {
 
     const thresholdMs = normalizeIdleLockMinutes(settings.idleLockMinutes) * 60 * 1000;
     const handleActivity = () => {
-      if (document.hidden || isAppLocked) return;
+      if (document.hidden || appLockedRef.current) return;
       markAppActivity();
     };
 
     const handleVisibilityChange = () => {
-      if (document.hidden) return;
-      if (isAppLocked) return;
+      if (document.hidden || appLockedRef.current) return;
       markAppActivity();
     };
 
     const checkIdle = () => {
-      if (document.hidden && Date.now() - lastActivityAtRef.current >= thresholdMs) {
-        lockApp();
-        return;
-      }
-      if (!isAppLocked && Date.now() - lastActivityAtRef.current >= thresholdMs) {
+      if (!appLockedRef.current && Date.now() - lastActivityAtRef.current >= thresholdMs) {
         lockApp();
       }
     };
@@ -1860,7 +1872,7 @@ const App: React.FC = () => {
     setCurrentDeviceRequiresAppUnlock(requireAppUnlock);
 
     if (!requireAppUnlock) {
-      setIsAppLocked(false);
+      updateAppLocked(false);
       setAppLockError(null);
       setAppLockPassword('');
       setAppUnlockMethod(null);
