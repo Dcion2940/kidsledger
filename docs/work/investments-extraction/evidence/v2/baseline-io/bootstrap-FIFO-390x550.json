@@ -1,0 +1,321 @@
+{
+  "width": 390,
+  "height": 550,
+  "snapshot": {
+    "investments": [
+      {
+        "id": "later-buy",
+        "childId": "a",
+        "date": "2026-12-02",
+        "market": "TW",
+        "symbol": "TEST",
+        "companyName": "later-buy",
+        "quantity": 10,
+        "price": 80,
+        "totalAmount": 802,
+        "action": "BUY",
+        "broker": "",
+        "orderChannel": "ELECTRONIC",
+        "tradeCurrency": "TWD",
+        "settlementCurrency": "TWD",
+        "fxRateToTwd": 1,
+        "feeAmount": 2,
+        "feeCurrency": "TWD",
+        "netAmountTwd": 802
+      },
+      {
+        "id": "older/buy",
+        "childId": "a",
+        "date": "2026-12-01",
+        "market": "TW",
+        "symbol": "TEST",
+        "companyName": "older/buy",
+        "quantity": 10,
+        "price": 100,
+        "totalAmount": 1002,
+        "action": "BUY",
+        "broker": "",
+        "orderChannel": "ELECTRONIC",
+        "tradeCurrency": "TWD",
+        "settlementCurrency": "TWD",
+        "fxRateToTwd": 1,
+        "feeAmount": 2,
+        "feeCurrency": "TWD",
+        "netAmountTwd": 1002
+      }
+    ],
+    "prices": [
+      {
+        "symbol": "TEST",
+        "companyName": "",
+        "market": "TW",
+        "currency": "TWD",
+        "price": 130,
+        "fxRateToTwd": 1,
+        "updatedAt": ""
+      },
+      {
+        "symbol": "USQA",
+        "companyName": "",
+        "market": "US",
+        "currency": "USD",
+        "price": 60,
+        "fxRateToTwd": 32,
+        "updatedAt": ""
+      }
+    ]
+  },
+  "alerts": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/settings",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/app-lock/passkeys",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/settings",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/calendar/status",
+      "body": null,
+      "actor": "qa@example.test"
+    },
+    {
+      "method": "GET",
+      "path": "/api/calendar/members",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/fx/usd-twd",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/fx/usd-twd",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/children",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/children",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/transactions",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/investments",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/family-cash-records",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/transactions",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/investments",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/family-cash-records",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/investments/bulk-upsert",
+      "body": {
+        "items": [
+          {
+            "id": "older/buy",
+            "childId": "a",
+            "date": "2026-12-01",
+            "market": "TW",
+            "symbol": "TEST",
+            "companyName": "older/buy",
+            "quantity": 10,
+            "price": 100,
+            "totalAmount": 1002,
+            "action": "BUY",
+            "broker": "",
+            "orderChannel": "ELECTRONIC",
+            "tradeCurrency": "TWD",
+            "settlementCurrency": "TWD",
+            "fxRateToTwd": 1,
+            "feeAmount": 2,
+            "feeCurrency": "TWD",
+            "netAmountTwd": 1002
+          },
+          {
+            "id": "later-buy",
+            "childId": "a",
+            "date": "2026-12-02",
+            "market": "TW",
+            "symbol": "TEST",
+            "companyName": "later-buy",
+            "quantity": 10,
+            "price": 80,
+            "totalAmount": 802,
+            "action": "BUY",
+            "broker": "",
+            "orderChannel": "ELECTRONIC",
+            "tradeCurrency": "TWD",
+            "settlementCurrency": "TWD",
+            "fxRateToTwd": 1,
+            "feeAmount": 2,
+            "feeCurrency": "TWD",
+            "netAmountTwd": 802
+          }
+        ]
+      },
+      "actor": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/investments/bulk-upsert",
+      "body": {
+        "items": [
+          {
+            "id": "older/buy",
+            "childId": "a",
+            "date": "2026-12-01",
+            "market": "TW",
+            "symbol": "TEST",
+            "companyName": "older/buy",
+            "quantity": 10,
+            "price": 100,
+            "totalAmount": 1002,
+            "action": "BUY",
+            "broker": "",
+            "orderChannel": "ELECTRONIC",
+            "tradeCurrency": "TWD",
+            "settlementCurrency": "TWD",
+            "fxRateToTwd": 1,
+            "feeAmount": 2,
+            "feeCurrency": "TWD",
+            "netAmountTwd": 1002
+          },
+          {
+            "id": "later-buy",
+            "childId": "a",
+            "date": "2026-12-02",
+            "market": "TW",
+            "symbol": "TEST",
+            "companyName": "later-buy",
+            "quantity": 10,
+            "price": 80,
+            "totalAmount": 802,
+            "action": "BUY",
+            "broker": "",
+            "orderChannel": "ELECTRONIC",
+            "tradeCurrency": "TWD",
+            "settlementCurrency": "TWD",
+            "fxRateToTwd": 1,
+            "feeAmount": 2,
+            "feeCurrency": "TWD",
+            "netAmountTwd": 802
+          }
+        ]
+      },
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/prices",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/prices",
+      "body": null,
+      "actor": null
+    }
+  ],
+  "blocked": [],
+  "mockInvestments": [
+    {
+      "id": "later-buy",
+      "childId": "a",
+      "date": "2026-12-02",
+      "market": "TW",
+      "symbol": "TEST",
+      "companyName": "later-buy",
+      "quantity": 10,
+      "price": 80,
+      "totalAmount": 802,
+      "action": "BUY",
+      "broker": "",
+      "orderChannel": "ELECTRONIC",
+      "tradeCurrency": "TWD",
+      "settlementCurrency": "TWD",
+      "fxRateToTwd": 1,
+      "feeAmount": 2,
+      "feeCurrency": "TWD",
+      "netAmountTwd": 802
+    },
+    {
+      "id": "older/buy",
+      "childId": "a",
+      "date": "2026-12-01",
+      "market": "TW",
+      "symbol": "TEST",
+      "companyName": "older/buy",
+      "quantity": 10,
+      "price": 100,
+      "totalAmount": 1002,
+      "action": "BUY",
+      "broker": "",
+      "orderChannel": "ELECTRONIC",
+      "tradeCurrency": "TWD",
+      "settlementCurrency": "TWD",
+      "fxRateToTwd": 1,
+      "feeAmount": 2,
+      "feeCurrency": "TWD",
+      "netAmountTwd": 1002
+    }
+  ],
+  "error": null
+}

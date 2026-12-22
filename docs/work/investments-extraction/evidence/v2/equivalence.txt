@@ -1,0 +1,96 @@
+PASS baseline/final io-FIFO-1440x900.json
+PASS baseline/final empty-FIFO-1440x900.json
+PASS baseline/final bootstrap-FIFO-1440x900.json
+PASS baseline/final bootstrap-failure-FIFO-1440x900.json
+PASS baseline/final read-failure-FIFO-1440x900.json
+PASS baseline/final anonymous-FIFO-1440x900.json
+PASS baseline/page baseline-LOWEST_COST-1440x900.json
+PASS baseline/page baseline-SPECIFIC-1440x900.json
+PASS lock/page lock-FIFO-1440x900.json
+PASS lock/final lock-FIFO-1440x900.json
+PASS 1440x900 before lock
+PASS baseline/final io-FIFO-390x550.json
+PASS baseline/final empty-FIFO-390x550.json
+FAIL baseline/final bootstrap-FIFO-390x550.json: write order
++ actual - expected
+... Skipped lines
+
+  [
+    {
+      actor: null,
+      body: {
+        items: [
+...
+    },
++   {
++     actor: null,
++     body: {
++       items: [
++         {
++           action: 'BUY',
++           broker: '',
++           childId: 'a',
++           companyName: 'older/buy',
++           date: '2026-12-01',
++           feeAmount: 2,
++           feeCurrency: 'TWD',
++           fxRateToTwd: 1,
++           id: 'older/buy',
++           market: 'TW',
++           netAmountTwd: 1002,
++           orderChannel: 'ELECTRONIC',
++           price: 100,
++           quantity: 10,
++           settlementCurrency: 'TWD',
++           symbol: 'TEST',
++           totalAmount: 1002,
++           tradeCurrency: 'TWD'
++         },
++         {
++           action: 'BUY',
++           broker: '',
++           childId: 'a',
++           companyName: 'later-buy',
++           date: '2026-12-02',
++           feeAmount: 2,
++           feeCurrency: 'TWD',
++           fxRateToTwd: 1,
++           id: 'later-buy',
++           market: 'TW',
++           netAmountTwd: 802,
++           orderChannel: 'ELECTRONIC',
++           price: 80,
++           quantity: 10,
++           settlementCurrency: 'TWD',
++           symbol: 'TEST',
++           totalAmount: 802,
++           tradeCurrency: 'TWD'
++         }
++       ]
++     },
++     method: 'POST',
++     path: '/api/investments/bulk-upsert'
++   }
+  ]
+
+PASS baseline/final bootstrap-failure-FIFO-390x550.json
+PASS baseline/final read-failure-FIFO-390x550.json
+FAIL baseline/final anonymous-FIFO-390x550.json: read payloads and counts
++ actual - expected
+
+  [
+    '{"method":"GET","path":"/api/auth/session","body":null,"actor":null}',
+    '{"method":"GET","path":"/api/children","body":null,"actor":null}',
+    '{"method":"GET","path":"/api/family-cash-records","body":null,"actor":null}',
+    '{"method":"GET","path":"/api/fx/usd-twd","body":null,"actor":null}',
+    '{"method":"GET","path":"/api/investments","body":null,"actor":null}',
+-   '{"method":"GET","path":"/api/prices","body":null,"actor":null}',
+    '{"method":"GET","path":"/api/settings","body":null,"actor":null}',
+    '{"method":"GET","path":"/api/transactions","body":null,"actor":null}'
+  ]
+
+PASS baseline/page baseline-LOWEST_COST-390x550.json
+PASS baseline/page baseline-SPECIFIC-390x550.json
+PASS lock/page lock-FIFO-390x550.json
+PASS lock/final lock-FIFO-390x550.json
+PASS 390x550 before lock

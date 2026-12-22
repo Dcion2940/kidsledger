@@ -1,0 +1,623 @@
+{
+  "width": 1440,
+  "height": 900,
+  "dashboard": "合成甲\n合成乙\n合成空\n雲端同步正常\n\n可用餘額\n\n$5,884\n\n累積收入\n\n$10,000\n\n累積支出\n\n$0\n\n股票總市值\n\n$5,660\n記一筆新帳目\n收支日期\n交易類型\n💰 收入\n💸 支出\n金額\n項目說明\n記帳\n帳目流水歷史\n\nQA-income\n\n2026-12-01 • 一般\n\n+$10,000\n資產分布（現值）\n\n看現在這些資產值多少\n\n可用餘額\n51.0%\n股市中資金\n49.0%",
+  "excel": {
+    "Children": [
+      [
+        "ID",
+        "Name",
+        "Avatar",
+        "Role",
+        "AvatarSeed"
+      ],
+      [
+        "a",
+        "合成甲",
+        "data:,",
+        "CHILD",
+        "合成甲"
+      ],
+      [
+        "b",
+        "合成乙",
+        "data:,",
+        "CHILD",
+        "合成乙"
+      ],
+      [
+        "empty",
+        "合成空",
+        "data:,",
+        "CHILD",
+        "合成空"
+      ]
+    ],
+    "Transactions": [
+      [
+        "ID",
+        "ChildId",
+        "Date",
+        "Type",
+        "Category",
+        "Amount",
+        "Description"
+      ],
+      [
+        "seed",
+        "a",
+        "2026-12-01",
+        "INCOME",
+        "一般",
+        10000,
+        "QA-income"
+      ]
+    ],
+    "Investments": [
+      [
+        "ID",
+        "ChildId",
+        "Date",
+        "Symbol",
+        "CompanyName",
+        "Quantity",
+        "Price",
+        "TotalAmount",
+        "Action",
+        "SellStrategy",
+        "SellAllocations"
+      ],
+      [
+        "older/buy",
+        "a",
+        "2026-12-01",
+        "TEST",
+        "older/buy",
+        10,
+        100,
+        1002,
+        "BUY",
+        "",
+        ""
+      ],
+      [
+        "later-buy",
+        "a",
+        "2026-12-02",
+        "TEST",
+        "later-buy",
+        10,
+        80,
+        802,
+        "BUY",
+        "",
+        ""
+      ],
+      [
+        "partial-sell",
+        "a",
+        "2026-12-02",
+        "TEST",
+        "partial-sell",
+        6,
+        120,
+        718,
+        "SELL",
+        "LOWEST_COST",
+        ""
+      ],
+      [
+        "us-buy",
+        "a",
+        "2026-12-01",
+        "USQA",
+        "us-buy",
+        2,
+        50,
+        101,
+        "BUY",
+        "",
+        ""
+      ],
+      [
+        "b-buy",
+        "b",
+        "2026-12-01",
+        "TEST",
+        "b-buy",
+        10,
+        100,
+        1002,
+        "BUY",
+        "",
+        ""
+      ],
+      [
+        "missing",
+        "a",
+        "2026-12-01",
+        "NOQUOTE",
+        "missing",
+        1,
+        10,
+        12,
+        "BUY",
+        "",
+        ""
+      ]
+    ],
+    "Prices": [
+      [
+        "Symbol",
+        "CompanyName",
+        "Price",
+        "UpdatedAt"
+      ],
+      [
+        "TEST",
+        "",
+        130,
+        ""
+      ],
+      [
+        "USQA",
+        "",
+        60,
+        ""
+      ]
+    ],
+    "FamilyCash": [
+      [
+        "ID",
+        "Date",
+        "Type",
+        "Amount",
+        "ActorName",
+        "ActorEmail"
+      ]
+    ]
+  },
+  "aHoldings": [
+    "USQA\n\nus-buy\n\n美股\n\n\t2 股\tUSD 50.500\t3,030\tUSD 60.000\t3,840\t+795\n\n+USD 18.52\n\n\t+26.23%\t\n查看明細\n快速賣出",
+    "TEST\n\nolder/buy\n\n台股\n\n\t14 股\t94.49\t1,323\t130.00\t1,820\t+488\t+36.91%\t\n查看明細\n快速賣出",
+    "NOQUOTE\n\nmissing\n\n美股\n\n\t1 股\tUSD 12.000\t0\t-\t-\t-\t-\t\n查看明細\n快速賣出"
+  ],
+  "profit": "已實現損益（台幣）\n\n+237\n\n美股原幣：+USD 0.00",
+  "lots": [
+    "TEST\n\nolder/buy\n\n\t10 股\t100.00\t1,002\t130.00\t1,300\t+292\t+29.14%\t\n指定賣出",
+    "TEST\n\nlater-buy\n\n\t4 股\t80.00\t321\t130.00\t520\t+196\t+61.16%\t\n指定賣出"
+  ],
+  "holdings乙": [
+    "TEST\n\nb-buy\n\n台股\n\n\t10 股\t100.20\t1,002\t130.00\t1,300\t+292\t+29.14%\t\n查看明細\n快速賣出"
+  ],
+  "holdings空": [
+    "尚無持倉（或尚未有買入紀錄）"
+  ],
+  "holdings甲": [
+    "USQA\n\nus-buy\n\n美股\n\n\t2 股\tUSD 50.500\t3,030\tUSD 60.000\t3,840\t+795\n\n+USD 18.52\n\n\t+26.23%\t\n查看明細\n快速賣出",
+    "TEST\n\nolder/buy\n\n台股\n\n\t14 股\t94.49\t1,323\t130.00\t1,820\t+488\t+36.91%\t\n查看明細\n快速賣出",
+    "NOQUOTE\n\nmissing\n\n美股\n\n\t1 股\tUSD 12.000\t0\t-\t-\t-\t-\t\n查看明細\n快速賣出"
+  ],
+  "history": [
+    "2026-12-02\t\n\nTEST\n\npartial-sell\n\n台股\n\n\t賣出\t\n\n6 股\n\n120.00\n\n\t+718\t+718\t",
+    "2026-12-02\t\n\nTEST\n\nlater-buy\n\n台股\n\n\t買入\t\n\n10 股\n\n80.00\n\n\t-802\t-802\t",
+    "2026-12-01\t\n\nUSQA\n\nus-buy\n\n美股\n\n\t買入\t\n\n2 股\n\nUSD 50.000\n\n\t-USD 101.00\t-3,030\n\n匯率 30.000\n\n\t",
+    "2026-12-01\t\n\nTEST\n\nolder/buy\n\n台股\n\n\t買入\t\n\n10 股\n\n100.00\n\n\t-1,002\t-1,002\t",
+    "2026-12-01\t\n\nNOQUOTE\n\nmissing\n\n美股\n\n\t買入\t\n\n1 股\n\nUSD 10.000\n\n\t-USD 12.00\t-0\n\n匯率 0.000\n\n\t"
+  ],
+  "editForm": [
+    [
+      "text",
+      "TEST"
+    ],
+    [
+      "number",
+      "11"
+    ],
+    [
+      "number",
+      "100"
+    ],
+    [
+      "number",
+      "2"
+    ],
+    [
+      "number",
+      "1102"
+    ],
+    [
+      "number",
+      "1102"
+    ],
+    [
+      "date",
+      "2026-12-01"
+    ]
+  ],
+  "saveLayout": {
+    "top": 767,
+    "bottom": 831,
+    "viewportHeight": 900,
+    "formBodyScrolls": true
+  },
+  "saved": {
+    "investments": [
+      {
+        "id": "older/buy",
+        "childId": "a",
+        "date": "2026-12-01",
+        "market": "TW",
+        "symbol": "TEST",
+        "companyName": "older/buy",
+        "quantity": 11,
+        "price": 100,
+        "totalAmount": 1102,
+        "action": "BUY",
+        "broker": "",
+        "orderChannel": "ELECTRONIC",
+        "tradeCurrency": "TWD",
+        "settlementCurrency": "TWD",
+        "fxRateToTwd": 1,
+        "feeAmount": 2,
+        "feeCurrency": "TWD",
+        "netAmountTwd": 1102
+      },
+      {
+        "id": "later-buy",
+        "childId": "a",
+        "date": "2026-12-02",
+        "market": "TW",
+        "symbol": "TEST",
+        "companyName": "later-buy",
+        "quantity": 10,
+        "price": 80,
+        "totalAmount": 802,
+        "action": "BUY",
+        "broker": "",
+        "orderChannel": "ELECTRONIC",
+        "tradeCurrency": "TWD",
+        "settlementCurrency": "TWD",
+        "fxRateToTwd": 1,
+        "feeAmount": 2,
+        "feeCurrency": "TWD",
+        "netAmountTwd": 802
+      },
+      {
+        "id": "partial-sell",
+        "childId": "a",
+        "date": "2026-12-02",
+        "market": "TW",
+        "symbol": "TEST",
+        "companyName": "partial-sell",
+        "quantity": 6,
+        "price": 120,
+        "totalAmount": 718,
+        "action": "SELL",
+        "broker": "",
+        "orderChannel": "ELECTRONIC",
+        "tradeCurrency": "TWD",
+        "settlementCurrency": "TWD",
+        "fxRateToTwd": 1,
+        "feeAmount": 2,
+        "feeCurrency": "TWD",
+        "netAmountTwd": 718,
+        "sellStrategy": "LOWEST_COST"
+      },
+      {
+        "id": "us-buy",
+        "childId": "a",
+        "date": "2026-12-01",
+        "market": "US",
+        "symbol": "USQA",
+        "companyName": "us-buy",
+        "quantity": 2,
+        "price": 50,
+        "totalAmount": 101,
+        "action": "BUY",
+        "broker": "",
+        "orderChannel": "ELECTRONIC",
+        "tradeCurrency": "USD",
+        "settlementCurrency": "TWD",
+        "fxRateToTwd": 30,
+        "feeAmount": 1,
+        "feeCurrency": "USD",
+        "netAmountTwd": 3030
+      },
+      {
+        "id": "b-buy",
+        "childId": "b",
+        "date": "2026-12-01",
+        "market": "TW",
+        "symbol": "TEST",
+        "companyName": "b-buy",
+        "quantity": 10,
+        "price": 100,
+        "totalAmount": 1002,
+        "action": "BUY",
+        "broker": "",
+        "orderChannel": "ELECTRONIC",
+        "tradeCurrency": "TWD",
+        "settlementCurrency": "TWD",
+        "fxRateToTwd": 1,
+        "feeAmount": 2,
+        "feeCurrency": "TWD",
+        "netAmountTwd": 1002
+      },
+      {
+        "id": "missing",
+        "childId": "a",
+        "date": "2026-12-01",
+        "market": "US",
+        "symbol": "NOQUOTE",
+        "companyName": "missing",
+        "quantity": 1,
+        "price": 10,
+        "totalAmount": 12,
+        "action": "BUY",
+        "broker": "",
+        "orderChannel": "ELECTRONIC",
+        "tradeCurrency": "USD",
+        "settlementCurrency": "TWD",
+        "fxRateToTwd": 0,
+        "feeAmount": 2,
+        "feeCurrency": "USD",
+        "netAmountTwd": 0
+      }
+    ],
+    "prices": [
+      {
+        "symbol": "TEST",
+        "companyName": "",
+        "market": "TW",
+        "currency": "TWD",
+        "price": 130,
+        "fxRateToTwd": 1,
+        "updatedAt": ""
+      },
+      {
+        "symbol": "USQA",
+        "companyName": "",
+        "market": "US",
+        "currency": "USD",
+        "price": 60,
+        "fxRateToTwd": 32,
+        "updatedAt": ""
+      }
+    ]
+  },
+  "alerts": [
+    "股票 TEST 的股數必須大於 0"
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/settings",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/fx/usd-twd",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/app-lock/passkeys",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/settings",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/calendar/status",
+      "body": null,
+      "actor": "qa@example.test"
+    },
+    {
+      "method": "GET",
+      "path": "/api/calendar/members",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/children",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/fx/usd-twd",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/transactions",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/investments",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/family-cash-records",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/children",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/prices",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/transactions",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/investments",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/family-cash-records",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/prices",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "PUT",
+      "path": "/api/investments/older%2Fbuy",
+      "body": {
+        "id": "older/buy",
+        "childId": "a",
+        "date": "2026-12-01",
+        "market": "TW",
+        "symbol": "TEST",
+        "companyName": "older/buy",
+        "quantity": 11,
+        "price": 100,
+        "totalAmount": 1102,
+        "action": "BUY",
+        "broker": "",
+        "orderChannel": "ELECTRONIC",
+        "tradeCurrency": "TWD",
+        "settlementCurrency": "TWD",
+        "fxRateToTwd": 1,
+        "feeAmount": 2,
+        "feeCurrency": "TWD",
+        "netAmountTwd": 1102
+      },
+      "actor": null
+    }
+  ],
+  "blocked": [],
+  "mockInvestments": [
+    {
+      "id": "older/buy",
+      "childId": "a",
+      "date": "2026-12-01",
+      "market": "TW",
+      "symbol": "TEST",
+      "companyName": "older/buy",
+      "quantity": 11,
+      "price": 100,
+      "totalAmount": 1102,
+      "action": "BUY",
+      "broker": "",
+      "orderChannel": "ELECTRONIC",
+      "tradeCurrency": "TWD",
+      "settlementCurrency": "TWD",
+      "fxRateToTwd": 1,
+      "feeAmount": 2,
+      "feeCurrency": "TWD",
+      "netAmountTwd": 1102
+    },
+    {
+      "id": "later-buy",
+      "date": "2026-12-02",
+      "childId": "a",
+      "market": "TW",
+      "symbol": "TEST",
+      "companyName": "later-buy",
+      "action": "BUY",
+      "quantity": 10,
+      "price": 80,
+      "feeAmount": 2,
+      "totalAmount": 802,
+      "netAmountTwd": 802
+    },
+    {
+      "id": "partial-sell",
+      "date": "2026-12-02",
+      "childId": "a",
+      "market": "TW",
+      "symbol": "TEST",
+      "companyName": "partial-sell",
+      "action": "SELL",
+      "quantity": 6,
+      "price": 120,
+      "feeAmount": 2,
+      "totalAmount": 718,
+      "netAmountTwd": 718,
+      "sellStrategy": "LOWEST_COST"
+    },
+    {
+      "id": "us-buy",
+      "date": "2026-12-01",
+      "childId": "a",
+      "market": "US",
+      "symbol": "USQA",
+      "companyName": "us-buy",
+      "action": "BUY",
+      "quantity": 2,
+      "price": 50,
+      "feeAmount": 1,
+      "totalAmount": 101,
+      "netAmountTwd": 3030,
+      "fxRateToTwd": 30
+    },
+    {
+      "id": "b-buy",
+      "date": "2026-12-01",
+      "childId": "b",
+      "market": "TW",
+      "symbol": "TEST",
+      "companyName": "b-buy",
+      "action": "BUY",
+      "quantity": 10,
+      "price": 100,
+      "feeAmount": 2,
+      "totalAmount": 1002,
+      "netAmountTwd": 1002
+    },
+    {
+      "id": "missing",
+      "date": "2026-12-01",
+      "childId": "a",
+      "market": "US",
+      "symbol": "NOQUOTE",
+      "companyName": "missing",
+      "action": "BUY",
+      "quantity": 1,
+      "price": 10,
+      "feeAmount": 2,
+      "totalAmount": 12,
+      "netAmountTwd": 0
+    }
+  ],
+  "error": null
+}

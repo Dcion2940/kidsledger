@@ -1,0 +1,58 @@
+{
+  "width": 1440,
+  "height": 900,
+  "alerts": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/settings",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/fx/usd-twd",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/children",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/transactions",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/investments",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/family-cash-records",
+      "body": null,
+      "actor": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/prices",
+      "body": null,
+      "actor": null
+    }
+  ],
+  "blocked": [],
+  "mockInvestments": [],
+  "error": null
+}

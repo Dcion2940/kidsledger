@@ -1,0 +1,24 @@
+PASS 1440×900: GET /api/investments → POST /api/investments/bulk-upsert → GET /api/prices → GET /api/investments → GET /api/prices; 4 price cache writes
+PASS 390×550: GET /api/investments → POST /api/investments/bulk-upsert → GET /api/prices → GET /api/investments → GET /api/prices; 4 price cache writes
+PASS 1440×900: GET /api/investments → GET /api/investments → POST /api/investments/bulk-upsert → POST /api/investments/bulk-upsert → GET /api/prices → GET /api/prices; 4 price cache writes
+PASS 390×550: GET /api/investments → GET /api/investments → POST /api/investments/bulk-upsert → POST /api/investments/bulk-upsert → GET /api/prices → GET /api/prices; 4 price cache writes
+PASS 1440×900: GET /api/investments → GET /api/prices; 2 price cache writes
+PASS 390×550: GET /api/investments → GET /api/prices; 2 price cache writes
+PASS io-FIFO-1440x900.json
+PASS io-FIFO-390x550.json
+PASS empty-FIFO-1440x900.json
+PASS empty-FIFO-390x550.json
+PASS bootstrap-failure-FIFO-1440x900.json
+PASS bootstrap-failure-FIFO-390x550.json
+PASS read-failure-FIFO-1440x900.json
+PASS read-failure-FIFO-390x550.json
+PASS baseline-FIFO-1440x900.json
+PASS baseline-FIFO-390x550.json
+PASS baseline-LOWEST_COST-1440x900.json
+PASS baseline-LOWEST_COST-390x550.json
+PASS baseline-SPECIFIC-1440x900.json
+PASS baseline-SPECIFIC-390x550.json
+PASS lock-FIFO-1440x900.json
+PASS lock-FIFO-390x550.json
+PASS household-FIFO-1440x900.json
+PASS household-FIFO-390x550.json

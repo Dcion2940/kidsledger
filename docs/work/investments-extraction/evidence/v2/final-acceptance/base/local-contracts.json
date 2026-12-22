@@ -1,0 +1,408 @@
+{
+  "replay": [
+    {
+      "method": "PUT",
+      "path": "/api/investments/older%2Fbuy",
+      "status": 200,
+      "json": {
+        "ok": true
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/investments/partial-sell",
+      "status": 200,
+      "json": {
+        "ok": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/prices/ensure",
+      "status": 200,
+      "json": {
+        "ok": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/investments",
+      "status": 200,
+      "json": {
+        "ok": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/investments",
+      "status": 200,
+      "json": {
+        "ok": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/investments",
+      "status": 200,
+      "json": {
+        "ok": true
+      }
+    }
+  ],
+  "checks": [
+    {
+      "allowed": {
+        "method": "GET",
+        "path": "/api/investments",
+        "status": 200,
+        "data": {
+          "investments": [
+            {
+              "id": "1797899332160",
+              "childId": "a",
+              "date": "2026-12-07",
+              "market": "TW",
+              "symbol": "TEST",
+              "companyName": "SALE",
+              "quantity": 13,
+              "price": 40,
+              "totalAmount": 519,
+              "broker": "",
+              "orderChannel": "ELECTRONIC",
+              "tradeCurrency": "TWD",
+              "settlementCurrency": "TWD",
+              "fxRateToTwd": 1,
+              "feeAmount": 1,
+              "feeCurrency": "TWD",
+              "netAmountTwd": 519,
+              "action": "SELL",
+              "sellStrategy": "FIFO"
+            },
+            {
+              "id": "1797899331999",
+              "childId": "a",
+              "date": "2026-12-05",
+              "market": "US",
+              "symbol": "FAILQA",
+              "companyName": "NEW-US",
+              "quantity": 2,
+              "price": 40,
+              "totalAmount": 81,
+              "broker": "玉山證券",
+              "orderChannel": "ELECTRONIC",
+              "tradeCurrency": "USD",
+              "settlementCurrency": "TWD",
+              "fxRateToTwd": 31.2,
+              "feeAmount": 1,
+              "feeCurrency": "USD",
+              "netAmountTwd": 2527.2,
+              "action": "BUY"
+            },
+            {
+              "id": "1797899331895",
+              "childId": "a",
+              "date": "2026-12-04",
+              "market": "TW",
+              "symbol": "NEWQA",
+              "companyName": "NEW-TW",
+              "quantity": 2,
+              "price": 40,
+              "totalAmount": 81,
+              "broker": "",
+              "orderChannel": "ELECTRONIC",
+              "tradeCurrency": "TWD",
+              "settlementCurrency": "TWD",
+              "fxRateToTwd": 1,
+              "feeAmount": 1,
+              "feeCurrency": "TWD",
+              "netAmountTwd": 81,
+              "action": "BUY"
+            },
+            {
+              "id": "later-buy",
+              "childId": "a",
+              "date": "2026-12-02",
+              "market": "TW",
+              "symbol": "TEST",
+              "companyName": "later-buy",
+              "quantity": 10,
+              "price": 80,
+              "totalAmount": 802,
+              "broker": "",
+              "orderChannel": "ELECTRONIC",
+              "tradeCurrency": "TWD",
+              "settlementCurrency": "TWD",
+              "fxRateToTwd": 0,
+              "feeAmount": 2,
+              "feeCurrency": "TWD",
+              "netAmountTwd": 802,
+              "action": "BUY"
+            },
+            {
+              "id": "us-buy",
+              "childId": "a",
+              "date": "2026-12-01",
+              "market": "US",
+              "symbol": "USQA",
+              "companyName": "us-buy",
+              "quantity": 2,
+              "price": 50,
+              "totalAmount": 101,
+              "broker": "",
+              "orderChannel": "ELECTRONIC",
+              "tradeCurrency": "TWD",
+              "settlementCurrency": "TWD",
+              "fxRateToTwd": 30,
+              "feeAmount": 1,
+              "feeCurrency": "TWD",
+              "netAmountTwd": 3030,
+              "action": "BUY"
+            },
+            {
+              "id": "older/buy",
+              "childId": "a",
+              "date": "2026-12-01",
+              "market": "TW",
+              "symbol": "TEST",
+              "companyName": "older/buy",
+              "quantity": 11,
+              "price": 100,
+              "totalAmount": 1102,
+              "broker": "",
+              "orderChannel": "ELECTRONIC",
+              "tradeCurrency": "TWD",
+              "settlementCurrency": "TWD",
+              "fxRateToTwd": 1,
+              "feeAmount": 2,
+              "feeCurrency": "TWD",
+              "netAmountTwd": 1102,
+              "action": "BUY"
+            },
+            {
+              "id": "missing",
+              "childId": "a",
+              "date": "2026-12-01",
+              "market": "US",
+              "symbol": "NOQUOTE",
+              "companyName": "missing",
+              "quantity": 1,
+              "price": 10,
+              "totalAmount": 12,
+              "broker": "",
+              "orderChannel": "ELECTRONIC",
+              "tradeCurrency": "TWD",
+              "settlementCurrency": "TWD",
+              "fxRateToTwd": 1,
+              "feeAmount": 0,
+              "feeCurrency": "TWD",
+              "netAmountTwd": 0,
+              "action": "BUY"
+            },
+            {
+              "id": "b-buy",
+              "childId": "b",
+              "date": "2026-12-01",
+              "market": "TW",
+              "symbol": "TEST",
+              "companyName": "b-buy",
+              "quantity": 10,
+              "price": 100,
+              "totalAmount": 1002,
+              "broker": "",
+              "orderChannel": "ELECTRONIC",
+              "tradeCurrency": "TWD",
+              "settlementCurrency": "TWD",
+              "fxRateToTwd": 0,
+              "feeAmount": 2,
+              "feeCurrency": "TWD",
+              "netAmountTwd": 1002,
+              "action": "BUY"
+            }
+          ]
+        }
+      },
+      "denied": [
+        {
+          "method": "GET",
+          "path": "/api/investments",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/investments",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/investments",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/investments",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/investments",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        }
+      ]
+    },
+    {
+      "allowed": {
+        "method": "GET",
+        "path": "/api/prices",
+        "status": 200,
+        "data": {
+          "prices": [
+            {
+              "symbol": "NEWQA",
+              "companyName": "NEW-TW",
+              "market": "TW",
+              "currency": "TWD",
+              "price": 0,
+              "fxRateToTwd": 1,
+              "updatedAt": ""
+            }
+          ]
+        }
+      },
+      "denied": [
+        {
+          "method": "GET",
+          "path": "/api/prices",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/prices",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/prices",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/prices",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/prices",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        }
+      ]
+    },
+    {
+      "allowed": {
+        "method": "GET",
+        "path": "/api/settings",
+        "status": 200,
+        "data": {
+          "settings": {
+            "aiMentorEnabled": true,
+            "aiApiLink": "",
+            "idleLockMinutes": 10,
+            "telegramChatId": "",
+            "telegramNotifyOnCreate": false,
+            "telegramNotifyOnStart": false,
+            "telegramBotTokenConfigured": false,
+            "usdTwdReferenceRate": 0,
+            "usdTwdReferenceUpdatedAt": "",
+            "usdTwdReferenceSource": ""
+          }
+        }
+      },
+      "denied": [
+        {
+          "method": "GET",
+          "path": "/api/settings",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/settings",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/settings",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/api/settings",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/settings",
+          "status": 401,
+          "data": {
+            "ok": false,
+            "error": "網站登入已過期，請重新登入一次"
+          }
+        }
+      ]
+    }
+  ]
+}

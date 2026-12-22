@@ -1,0 +1,847 @@
+--- a/App.tsx
++++ b/App.tsx
+@@ -4,21 +4,16 @@
+ import { APP_NAVIGATION, HOUSEHOLD_STAGING_ONLY } from './app/navigation';
+ import { HouseholdLedgerBoundary } from './features/household-ledger/Boundary';
+ const HouseholdLedgerPage = lazy(() => import('./features/household-ledger/HouseholdLedgerPage'));
+-import { Transaction, Investment, Child, UserProfile, TransactionType, AppSettings, Price, FamilyCashRecord, FamilyCashType, CalendarConnectionStatus, CalendarMember, GoogleCalendarOption, CalendarEventSummary, CalendarEventDraft } from './types';
++import { Transaction, Child, UserProfile, TransactionType, AppSettings, FamilyCashRecord, FamilyCashType, CalendarConnectionStatus, CalendarMember, GoogleCalendarOption, CalendarEventSummary, CalendarEventDraft } from './types';
+ import { buildDashboardSummary } from './features/dashboard/summary';
+ import { DashboardPage } from './features/dashboard/DashboardPage';
+ import { TransactionEditDialog } from './features/dashboard/TransactionEditDialog';
+ import { useDashboardInteractions } from './features/dashboard/useDashboardInteractions';
+ import InvestmentsPage from './features/investments/InvestmentsPage';
+ import { InvestmentEditDialog } from './features/investments/InvestmentEditDialog';
+-import { validateInvestmentSequence } from './features/investments/validateInvestmentSequence';
++import { useInvestments } from './features/investments/browser/useInvestments';
+ import AppLockOverlay from './components/AppLockOverlay';
+ import { storageManager } from './utils/storage';
+-import {
+-  getInvestmentLookupKey,
+-  normalizeInvestment,
+-  normalizePrice
+-} from './utils/investments';
+ import { 
+   Wallet, 
+   BarChart3, 
+@@ -342,29 +337,9 @@
+   }
+ };
+ 
+-const getSavedPrices = (): Price[] => {
+-  try {
+-    return (JSON.parse(localStorage.getItem('prices') || '[]') as any[])
+-      .map(normalizePrice)
+-      .filter((item) => item.symbol);
+-  } catch {
+-    return [];
+-  }
+-};
+-
+ const getSavedTransactions = (): Transaction[] => {
+   try {
+     return JSON.parse(localStorage.getItem('transactions') || '[]');
+-  } catch {
+-    return [];
+-  }
+-};
+-
+-const getSavedInvestments = (): Investment[] => {
+-  try {
+-    return (JSON.parse(localStorage.getItem('investments') || '[]') as any[])
+-      .map(normalizeInvestment)
+-      .filter((item) => item.id);
+   } catch {
+     return [];
+   }
+@@ -442,19 +417,14 @@
+   const [children, setChildren] = useState<Child[]>([]);
+   const [selectedChildId, setSelectedChildId] = useState('');
+   const [transactions, setTransactions] = useState<Transaction[]>([]);
+-  const [investments, setInvestments] = useState<Investment[]>([]);
+   const [familyCashRecords, setFamilyCashRecords] = useState<FamilyCashRecord[]>([]);
+-  const [prices, setPrices] = useState<Price[]>([]);
+   const {
+     advice, loadingAdvice, requestAdvice, editingTransaction, setEditingTransaction, saveEditing
+   } = useDashboardInteractions();
+   const [settings, setSettings] = useState<AppSettings>(storageManager.getSettings());
+   const [idleLockMinutesInput, setIdleLockMinutesInput] = useState<string>(() => String(storageManager.getSettings().idleLockMinutes));
+   const [telegramBotTokenInput, setTelegramBotTokenInput] = useState('');
+-  const [isUpdatingPrices, setIsUpdatingPrices] = useState(false);
+   const [isRefreshingFxReference, setIsRefreshingFxReference] = useState(false);
+-  const [priceUpdateNotice, setPriceUpdateNotice] = useState<string | null>(null);
+-  const [priceUpdateError, setPriceUpdateError] = useState<string | null>(null);
+   const [calendarConnection, setCalendarConnection] = useState<CalendarConnectionStatus>(DEFAULT_CALENDAR_CONNECTION_STATUS);
+   const [calendarMembers, setCalendarMembers] = useState<CalendarMember[]>([]);
+   const [calendarOptions, setCalendarOptions] = useState<GoogleCalendarOption[]>([]);
+@@ -510,7 +480,17 @@
+   const [deletingPasskeyId, setDeletingPasskeyId] = useState<string | null>(null);
+   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'success' | 'error'>('idle');
+   const [syncError, setSyncError] = useState<string | null>(null);
+-  const [editingInvestment, setEditingInvestment] = useState<Investment | null>(null);
++  const {
++    investments, prices, editingInvestment, isUpdatingPrices,
++    loadInvestmentsForInit, applyInitialInvestments, reloadPrices, restoreCachedSnapshots,
++    openEdit, changeEdit, cancelEdit, saveEdit, addInvestment, deleteInvestment, refreshPrices
++  } = useInvestments({
++    actorEmail: user?.email,
++    reportSync: (status, error) => {
++      setSyncStatus(status);
++      setSyncError(error);
++    }
++  });
+   const mainRef = useRef<HTMLElement>(null);
+   const investmentEditTitleRef = useRef<HTMLHeadingElement>(null);
+   const lockedUserEmailRef = useRef<string | null>(null);
+@@ -555,30 +535,6 @@
+   const calendarSpeechRecognitionRef = useRef<any>(null);
+   const calendarMemberManagerRef = useRef<HTMLDivElement | null>(null);
+ 
+-  const loadPricesFromApi = async (): Promise<Price[]> => {
+-    try {
+-      const response = await fetch('/api/prices');
+-      if (!response.ok) {
+-        throw new Error(`Prices API ${response.status}`);
+-      }
+-
+-      const data = await response.json();
+-      if (!Array.isArray(data?.prices)) {
+-        throw new Error('Invalid prices payload');
+-      }
+-
+-      const normalized = data.prices
+-        .map(normalizePrice)
+-        .filter((item: Price) => item.symbol);
+-
+-      localStorage.setItem('prices', JSON.stringify(normalized));
+-      return normalized;
+-    } catch (error) {
+-      console.warn('Unable to load D1 prices, fallback to local cache.', error);
+-      return getSavedPrices();
+-    }
+-  };
+-
+   const loadSettingsFromApi = async (): Promise<AppSettings> => {
+     try {
+       const response = await fetch('/api/settings');
+@@ -1205,48 +1161,6 @@
+     }
+   };
+ 
+-  const loadInvestmentsFromApi = async (): Promise<Investment[]> => {
+-    const normalize = (items: any[]) =>
+-      items.map(normalizeInvestment).filter((item) => Boolean(item.id)) as Investment[];
+-
+-    try {
+-      const response = await fetch('/api/investments');
+-      if (!response.ok) {
+-        throw new Error(`Investments API ${response.status}`);
+-      }
+-
+-      const data = await response.json();
+-      const d1Investments = normalize(Array.isArray(data?.investments) ? data.investments : []);
+-      if (!d1Investments.length) {
+-        const localInvestments = getSavedInvestments().filter((item) => item.id);
+-        if (localInvestments.length) {
+-          const bootstrapResponse = await fetch('/api/investments/bulk-upsert', {
+-            method: 'POST',
+-            headers: {
+-              'Content-Type': 'application/json'
+-            },
+-            body: JSON.stringify({ items: localInvestments })
+-          });
+-          if (!bootstrapResponse.ok) {
+-            const bootstrapData = await bootstrapResponse.json().catch(() => ({}));
+-            throw new Error(bootstrapData?.error || `Investments bootstrap ${bootstrapResponse.status}`);
+-          }
+-          const sortedLocalInvestments = [...localInvestments].sort(
+-            (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)
+-          );
+-          localStorage.setItem('investments', JSON.stringify(sortedLocalInvestments));
+-          return sortedLocalInvestments;
+-        }
+-      }
+-
+-      localStorage.setItem('investments', JSON.stringify(d1Investments));
+-      return d1Investments;
+-    } catch (error) {
+-      console.warn('Unable to load D1 investments, fallback to local cache.', error);
+-      return getSavedInvestments();
+-    }
+-  };
+-
+   const loadFamilyCashRecordsFromApi = async (): Promise<FamilyCashRecord[]> => {
+     const normalize = (items: any[]) =>
+       items
+@@ -1298,47 +1212,6 @@
+     }
+   };
+ 
+-  const createInvestmentInD1 = async (investment: Investment) => {
+-    const response = await fetch('/api/investments', {
+-      method: 'POST',
+-      headers: {
+-        'Content-Type': 'application/json'
+-      },
+-      body: JSON.stringify(investment)
+-    });
+-
+-    if (!response.ok) {
+-      const data = await response.json().catch(() => ({}));
+-      throw new Error(data?.error || `Investments API ${response.status}`);
+-    }
+-  };
+-
+-  const updateInvestmentInD1 = async (investment: Investment) => {
+-    const response = await fetch(`/api/investments/${encodeURIComponent(investment.id)}`, {
+-      method: 'PUT',
+-      headers: {
+-        'Content-Type': 'application/json'
+-      },
+-      body: JSON.stringify(investment)
+-    });
+-
+-    if (!response.ok) {
+-      const data = await response.json().catch(() => ({}));
+-      throw new Error(data?.error || `Investments API ${response.status}`);
+-    }
+-  };
+-
+-  const deleteInvestmentInD1 = async (id: string) => {
+-    const response = await fetch(`/api/investments/${encodeURIComponent(id)}`, {
+-      method: 'DELETE'
+-    });
+-
+-    if (!response.ok) {
+-      const data = await response.json().catch(() => ({}));
+-      throw new Error(data?.error || `Investments API ${response.status}`);
+-    }
+-  };
+-
+   const createTransactionInD1 = async (transaction: Transaction) => {
+     const response = await fetch('/api/transactions', {
+       method: 'POST',
+@@ -1418,30 +1291,6 @@
+     if (!response.ok) {
+       const data = await response.json().catch(() => ({}));
+       throw new Error(data?.error || `Family cash API ${response.status}`);
+-    }
+-  };
+-
+-  const ensurePriceInD1 = async (price: Pick<Price, 'symbol' | 'companyName' | 'market' | 'currency' | 'fxRateToTwd'>) => {
+-    try {
+-      const response = await fetch('/api/prices/ensure', {
+-        method: 'POST',
+-        headers: {
+-          'Content-Type': 'application/json'
+-        },
+-        body: JSON.stringify({
+-          symbol: price.symbol,
+-          companyName: price.companyName || '',
+-          market: price.market || 'TW',
+-          currency: price.currency || 'TWD',
+-          fxRateToTwd: price.fxRateToTwd || 0
+-        })
+-      });
+-
+-      if (!response.ok) {
+-        throw new Error(`Prices ensure API ${response.status}`);
+-      }
+-    } catch (error) {
+-      console.warn('Unable to ensure D1 price row.', error);
+     }
+   };
+ 
+@@ -2044,15 +1893,13 @@
+         setSelectedChildId(finalChildren[0]?.id || '');
+         const [ts, invs, cashRecords] = await Promise.all([
+           loadTransactionsFromApi(),
+-          loadInvestmentsFromApi(),
++          loadInvestmentsForInit(),
+           loadFamilyCashRecordsFromApi()
+         ]);
+         setTransactions(ts.filter((t) => t.id));
+-        setInvestments(invs.filter((i) => i.id));
++        applyInitialInvestments(invs);
+         setFamilyCashRecords(cashRecords.filter((record) => record.id));
+-        const loadedPrices = await loadPricesFromApi();
+-        setPrices(loadedPrices.filter((p) => p.symbol));
+-        localStorage.setItem('prices', JSON.stringify(loadedPrices.filter((p) => p.symbol)));
++        await reloadPrices();
+         setSyncStatus('success');
+         setSyncError(null);
+       } catch (e) {
+@@ -2064,9 +1911,8 @@
+         setChildren(final);
+         setSelectedChildId(final[0]?.id || '');
+         setTransactions(getSavedTransactions());
+-        setInvestments(getSavedInvestments());
++        restoreCachedSnapshots();
+         setFamilyCashRecords(getSavedFamilyCashRecords());
+-        setPrices(getSavedPrices());
+       }
+     };
+     fetchData();
+@@ -2864,62 +2710,6 @@
+       console.error('Save settings in D1 failed:', error);
+       setSyncStatus('error');
+       setSyncError(error instanceof Error ? error.message : '設定同步到 D1 失敗');
+-    }
+-  };
+-
+-  const handleManualPriceSync = async () => {
+-    if (!user?.email) {
+-      setPriceUpdateError('請先登入後再更新股價');
+-      setPriceUpdateNotice(null);
+-      setSyncStatus('error');
+-      setSyncError('請先登入後再更新股價');
+-      return;
+-    }
+-
+-    try {
+-      setIsUpdatingPrices(true);
+-      setPriceUpdateError(null);
+-      setPriceUpdateNotice(null);
+-      setSyncStatus('syncing');
+-      setSyncError(null);
+-
+-      const response = await fetch('/api/prices/sync', {
+-        method: 'POST',
+-        headers: {
+-          'Content-Type': 'application/json',
+-          ...withCalendarUserHeaders()
+-        }
+-      });
+-
+-      const data = await response.json().catch(() => ({}));
+-      if (!response.ok) {
+-        throw new Error(data?.error || `Price sync API ${response.status}`);
+-      }
+-
+-      const loadedPrices = await loadPricesFromApi();
+-      setPrices(loadedPrices.filter((p) => p.symbol));
+-      localStorage.setItem('prices', JSON.stringify(loadedPrices.filter((p) => p.symbol)));
+-
+-      const updated = Math.max(0, Number(data?.updated || 0));
+-      const checkedAt = String(data?.checkedAt || '');
+-      const checkedLabel = checkedAt ? new Date(checkedAt).toLocaleString('zh-TW', { hour12: false }) : '';
+-
+-      if (data?.skipped === true) {
+-        const reason = String(data?.reason || '條件不符，略過更新');
+-        setPriceUpdateNotice(checkedLabel ? `${reason}，檢查時間：${checkedLabel}` : reason);
+-      } else {
+-        setPriceUpdateNotice(checkedLabel ? `股價更新完成，共更新 ${updated} 檔，時間：${checkedLabel}` : `股價更新完成，共更新 ${updated} 檔`);
+-      }
+-      setSyncStatus('success');
+-      setSyncError(null);
+-    } catch (error) {
+-      const message = error instanceof Error ? error.message : '股價更新失敗';
+-      setPriceUpdateError(message);
+-      setPriceUpdateNotice(null);
+-      setSyncStatus('error');
+-      setSyncError(message);
+-    } finally {
+-      setIsUpdatingPrices(false);
+     }
+   };
+ 
+@@ -3213,108 +3003,6 @@
+     }
+ 
+     setEditingFamilyCashRecord(null);
+-  };
+-
+-  const handleUpdateInvestment = async () => {
+-    if (!editingInvestment) return;
+-
+-    const validationError = validateInvestmentSequence(
+-      investments.map(i => i.id === editingInvestment.id ? editingInvestment : i),
+-      editingInvestment.childId
+-    );
+-    if (validationError) {
+-      alert(validationError);
+-      return;
+-    }
+-
+-    const updated = investments.map(i => i.id === editingInvestment.id ? editingInvestment : i);
+-    setInvestments(updated);
+-    localStorage.setItem('investments', JSON.stringify(updated));
+-    try {
+-      await updateInvestmentInD1(editingInvestment);
+-      setSyncStatus('success');
+-      setSyncError(null);
+-    } catch (error) {
+-      console.error('Update investment in D1 failed:', error);
+-      setSyncStatus('error');
+-      setSyncError(error instanceof Error ? error.message : '投資更新同步到 D1 失敗');
+-    }
+-    setEditingInvestment(null);
+-  };
+-
+-  const handleDeleteInvestment = async (id: string) => {
+-    const updated = investments.filter(i => i.id !== id);
+-
+-    const deletedItem = investments.find((i) => i.id === id);
+-    if (deletedItem) {
+-      const validationError = validateInvestmentSequence(updated, deletedItem.childId);
+-      if (validationError) {
+-        alert(`無法刪除此筆紀錄：${validationError}`);
+-        return;
+-      }
+-    }
+-
+-    setInvestments(updated);
+-    localStorage.setItem('investments', JSON.stringify(updated));
+-    try {
+-      await deleteInvestmentInD1(id);
+-      setSyncStatus('success');
+-      setSyncError(null);
+-    } catch (error) {
+-      console.error('Delete investment in D1 failed:', error);
+-      setSyncStatus('error');
+-      setSyncError(error instanceof Error ? error.message : '投資刪除同步到 D1 失敗');
+-    }
+-  };
+-
+-  const handleAddInvestment = async (inv: Investment) => {
+-    const candidate = [inv, ...investments];
+-    const validationError = validateInvestmentSequence(candidate, inv.childId);
+-    if (validationError) {
+-      throw new Error(validationError);
+-    }
+-
+-    const normalizedSymbol = inv.symbol.toUpperCase();
+-    const priceLookupKey = getInvestmentLookupKey(inv.market || 'TW', normalizedSymbol);
+-    const shouldCreatePrice =
+-      inv.action === 'BUY' &&
+-      normalizedSymbol &&
+-      !prices.some((price) => getInvestmentLookupKey(price.market || 'TW', price.symbol) === priceLookupKey);
+-
+-    setInvestments(candidate);
+-    localStorage.setItem('investments', JSON.stringify(candidate));
+-
+-    if (shouldCreatePrice) {
+-      const newPrice: Price = {
+-        symbol: normalizedSymbol,
+-        companyName: inv.companyName || normalizedSymbol,
+-        market: inv.market,
+-        currency: inv.tradeCurrency,
+-        price: 0,
+-        fxRateToTwd: inv.market === 'US' ? inv.fxRateToTwd || 0 : 1,
+-        updatedAt: ''
+-      };
+-      const updatedPrices = [...prices, newPrice];
+-      setPrices(updatedPrices);
+-      localStorage.setItem('prices', JSON.stringify(updatedPrices));
+-      await ensurePriceInD1({
+-        symbol: normalizedSymbol,
+-        companyName: inv.companyName || normalizedSymbol,
+-        market: inv.market,
+-        currency: inv.tradeCurrency,
+-        fxRateToTwd: inv.market === 'US' ? inv.fxRateToTwd || 0 : 1
+-      });
+-    }
+-
+-    try {
+-      await createInvestmentInD1(inv);
+-      setSyncStatus('success');
+-      setSyncError(null);
+-    } catch (error) {
+-      console.error('Create investment in D1 failed:', error);
+-      setSyncStatus('error');
+-      setSyncError(error instanceof Error ? error.message : '投資同步到 D1 失敗');
+-    }
+   };
+ 
+   const activeChild = visibleChildren.find(c => c.id === selectedChildId) || visibleChildren[0] || DEFAULT_CHILDREN[0];
+@@ -4536,10 +4224,10 @@
+               availableBalance={summary.balance}
+               usdTwdReferenceRate={settings.usdTwdReferenceRate}
+               usdTwdReferenceUpdatedAt={settings.usdTwdReferenceUpdatedAt}
+-              onAdd={handleAddInvestment}
+-              onEdit={(inv) => setEditingInvestment(inv)}
+-              onDelete={handleDeleteInvestment}
+-              onRefreshPrices={handleManualPriceSync}
++              onAdd={addInvestment}
++              onEdit={openEdit}
++              onDelete={deleteInvestment}
++              onRefreshPrices={refreshPrices}
+               isRefreshingPrices={isUpdatingPrices}
+             />
+           )}
+@@ -5381,9 +5069,9 @@
+       {editingInvestment && (
+         <InvestmentEditDialog
+           draft={editingInvestment}
+-          onChange={setEditingInvestment}
+-          onSave={handleUpdateInvestment}
+-          onCancel={() => setEditingInvestment(null)}
++          onChange={changeEdit}
++          onSave={saveEdit}
++          onCancel={cancelEdit}
+           titleRef={investmentEditTitleRef}
+         />
+       )}
+--- a/tsconfig.household-functions.json
++++ b/tsconfig.household-functions.json
+@@ -4,5 +4,5 @@
+     "lib":["ES2022","WebWorker"], "types":["@cloudflare/workers-types"],
+     "strict":true, "skipLibCheck":true, "noEmit":true
+   },
+-  "include":["functions/api/_middleware.ts","functions/api/auth/**/*.ts","functions/api/agent/**/*.ts","functions/api/verify-app-lock-key.ts","functions/api/app-lock/**/*.ts","functions/api/calendar/connect/start.ts","functions/api/calendar/connect/callback.ts","functions/api/household-ledger/**/*.ts","features/household-ledger/types.ts","features/household-ledger/domain.ts","features/stock-agent/**/*.ts","features/investments/**/*.ts"]
++  "include":["functions/api/_middleware.ts","functions/api/auth/**/*.ts","functions/api/agent/**/*.ts","functions/api/verify-app-lock-key.ts","functions/api/app-lock/**/*.ts","functions/api/calendar/connect/start.ts","functions/api/calendar/connect/callback.ts","functions/api/household-ledger/**/*.ts","features/household-ledger/types.ts","features/household-ledger/domain.ts","features/stock-agent/**/*.ts","features/investments/portfolio.ts"]
+ }
+--- /dev/null
++++ b/features/investments/browser/api.ts
+@@ -0,0 +1,170 @@
++import type { Investment, Price } from '../../../types';
++import { normalizeInvestment, normalizePrice } from '../../../utils/investments';
++
++export const getSavedInvestments = (): Investment[] => {
++  try {
++    return (JSON.parse(localStorage.getItem('investments') || '[]') as any[])
++      .map(normalizeInvestment)
++      .filter((item) => item.id);
++  } catch {
++    return [];
++  }
++};
++
++export const getSavedPrices = (): Price[] => {
++  try {
++    return (JSON.parse(localStorage.getItem('prices') || '[]') as any[])
++      .map(normalizePrice)
++      .filter((item) => item.symbol);
++  } catch {
++    return [];
++  }
++};
++
++export const loadInvestmentsFromApi = async (): Promise<Investment[]> => {
++  const normalize = (items: any[]) =>
++    items.map(normalizeInvestment).filter((item) => Boolean(item.id)) as Investment[];
++
++  try {
++    const response = await fetch('/api/investments');
++    if (!response.ok) {
++      throw new Error(`Investments API ${response.status}`);
++    }
++
++    const data = await response.json();
++    const d1Investments = normalize(Array.isArray(data?.investments) ? data.investments : []);
++    if (!d1Investments.length) {
++      const localInvestments = getSavedInvestments().filter((item) => item.id);
++      if (localInvestments.length) {
++        const bootstrapResponse = await fetch('/api/investments/bulk-upsert', {
++          method: 'POST',
++          headers: {
++            'Content-Type': 'application/json'
++          },
++          body: JSON.stringify({ items: localInvestments })
++        });
++        if (!bootstrapResponse.ok) {
++          const bootstrapData = await bootstrapResponse.json().catch(() => ({}));
++          throw new Error(bootstrapData?.error || `Investments bootstrap ${bootstrapResponse.status}`);
++        }
++        const sortedLocalInvestments = [...localInvestments].sort(
++          (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)
++        );
++        localStorage.setItem('investments', JSON.stringify(sortedLocalInvestments));
++        return sortedLocalInvestments;
++      }
++    }
++
++    localStorage.setItem('investments', JSON.stringify(d1Investments));
++    return d1Investments;
++  } catch (error) {
++    console.warn('Unable to load D1 investments, fallback to local cache.', error);
++    return getSavedInvestments();
++  }
++};
++
++export const loadPricesFromApi = async (): Promise<Price[]> => {
++  try {
++    const response = await fetch('/api/prices');
++    if (!response.ok) {
++      throw new Error(`Prices API ${response.status}`);
++    }
++
++    const data = await response.json();
++    if (!Array.isArray(data?.prices)) {
++      throw new Error('Invalid prices payload');
++    }
++
++    const normalized = data.prices
++      .map(normalizePrice)
++      .filter((item: Price) => item.symbol);
++
++    localStorage.setItem('prices', JSON.stringify(normalized));
++    return normalized;
++  } catch (error) {
++    console.warn('Unable to load D1 prices, fallback to local cache.', error);
++    return getSavedPrices();
++  }
++};
++
++export const createInvestmentInD1 = async (investment: Investment) => {
++  const response = await fetch('/api/investments', {
++    method: 'POST',
++    headers: {
++      'Content-Type': 'application/json'
++    },
++    body: JSON.stringify(investment)
++  });
++
++  if (!response.ok) {
++    const data = await response.json().catch(() => ({}));
++    throw new Error(data?.error || `Investments API ${response.status}`);
++  }
++};
++
++export const updateInvestmentInD1 = async (investment: Investment) => {
++  const response = await fetch(`/api/investments/${encodeURIComponent(investment.id)}`, {
++    method: 'PUT',
++    headers: {
++      'Content-Type': 'application/json'
++    },
++    body: JSON.stringify(investment)
++  });
++
++  if (!response.ok) {
++    const data = await response.json().catch(() => ({}));
++    throw new Error(data?.error || `Investments API ${response.status}`);
++  }
++};
++
++export const deleteInvestmentInD1 = async (id: string) => {
++  const response = await fetch(`/api/investments/${encodeURIComponent(id)}`, {
++    method: 'DELETE'
++  });
++
++  if (!response.ok) {
++    const data = await response.json().catch(() => ({}));
++    throw new Error(data?.error || `Investments API ${response.status}`);
++  }
++};
++
++export const ensurePriceInD1 = async (price: Pick<Price, 'symbol' | 'companyName' | 'market' | 'currency' | 'fxRateToTwd'>) => {
++  try {
++    const response = await fetch('/api/prices/ensure', {
++      method: 'POST',
++      headers: {
++        'Content-Type': 'application/json'
++      },
++      body: JSON.stringify({
++        symbol: price.symbol,
++        companyName: price.companyName || '',
++        market: price.market || 'TW',
++        currency: price.currency || 'TWD',
++        fxRateToTwd: price.fxRateToTwd || 0
++      })
++    });
++
++    if (!response.ok) {
++      throw new Error(`Prices ensure API ${response.status}`);
++    }
++  } catch (error) {
++    console.warn('Unable to ensure D1 price row.', error);
++  }
++};
++
++export const requestPriceSync = async (actorEmail: string) => {
++  const response = await fetch('/api/prices/sync', {
++    method: 'POST',
++    headers: {
++      'Content-Type': 'application/json',
++      'x-kidsledger-user-email': actorEmail
++    }
++  });
++
++  const data = await response.json().catch(() => ({}));
++  if (!response.ok) {
++    throw new Error(data?.error || `Price sync API ${response.status}`);
++  }
++
++  return data;
++};
+--- /dev/null
++++ b/features/investments/browser/useInvestments.ts
+@@ -0,0 +1,178 @@
++import { useState } from 'react';
++import type { Investment, Price } from '../../../types';
++import { getInvestmentLookupKey } from '../../../utils/investments';
++import { validateInvestmentSequence } from '../validateInvestmentSequence';
++import {
++  createInvestmentInD1, updateInvestmentInD1, deleteInvestmentInD1, ensurePriceInD1,
++  getSavedInvestments, getSavedPrices, loadInvestmentsFromApi, loadPricesFromApi, requestPriceSync
++} from './api';
++
++interface Options {
++  actorEmail?: string;
++  reportSync: (status: 'idle' | 'syncing' | 'success' | 'error', error: string | null) => void;
++}
++
++export const useInvestments = ({ actorEmail, reportSync }: Options) => {
++  const [investments, setInvestments] = useState<Investment[]>([]);
++  const [prices, setPrices] = useState<Price[]>([]);
++  const [editingInvestment, setEditingInvestment] = useState<Investment | null>(null);
++  const [isUpdatingPrices, setIsUpdatingPrices] = useState(false);
++  const [, setPriceUpdateNotice] = useState<string | null>(null);
++  const [, setPriceUpdateError] = useState<string | null>(null);
++
++  const applyInitialInvestments = (rows: Investment[]) => setInvestments(rows.filter(row => row.id));
++  const reloadPrices = async () => {
++    const loadedPrices = await loadPricesFromApi();
++    const validPrices = loadedPrices.filter((p) => p.symbol);
++    setPrices(validPrices);
++    localStorage.setItem('prices', JSON.stringify(validPrices));
++  };
++  const restoreCachedSnapshots = () => {
++    setInvestments(getSavedInvestments());
++    setPrices(getSavedPrices());
++  };
++
++  const saveEdit = async () => {
++    if (!editingInvestment) return;
++
++    const validationError = validateInvestmentSequence(
++      investments.map(i => i.id === editingInvestment.id ? editingInvestment : i),
++      editingInvestment.childId
++    );
++    if (validationError) {
++      alert(validationError);
++      return;
++    }
++
++    const updated = investments.map(i => i.id === editingInvestment.id ? editingInvestment : i);
++    setInvestments(updated);
++    localStorage.setItem('investments', JSON.stringify(updated));
++    try {
++      await updateInvestmentInD1(editingInvestment);
++      reportSync('success', null);
++    } catch (error) {
++      console.error('Update investment in D1 failed:', error);
++      reportSync('error', error instanceof Error ? error.message : '投資更新同步到 D1 失敗');
++    }
++    setEditingInvestment(null);
++  };
++
++  const deleteInvestment = async (id: string) => {
++    const updated = investments.filter(i => i.id !== id);
++
++    const deletedItem = investments.find((i) => i.id === id);
++    if (deletedItem) {
++      const validationError = validateInvestmentSequence(updated, deletedItem.childId);
++      if (validationError) {
++        alert(`無法刪除此筆紀錄：${validationError}`);
++        return;
++      }
++    }
++
++    setInvestments(updated);
++    localStorage.setItem('investments', JSON.stringify(updated));
++    try {
++      await deleteInvestmentInD1(id);
++      reportSync('success', null);
++    } catch (error) {
++      console.error('Delete investment in D1 failed:', error);
++      reportSync('error', error instanceof Error ? error.message : '投資刪除同步到 D1 失敗');
++    }
++  };
++
++  const addInvestment = async (inv: Investment) => {
++    const candidate = [inv, ...investments];
++    const validationError = validateInvestmentSequence(candidate, inv.childId);
++    if (validationError) {
++      throw new Error(validationError);
++    }
++
++    const normalizedSymbol = inv.symbol.toUpperCase();
++    const priceLookupKey = getInvestmentLookupKey(inv.market || 'TW', normalizedSymbol);
++    const shouldCreatePrice =
++      inv.action === 'BUY' &&
++      normalizedSymbol &&
++      !prices.some((price) => getInvestmentLookupKey(price.market || 'TW', price.symbol) === priceLookupKey);
++
++    setInvestments(candidate);
++    localStorage.setItem('investments', JSON.stringify(candidate));
++
++    if (shouldCreatePrice) {
++      const newPrice: Price = {
++        symbol: normalizedSymbol,
++        companyName: inv.companyName || normalizedSymbol,
++        market: inv.market,
++        currency: inv.tradeCurrency,
++        price: 0,
++        fxRateToTwd: inv.market === 'US' ? inv.fxRateToTwd || 0 : 1,
++        updatedAt: ''
++      };
++      const updatedPrices = [...prices, newPrice];
++      setPrices(updatedPrices);
++      localStorage.setItem('prices', JSON.stringify(updatedPrices));
++      await ensurePriceInD1({
++        symbol: normalizedSymbol,
++        companyName: inv.companyName || normalizedSymbol,
++        market: inv.market,
++        currency: inv.tradeCurrency,
++        fxRateToTwd: inv.market === 'US' ? inv.fxRateToTwd || 0 : 1
++      });
++    }
++
++    try {
++      await createInvestmentInD1(inv);
++      reportSync('success', null);
++    } catch (error) {
++      console.error('Create investment in D1 failed:', error);
++      reportSync('error', error instanceof Error ? error.message : '投資同步到 D1 失敗');
++    }
++  };
++
++  const refreshPrices = async () => {
++    if (!actorEmail) {
++      setPriceUpdateError('請先登入後再更新股價');
++      setPriceUpdateNotice(null);
++      reportSync('error', '請先登入後再更新股價');
++      return;
++    }
++
++    try {
++      setIsUpdatingPrices(true);
++      setPriceUpdateError(null);
++      setPriceUpdateNotice(null);
++      reportSync('syncing', null);
++
++      const data = await requestPriceSync(actorEmail);
++
++      await reloadPrices();
++
++      const updated = Math.max(0, Number(data?.updated || 0));
++      const checkedAt = String(data?.checkedAt || '');
++      const checkedLabel = checkedAt ? new Date(checkedAt).toLocaleString('zh-TW', { hour12: false }) : '';
++
++      if (data?.skipped === true) {
++        const reason = String(data?.reason || '條件不符，略過更新');
++        setPriceUpdateNotice(checkedLabel ? `${reason}，檢查時間：${checkedLabel}` : reason);
++      } else {
++        setPriceUpdateNotice(checkedLabel ? `股價更新完成，共更新 ${updated} 檔，時間：${checkedLabel}` : `股價更新完成，共更新 ${updated} 檔`);
++      }
++      reportSync('success', null);
++    } catch (error) {
++      const message = error instanceof Error ? error.message : '股價更新失敗';
++      setPriceUpdateError(message);
++      setPriceUpdateNotice(null);
++      reportSync('error', message);
++    } finally {
++      setIsUpdatingPrices(false);
++    }
++  };
++
++  return {
++    investments, prices, editingInvestment, isUpdatingPrices,
++    loadInvestmentsForInit: loadInvestmentsFromApi, applyInitialInvestments, reloadPrices, restoreCachedSnapshots,
++    openEdit: (row: Investment) => setEditingInvestment(row),
++    changeEdit: (draft: Investment) => setEditingInvestment(draft),
++    cancelEdit: () => setEditingInvestment(null),
++    saveEdit, addInvestment, deleteInvestment, refreshPrices
++  };
++};
