@@ -2,20 +2,22 @@
 title: KidsLedger 家庭網站模組化計畫
 type: engineering-plan
 date: 2026-12-07
-updated: 2026-12-21
+updated: 2026-12-23
 tags: [kidsledger, architecture, refactor]
-status: planned
+status: active
 ---
 
 # 家庭網站模組化計畫
 
 ## 現況與方向
 
+2026-12-23 現況：首拆帳務總覽及第二拆股票投資已正式上線，產品基準為 `956b91b`、部署 `f1d8e50c`；本機文件基準 `cfb010b`，`App.tsx` 5,122 行。第三拆已選家庭行事曆，先做畫面責任的 Plan。下段是最初盤點的歷史背景。
+
 盤點基準：`1a1fe74`，`App.tsx` 5,918 行。多個模組的資料載入、狀態、計算、導覽和編輯視窗集中於同一檔案；桌面與手機導覽各自列出功能。新增功能容易碰到共同流程，文件也尚未依模組索引。
 
 採同一 repo、同一 Pages 專案的模組化架構。保留既有名稱、網址、API、資料與操作習慣。先建立管理與工程邊界，新功能直接採獨立模組，再逐次搬移既有功能；每次搬移維持行為一致。
 
-## 程式結構（家庭帳本與導覽已建立；舊模組遷移仍是目標）
+## 程式結構（已存在與目標分開標示）
 
 ```text
 App.tsx                       # 最終保留網站組裝與共用 session
@@ -27,27 +29,31 @@ features/
     types.ts
     hooks/                    # 自己的載入、儲存與錯誤狀態
     components/
-  child-ledger/               # 既有模組後續逐一搬入
-  investments/
-  family-cash/
-  calendar/
+  dashboard/                 # 已拆畫面與計算；載入／寫入仍由 App 接線
+  investments/               # 已拆股票畫面、編輯與 browser 資料操作
+  auth/                      # 已有 session 與裝置元件；共用鎖定仍部分在 App
+  family-cash/               # 目標，未搬移
+  calendar/                  # 目標，第一階段 Plan，未搬移
 shared/                       # 確實被多模組使用的 UI 與共用契約
 functions/api/                # 保留 Cloudflare 路由慣例
 migrations/                   # 保留 append-only 歷史
 docs/features/                # 各功能的工程規格
 ```
 
-`app/navigation.ts` 與 `features/household-ledger/` 已建立並加入 TypeScript coverage；`shared/` 和其他既有模組的搬移尚未開始。新增 Functions 以 `tsconfig.household-functions.json` 獨立檢查，舊 Functions 另完成整包編譯；未改 Workers。
+目前已有 `app/navigation.ts`、家庭帳本、帳務總覽、股票與部分 auth 模組；`shared/` 僅作確實共用責任的未來目標。前端 feature 目錄已納入 TypeScript。Functions 與 Workers 仍按各自範圍驗證，不能以畫面搬移聲稱後端也完成重構。
 
 ## 分階段工作
 
 | 階段 | 工作與完成條件 | 狀態 |
 | --- | --- | --- |
-| 0：管理基準 | 功能地圖、Secondbrain 層級、共同記帳邊界、後續工作順序可查；不動 runtime | 已完成文件／管理基準整理 |
-| 參考與原型 | 依使用者錄影拆解首頁／新增支出／完整帳單／報表，建立可操作的獨立預覽，記錄需求及檢查結果 | 已建立[原型](prototypes/household-ledger.html)；實際模組另完成本機接入，原型不連正式資料 |
-| 1：新模組接入 | 定義共同記帳的輸入／成員規則；建立獨立模組與端點；抽出供桌面及手機共用的導覽定義，保留舊 tab id、預設頁與記憶頁面行為 | 手動保存、家庭驗證、匯率快照與導覽接入已實作／本機檢查；未部署；AI 待接 |
-| 2：新模組驗收 | 獨立測試 DB、測試外部服務／副作用、模組錯誤邊界、獨立載入狀態、功能驗收與原功能回歸 | 待實作 |
-| 3：既有模組遷移 | 先拆帳務總覽；每次保留既有行為，只搬一個功能的責任並獨立驗收與提交 | 帳務總覽已實作並通過[本機驗收](work/dashboard-extraction/VERIFICATION.md)，未部署；下一個功能待選 |
+| 管理基準 | 功能地圖、按功能開工、工程與筆記邊界 | 已建立；本輪同步實際進度 |
+| 家庭共同記帳 | 新功能採獨立畫面／資料／API 邊界 | 已上線；歷史功能驗收見對應規格，不宣稱所有實機情境皆驗 |
+| 首拆：帳務總覽 | 頁面、純計算、表單與互動；App 保留資料接線 | 已上線 `f7f442c`，現仍包含在正式版 |
+| 第二拆：股票投資 | 頁面／成交編輯／browser API、快取及同步；共用鎖定修正獨立提交 | 已上線 `956b91b`，見[發布紀錄](work/investments-extraction/STOCK-PRODUCTION-RELEASE.md) |
+| 第三拆：家庭行事曆第一階段 | 畫面責任分離，保留 App 資料及操作接線，不動外部整合 | [Plan 已整理](work/calendar-extraction/PLAN.md)，未寫 Implementation／程式 |
+| 後續 | 行事曆資料層、共用網站基礎與全站整合等再評估 | 尚未排定；家庭現金低優先，不自動隱藏 |
+
+下列日期段落保留歷史決策；目前狀態以上表為準。
 
 2026-12-21 決定：[開工選單按功能、子題可直達，程式按責任拆分](development-workflow.md#kidsledger-開工)。家庭現金是曾討論的候選；投資與帳務總覽有既有計算關聯，行事曆牽涉外部整合。選定首拆功能及順序前，先以實際維護需求比較；本次先建立開工規則，未選定或開始結構遷移。
 
@@ -59,7 +65,7 @@ docs/features/                # 各功能的工程規格
 - **現有接點**：`App.tsx` 的 `DASHBOARD`、`components/TransactionForm.tsx`、`/api/transactions`。可用餘額包含投資淨流入／流出，圖表讀取持倉、行情與匯率。帳務總覽也有既有 AI 建議。
 - **邊界**：本輪只做結構搬移。保留金額口徑、登入、全站載入、Excel 匯出、API、資料與導航行為；先保留帳務總覽的現有投資計算結果，不順手合併演算法或調整股票功能、QuantDinger 契約。
 - **驗收**：以相同的合成資料比較搬移前後各人物的收支、可用餘額、股票市值與圖表，涵蓋無資料、台股、美股、部分賣出與缺報價等情境。回歸新增／編輯／刪除、人物切換、手機操作及股票頁讀取；需要寫資料時使用本機或確認隔離的完整站測試環境。
-- **首拆結果**：已依[帳務總覽 Implementation](work/dashboard-extraction/IMPLEMENTATION.md)完成搬移與本機驗收。首拆提交後即可開始下一個功能的 Plan，先選功能、界定接點與回歸範圍；Plan 可在正式部署前進行。下一個功能尚未選定。
+- **首拆結果**：已依[帳務總覽 Implementation](work/dashboard-extraction/IMPLEMENTATION.md)完成搬移、實機驗收及正式發布；第二拆股票亦已發布，第三拆為[家庭行事曆畫面 Plan](work/calendar-extraction/PLAN.md)。
 
 不要求先搬完舊功能才能做共同記帳。也不能把只新增目錄當成已隔離：資料、effects、錯誤處理與讀寫權限都要有邊界。
 
@@ -74,7 +80,7 @@ docs/features/                # 各功能的工程規格
 
 ## 發佈與隔離
 
-- staging 網址已有歷史紀錄；本輪未讀取 Cloudflare 線上設定。`wrangler.toml` 只列出一組 DB，尚無 staging DB 隔離證據。
+- repo 已配置 Production／Preview 不同 D1；帳務總覽與股票驗收有隔離部署紀錄。這不代表任何新的驗收環境都已隔離：每次仍須核對當前綁定、合成資料、期限與外部副作用。
 - 在任何有寫入的驗收前，確認 preview 的 DB 與正式 DB 不同；Google Calendar、Telegram、cron 與 OAuth callback 也要使用測試對象或明確停用相關副作用。
 - 既有初始化有 localStorage bootstrap 寫入，不能把「只打開測試畫面」視為純讀取。
 - 每次只做一個可回復變更；記錄 commit、測試結果及部署網址。動 schema 前核對完整備份；新 migration 只新增所需結構。
