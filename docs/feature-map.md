@@ -13,14 +13,14 @@ KidsLedger 是一個家庭共用網站專案，可持續加入家庭工具。新
 
 ## 現有模組與依賴
 
-下表依 2026-12-23 本機 `cfb010b` 更新；帳務總覽與股票拆分已包含在正式產品 `956b91b`／Pages `f1d8e50c`。行事曆第一階段僅為 Plan。
+下表依 2026-12-23 本輪輸入文件基準 `eb29d7c` 更新；帳務總覽與股票拆分已包含在正式產品 `956b91b`／Pages `f1d8e50c`。行事曆第一階段 Implementation v1 已就緒，未實作。
 
 | 模組 | 現有畫面／程式入口 | API 與資料 | 已存在的依賴 |
 | --- | --- | --- | --- |
 | 收支與帳務總覽 | `App.tsx` 的 `DASHBOARD` 接到 `features/dashboard/DashboardPage.tsx`；見[首拆驗收](work/dashboard-extraction/VERIFICATION.md)，已正式發布 | `/api/transactions`、`/api/children`；`transactions`、`children` | 依人物篩選；餘額與資產分布會讀投資資料 |
 | 股票投資 | `features/investments/InvestmentsPage.tsx`、`InvestmentEditDialog.tsx`、`browser/`；`App.tsx` 接線；計算保留 `utils/investments.ts` 與 `portfolio.ts` | 原API保留；`/api/agent/stocks/*`專用查詢與MCP，0026–0027成交稽核／併發版本 | 使用既有人物；[價格同步 Worker（服務授權已修復）](qa/stock-price-sync-auth-release-review.md)；帳務總覽會讀投資結果；Hermes獨立唯讀／記錄憑證，只新增已成交BUY／SELL，並有[受確認的本機記憶](features/hermes-stock-memory.md)；不開舊筆修改、刪除或程式操作，[記錄規格](features/hermes-stock-recording.md)／[驗證狀態](qa/hermes-stock-recording-review.md)／[參數更正](qa/hermes-stock-parameter-teaching-review.md) |
 | 家庭現金 | `App.tsx` 的 `FAMILY_CASH` | `/api/family-cash-records`；`family_cash_records` | 存入／取出、操作人紀錄；不是生活開支帳本 |
-| 家庭行事曆 | 仍在 `App.tsx` 的 `CALENDAR` 及全域事件視窗；[畫面拆分 Plan](work/calendar-extraction/PLAN.md)，尚未搬移 | `/api/calendar/*`、`/api/telegram/process-due`；`calendar_*`、`shortcut_ai_drafts` | Google Calendar、Telegram、AI、捷徑、午夜順延 Worker |
+| 家庭行事曆 | 仍在 `App.tsx` 的 `CALENDAR` 及全域事件視窗；[畫面拆分 Implementation v1](work/calendar-extraction/IMPLEMENTATION.md)，尚未搬移 | `/api/calendar/*`、`/api/telegram/process-due`；`calendar_*`、`shortcut_ai_drafts` | Google Calendar、Telegram、AI、捷徑、午夜順延 Worker |
 | 家庭共同記帳 | `features/household-ledger/`，正式網站選單獨立入口 | `/api/household-ledger/*`、0021–0024獨立表；正式6516478／5147e865，17筆帳目及既有收據／記憶保留；[最新發布驗證](qa/website-auth-production-review.md) | 獨立資料、家庭授權、報表與分類；Frankfurter快照；共用30天網站session，正式本人登入／第二帳號及新版實照／語音分類品質待驗 |
 | 共用網站基礎 | `App.tsx`、`components/AppLockOverlay.tsx`、`utils/storage.ts`；新增 `features/auth/` | 登入、app-lock、settings、verify-hidden-key；新增 `/api/auth/*` 及0025登入表 | 導覽、登入、鎖定、裝置偏好與人物管理；30天伺服器登入已正式6516478／5147e865，見[發布驗證](qa/website-auth-production-review.md)，不是獨立記帳帳本 |
 

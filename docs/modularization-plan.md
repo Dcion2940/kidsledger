@@ -11,7 +11,7 @@ status: active
 
 ## 現況與方向
 
-2026-12-23 現況：首拆帳務總覽及第二拆股票投資已正式上線，產品基準為 `956b91b`、部署 `f1d8e50c`；本機文件基準 `cfb010b`，`App.tsx` 5,122 行。第三拆已選家庭行事曆，先做畫面責任的 Plan。下段是最初盤點的歷史背景。
+2026-12-23 現況：首拆帳務總覽及第二拆股票投資已正式上線，產品基準為 `956b91b`、部署 `f1d8e50c`；本輪輸入文件基準 `eb29d7c`，`App.tsx` 5,122 行。第三拆已選家庭行事曆，畫面責任的 Implementation v1 已就緒，未實作。下段是最初盤點的歷史背景。
 
 盤點基準：`1a1fe74`，`App.tsx` 5,918 行。多個模組的資料載入、狀態、計算、導覽和編輯視窗集中於同一檔案；桌面與手機導覽各自列出功能。新增功能容易碰到共同流程，文件也尚未依模組索引。
 
@@ -33,7 +33,7 @@ features/
   investments/               # 已拆股票畫面、編輯與 browser 資料操作
   auth/                      # 已有 session 與裝置元件；共用鎖定仍部分在 App
   family-cash/               # 目標，未搬移
-  calendar/                  # 目標，第一階段 Plan，未搬移
+  calendar/                  # 目標，第一階段 Implementation 就緒，未搬移
 shared/                       # 確實被多模組使用的 UI 與共用契約
 functions/api/                # 保留 Cloudflare 路由慣例
 migrations/                   # 保留 append-only 歷史
@@ -50,7 +50,7 @@ docs/features/                # 各功能的工程規格
 | 家庭共同記帳 | 新功能採獨立畫面／資料／API 邊界 | 已上線；歷史功能驗收見對應規格，不宣稱所有實機情境皆驗 |
 | 首拆：帳務總覽 | 頁面、純計算、表單與互動；App 保留資料接線 | 已上線 `f7f442c`，現仍包含在正式版 |
 | 第二拆：股票投資 | 頁面／成交編輯／browser API、快取及同步；共用鎖定修正獨立提交 | 已上線 `956b91b`，見[發布紀錄](work/investments-extraction/STOCK-PRODUCTION-RELEASE.md) |
-| 第三拆：家庭行事曆第一階段 | 畫面責任分離，保留 App 資料及操作接線，不動外部整合 | [Plan 已整理](work/calendar-extraction/PLAN.md)，未寫 Implementation／程式 |
+| 第三拆：家庭行事曆第一階段 | 畫面責任分離，保留 App 資料及操作接線，不動外部整合 | [Implementation v1 就緒](work/calendar-extraction/IMPLEMENTATION.md)，未實作／驗收；交 Hermes 新 Coding session |
 | 後續 | 行事曆資料層、共用網站基礎與全站整合等再評估 | 尚未排定；家庭現金低優先，不自動隱藏 |
 
 下列日期段落保留歷史決策；目前狀態以上表為準。
