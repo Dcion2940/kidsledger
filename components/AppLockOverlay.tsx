@@ -251,7 +251,7 @@ const AppLockOverlay: React.FC<AppLockOverlayProps> = ({
           {isPasswordSubmitting ? '驗證中...' : '送出'}
         </button>
 
-        {hasRegisteredPasskey && (
+        {hasRegisteredPasskey ? (
           <button
             type="button"
             onClick={onPasskeySubmit}
@@ -259,8 +259,12 @@ const AppLockOverlay: React.FC<AppLockOverlayProps> = ({
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-base font-black text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Fingerprint className="h-5 w-5" />
-            {isPasskeySubmitting ? '驗證 Passkey 中...' : '使用 Passkey 解鎖'}
+            {isPasskeySubmitting ? '驗證 Passkey 中...' : '使用 Face ID／Passkey 解鎖'}
           </button>
+        ) : (
+          <p className="mt-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-center text-sm font-semibold text-slate-300">
+            尚未註冊 Passkey。請先用密碼解鎖，再到「登入裝置」或系統設定新增此測試站憑證。
+          </p>
         )}
         {error?.includes('登入') && onReauthenticate && <button className="mt-3 w-full rounded-xl border border-white/30 py-3 text-white" onClick={onReauthenticate}>重新登入 Google</button>}
       </div>

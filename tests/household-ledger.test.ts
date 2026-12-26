@@ -1414,13 +1414,47 @@ test("speech session preserves final transcript, reports errors and ignores all 
   let aborts=0,stops=0;const texts:string[]=[],errors:string[]=[];let ends=0;
   const engine:LedgerSpeechEngine={lang:"",continuous:true,interimResults:true,maxAlternatives:2,onresult:null,onerror:null,onend:null,start(){},stop(){stops++},abort(){aborts++}};
   const s=beginLedgerSpeech(engine,{onText:t=>texts.push(t),onError:e=>errors.push(e),onEnd:()=>ends++});s.start();
-  assert.equal(engine.lang,"zh-TW");assert.equal(engine.continuous,false);
+  assert.equal(engine.lang,"zh-TW");assert.equal(engine.continuous,false);assert.equal(engine.interimResults,true);
   engine.onresult!({results:[Object.assign([{transcript:"午餐120"}],{isFinal:true})]});
-  assert.deepEqual(texts,["午餐120"]);s.stop();assert.equal(stops,1);engine.onend!();assert.equal(ends,1);assert.equal(errors.length,0);
+  assert.deepEqual(texts,["午餐120"]);s.stop();assert.equal(stops,1);
   engine.onerror!({error:"not-allowed"});assert.match(errors[0],/麥克風/);
+  engine.onend!();assert.equal(ends,1);assert.equal(errors.length,1);
   const lateResult=engine.onresult!,lateError=engine.onerror!,lateEnd=engine.onend!;s.dispose();
   lateResult({results:[[{transcript:"晚到文字"}]]});lateError({error:"network"});lateEnd();
-  assert.equal(aborts,1);assert.equal(texts.length,1);assert.equal(errors.length,1);assert.equal(ends,2);
+  assert.equal(aborts,1);assert.equal(texts.length,1);assert.equal(errors.length,1);assert.equal(ends,1);
+});
+
+test("speech session replaces partials and rebuilds finals without repeated text",()=>{
+  const texts:string[]=[];const engine:LedgerSpeechEngine={lang:"",continuous:false,interimResults:false,maxAlternatives:1,onresult:null,onerror:null,onend:null,start(){},stop(){},abort(){}};
+  const s=beginLedgerSpeech(engine,{onText:t=>texts.push(t),onError:()=>{},onEnd:()=>{}});s.start();
+  engine.onresult!({results:[[{transcript:"午"}]]});
+  engine.onresult!({results:[[{transcript:"午餐"}]]});
+  engine.onresult!({results:[Object.assign([{transcript:"午餐120"}],{isFinal:true})]});
+  assert.deepEqual(texts,["午","午餐","午餐120"]);
+  s.dispose();
+});
+test("speech session reports no-result once and keeps error/end from repeating",()=>{
+  const texts:string[]=[],errors:string[]=[];let ends=0;
+  const engine:LedgerSpeechEngine={lang:"",continuous:false,interimResults:false,maxAlternatives:1,onresult:null,onerror:null,onend:null,start(){},stop(){},abort(){}};
+  const s=beginLedgerSpeech(engine,{onText:t=>texts.push(t),onError:e=>errors.push(e),onEnd:()=>ends++});
+  s.start();engine.onend!();engine.onend!();
+  assert.deepEqual(texts,[]);assert.equal(errors.length,1);assert.match(errors[0],/沒有收到語音/);assert.equal(ends,1);
+  engine.onerror!({error:"network"});engine.onend!();assert.equal(errors.length,1);assert.equal(ends,1);
+  s.dispose();
+});
+test("speech session ignores captured result callbacks after terminal end or error",()=>{
+  for(const terminal of ["end","error"] as const){
+    const texts:string[]=[];
+    const engine:LedgerSpeechEngine={lang:"",continuous:false,interimResults:false,maxAlternatives:1,onresult:null,onerror:null,onend:null,start(){},stop(){},abort(){}};
+    const s=beginLedgerSpeech(engine,{onText:t=>texts.push(t),onError:()=>{},onEnd:()=>{}});
+    s.start();
+    const lateResult=engine.onresult!;
+    if(terminal==="end") engine.onend!();
+    else engine.onerror!({error:"network"});
+    lateResult({results:[[{transcript:"不得加入"}]]});
+    assert.deepEqual(texts,[],`result after ${terminal} must be ignored`);
+    s.dispose();
+  }
 });
 
 import {classifyVoiceItem} from "../features/household-ledger/voiceClassification";

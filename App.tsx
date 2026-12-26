@@ -1411,11 +1411,6 @@ const App: React.FC = () => {
     typeof navigator.credentials?.get === 'function';
 
   const loadPasskeys = async () => {
-    if (HOUSEHOLD_STAGING_ONLY) {
-      setPasskeys([]);
-      setPasskeysError(null);
-      return;
-    }
     if (!user) return;
 
     try {
@@ -1816,6 +1811,12 @@ const App: React.FC = () => {
 
     loadPasskeys();
   }, [user]);
+
+  useEffect(() => {
+    if (showLoginDevices && user) {
+      void loadPasskeys();
+    }
+  }, [showLoginDevices, user]);
 
   useEffect(() => {
     if (showSettings) {
@@ -3081,6 +3082,113 @@ const App: React.FC = () => {
   const editingCalendarReminderMode = CALENDAR_REMINDER_PRESET_OPTIONS.includes(editingCalendarReminderMinutes)
     ? String(editingCalendarReminderMinutes)
     : 'custom';
+
+  const renderPasskeySection = () => (
+    <section className="bg-slate-50 p-8 rounded-[2.5rem] border border-slate-100 space-y-5">
+      <div>
+        <h3 className="text-sm font-black text-slate-700 uppercase tracking-widest">Passkey 解鎖</h3>
+        <p className="mt-1 text-xs font-semibold text-slate-400">
+          可在支援的 iPhone 或瀏覽器上使用 Face ID、Touch ID 或裝置 Passkey 解鎖。
+        </p>
+        {HOUSEHOLD_STAGING_ONLY && (
+          <p className="mt-2 text-xs font-semibold text-amber-700">
+            測試站需單獨建立並註冊本網域的憑證；正式站 Passkey 不會自動搬移到此測試站。
+          </p>
+        )}
+      </div>
+
+      {websiteAuthEnabled && (
+        <button type="button" className="rounded-xl border px-4 py-2 text-sm" onClick={lockApp}>
+          重新驗證密碼／Passkey
+        </button>
+      )}
+      {!browserSupportsPasskeys && (
+        <p className="text-sm font-bold text-amber-600">
+          目前瀏覽器不支援 Passkey，請改用密碼解鎖。
+        </p>
+      )}
+
+      {passkeysError && (
+        <p className="text-sm font-bold text-rose-600">{passkeysError}</p>
+      )}
+
+      {appUnlockMethod === 'password' && browserSupportsPasskeys && (
+        <div className="rounded-[1.5rem] border border-blue-100 bg-white p-5 space-y-4">
+          <div>
+            <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">
+              新 Passkey 名稱
+            </label>
+            <input
+              type="text"
+              value={newPasskeyDeviceName}
+              onChange={(e) => setNewPasskeyDeviceName(e.target.value)}
+              placeholder="例如：Milo 的 iPhone"
+              className="w-full rounded-2xl border-2 border-slate-100 p-4 text-sm font-bold focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={registerPasskey}
+            disabled={isRegisteringPasskey}
+            className="w-full rounded-2xl bg-blue-600 py-4 text-sm font-black text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+          >
+            {isRegisteringPasskey ? '註冊中...' : '新增 Passkey'}
+          </button>
+          <p className="text-xs font-semibold text-slate-400">
+            只有已先用密碼解鎖的人，才可以新增 Passkey。
+          </p>
+        </div>
+      )}
+
+      {appUnlockMethod !== 'password' && (
+        <div className="rounded-[1.5rem] border border-dashed border-slate-200 bg-white px-4 py-4 text-sm font-bold text-slate-500 space-y-3">
+          <p>若要新增 Passkey，請先使用密碼解鎖目前這個裝置。</p>
+          <button
+            type="button"
+            onClick={lockApp}
+            className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-black text-white hover:bg-black transition"
+          >
+            重新鎖定後改用密碼解鎖
+          </button>
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-black text-slate-400 uppercase tracking-widest">已註冊裝置</p>
+          <span className="text-xs font-bold text-slate-400">
+            {isLoadingPasskeys ? '讀取中...' : `${passkeys.length} 個`}
+          </span>
+        </div>
+        {passkeys.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-5 text-sm font-bold text-slate-400">
+            尚未註冊任何 Passkey。
+          </div>
+        ) : (
+          passkeys.map((passkey) => (
+            <div key={passkey.id} className="rounded-2xl border border-slate-100 bg-white px-4 py-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-black text-slate-700">{passkey.deviceName || '未命名裝置'}</p>
+                  <p className="mt-1 text-xs font-semibold text-slate-400">
+                    {passkey.lastUsedAt ? `最近使用：${new Date(passkey.lastUsedAt).toLocaleString()}` : '尚未用於解鎖'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => deletePasskey(passkey)}
+                  disabled={deletingPasskeyId === passkey.id}
+                  className="shrink-0 rounded-xl bg-rose-50 px-3 py-2 text-xs font-black text-rose-600 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {deletingPasskeyId === passkey.id ? '移除中...' : '移除'}
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </section>
+  );
 
   if (!authReady) return <div className="min-h-screen flex items-center justify-center" role="status">正在確認網站登入…</div>;
   if (!user) {
@@ -4683,101 +4791,7 @@ const App: React.FC = () => {
                 </div>
               </section>
 
-              <section className="bg-slate-50 p-8 rounded-[2.5rem] border border-slate-100 space-y-5">
-                <div>
-                  <h3 className="text-sm font-black text-slate-700 uppercase tracking-widest">Passkey 解鎖</h3>
-                  <p className="mt-1 text-xs font-semibold text-slate-400">
-                    可在支援的 iPhone 或瀏覽器上使用 Face ID、Touch ID 或裝置 Passkey 解鎖。
-                  </p>
-                </div>
-
-                {websiteAuthEnabled && <button type="button" className="rounded-xl border px-4 py-2 text-sm" onClick={lockApp}>重新驗證密碼／Passkey</button>}
-                {!browserSupportsPasskeys && (
-                  <p className="text-sm font-bold text-amber-600">
-                    目前瀏覽器不支援 Passkey，請改用密碼解鎖。
-                  </p>
-                )}
-
-                {passkeysError && (
-                  <p className="text-sm font-bold text-rose-600">{passkeysError}</p>
-                )}
-
-                {appUnlockMethod === 'password' && browserSupportsPasskeys && (
-                  <div className="rounded-[1.5rem] border border-blue-100 bg-white p-5 space-y-4">
-                    <div>
-                      <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">
-                        新 Passkey 名稱
-                      </label>
-                      <input
-                        type="text"
-                        value={newPasskeyDeviceName}
-                        onChange={(e) => setNewPasskeyDeviceName(e.target.value)}
-                        placeholder="例如：Milo 的 iPhone"
-                        className="w-full rounded-2xl border-2 border-slate-100 p-4 text-sm font-bold focus:border-blue-500 focus:outline-none"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={registerPasskey}
-                      disabled={isRegisteringPasskey}
-                      className="w-full rounded-2xl bg-blue-600 py-4 text-sm font-black text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
-                    >
-                      {isRegisteringPasskey ? '註冊中...' : '新增 Passkey'}
-                    </button>
-                    <p className="text-xs font-semibold text-slate-400">
-                      只有已先用密碼解鎖的人，才可以新增 Passkey。
-                    </p>
-                  </div>
-                )}
-
-                {appUnlockMethod !== 'password' && (
-                  <div className="rounded-[1.5rem] border border-dashed border-slate-200 bg-white px-4 py-4 text-sm font-bold text-slate-500 space-y-3">
-                    <p>若要新增 Passkey，請先使用密碼解鎖目前這個裝置。</p>
-                    <button
-                      type="button"
-                      onClick={lockApp}
-                      className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-black text-white hover:bg-black transition"
-                    >
-                      重新鎖定後改用密碼解鎖
-                    </button>
-                  </div>
-                )}
-
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-black text-slate-400 uppercase tracking-widest">已註冊裝置</p>
-                    <span className="text-xs font-bold text-slate-400">
-                      {isLoadingPasskeys ? '讀取中...' : `${passkeys.length} 個`}
-                    </span>
-                  </div>
-                  {passkeys.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-5 text-sm font-bold text-slate-400">
-                      尚未註冊任何 Passkey。
-                    </div>
-                  ) : (
-                    passkeys.map((passkey) => (
-                      <div key={passkey.id} className="rounded-2xl border border-slate-100 bg-white px-4 py-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="font-black text-slate-700">{passkey.deviceName || '未命名裝置'}</p>
-                            <p className="mt-1 text-xs font-semibold text-slate-400">
-                              {passkey.lastUsedAt ? `最近使用：${new Date(passkey.lastUsedAt).toLocaleString()}` : '尚未用於解鎖'}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => deletePasskey(passkey)}
-                            disabled={deletingPasskeyId === passkey.id}
-                            className="shrink-0 rounded-xl bg-rose-50 px-3 py-2 text-xs font-black text-rose-600 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            {deletingPasskeyId === passkey.id ? '移除中...' : '移除'}
-                          </button>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </section>
+              {renderPasskeySection()}
 
               <button onClick={saveSettings} className="w-full bg-gray-900 text-white py-6 rounded-[2rem] font-black text-xl shadow-2xl hover:bg-black transition-all">儲存所有設定</button>
             </div>
@@ -5094,6 +5108,7 @@ const App: React.FC = () => {
       {showLoginDevices && user && !isAppLocked && <div className="fixed inset-0 z-[115] bg-slate-900/60 flex items-center justify-center p-4">
         <section role="dialog" aria-modal="true" aria-label="管理登入裝置" className="max-w-lg w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-white p-5">
           <button className="mb-3 rounded-xl border px-4 py-2" onClick={()=>setShowLoginDevices(false)}>關閉登入裝置</button>
+          {renderPasskeySection()}
           <TrustedDevices onCurrentRevoked={()=>{setShowLoginDevices(false);clearAppLockSession();setUser(null);}}/>
         </section>
       </div>}

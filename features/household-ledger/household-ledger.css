@@ -1196,3 +1196,40 @@
   background: var(--hl-panel); color: var(--hl-text);
 }
 #household-ledger-runtime .hl-voice-input { display: grid; gap: 12px; }
+#household-ledger-runtime,
+#household-ledger-runtime .hl-runtime-scroll,
+#household-ledger-runtime .hl-content,
+#household-ledger-runtime .hl-form-page,
+#household-ledger-runtime .hl-panel,
+#household-ledger-runtime .hl-entry-fields,
+#household-ledger-runtime .hl-entry-line,
+#household-ledger-runtime .hl-filter-fields,
+#household-ledger-runtime .hl-reconciliation,
+#household-ledger-runtime .hl-reconciliation > div,
+#household-ledger-runtime .hl-receipt-capture,
+#household-ledger-runtime .hl-receipt-fields,
+#household-ledger-runtime .hl-voice-input,
+#household-ledger-runtime .hl-two,
+#household-ledger-runtime .hl-three {
+  min-width: 0;
+  max-width: 100%;
+}
+#household-ledger-runtime .hl-runtime-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: contain;
+}
+#household-ledger-runtime .hl-entry-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+#household-ledger-runtime .hl-entry-fields label,
+#household-ledger-runtime .hl-entry-fields input,
+#household-ledger-runtime .hl-entry-fields textarea,
+#household-ledger-runtime .hl-receipt-capture input,
+#household-ledger-runtime .hl-receipt-capture textarea,
+#household-ledger-runtime .hl-voice-input label,
+#household-ledger-runtime .hl-voice-input textarea {
+  min-width: 0;
+  max-width: 100%;
+}
