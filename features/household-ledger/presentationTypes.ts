@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { TreeCell } from "./domain";
 import type { EntryInput, FxQuote, LedgerCategory, LedgerEntry, LedgerKind } from "./types";
 
 export type LedgerEntryDraft = EntryInput & {
@@ -41,4 +42,22 @@ export interface LedgerBillsViewProps {
   end: string;
   rowsContent: ReactNode;
   onAdd: () => void;
+}
+
+export interface LedgerReportsViewProps {
+  filters: ReactNode;
+  filterError: string;
+  summary: ReactNode;
+  reportType: string;
+  level: "major" | "minor";
+  chart: "ring" | "area";
+  groups: { key: string; value: number; count: number; label: string }[];
+  reportTotal: number;
+  catalog: LedgerCategory[];
+  areaCells: TreeCell[];
+  onReportTypeChange: (kind: LedgerKind) => void;
+  onToggleLevel: () => void;
+  onChartChange: (next: "ring" | "area") => void;
+  onCenterToggleLevel: () => void;
+  onSelectGroup: (key: string) => void;
 }
