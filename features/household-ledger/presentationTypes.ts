@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { EntryInput, FxQuote, LedgerCategory, LedgerKind } from "./types";
+import type { EntryInput, FxQuote, LedgerCategory, LedgerEntry, LedgerKind } from "./types";
 
 export type LedgerEntryDraft = EntryInput & {
   id?: string;
@@ -31,4 +31,14 @@ export interface LedgerEntryFormProps {
   onQuote: () => Promise<void>;
   onKey: (key: string) => void;
   onSave: () => Promise<void>;
+}
+
+export interface LedgerBillsViewProps {
+  filters: ReactNode;
+  filterError: string;
+  entries: LedgerEntry[];
+  start: string;
+  end: string;
+  rowsContent: ReactNode;
+  onAdd: () => void;
 }
